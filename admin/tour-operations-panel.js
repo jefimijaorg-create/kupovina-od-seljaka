@@ -486,7 +486,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
               '</div>'+
               '<div class="nd-ops-delivery-row-middle">'+
                 '<div class="nd-ops-delivery-column nd-ops-delivery-column-order"><strong class="nd-ops-delivery-package">'+packageCountLabel(ordered)+' пак. × '+(Number.isFinite(Number(size))?Number(size).toLocaleString('sr-RS',{maximumFractionDigits:3}):'—')+' '+esc(item.package_unit||variant?.package_unit||variant?.unit||'')+' (укупно '+packageAmountLabel(ordered,size,item.package_unit||variant?.package_unit||variant?.unit)+')</strong></div>'+
-                '<span class="nd-ops-delivery-unit-price">'+(unavailable?'Цена није доступна':money(deliveryUnitPrice).replace(/\\s*дин\\.$/,'')+' дин./пак.')+'</span>'+
+                '<span class="nd-ops-delivery-unit-price">'+(unavailable?'Цена није доступна':money(deliveryUnitPrice).replace(/\s*дин\.$/,'')+' дин./пак.')+'</span>'+
               '</div>'+
               '<div class="nd-ops-delivery-row-bottom">'+
                 '<div class="nd-ops-delivery-status-inline">'+comparisonHtml+'</div>'+
