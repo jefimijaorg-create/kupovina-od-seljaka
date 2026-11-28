@@ -1,6 +1,6 @@
 /*
  * NARUČI DOMAĆE — TOUR OPERATIONS PANEL
- * Version: 1.5.72
+ * Version: 1.5.73
  * Updated: 2026-11-28
  * Description: Full pickup auto-covers ordered customer items; partial pickup is not assigned by order sequence and is capped by physical pickup.
  */
@@ -483,7 +483,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
               : picked + 0.000001 >= ordered && ordered > 0
                 ? '<div class="nd-ops-delivery-compare"><strong>Наручено: ' + packageCountLabel(ordered) + ' (' + packageAmountLabel(ordered, size, unitLabel) + ') · Преузето: ' + packageCountLabel(picked) + ' (' + packageAmountLabel(picked, size, unitLabel) + ')</strong></div>'
                 : '<div class="nd-ops-delivery-compare"><strong>Наручено: ' + packageCountLabel(ordered) + ' (' + packageAmountLabel(ordered, size, unitLabel) + ') · Преузето: ' + packageCountLabel(picked) + ' (' + packageAmountLabel(picked, size, unitLabel) + ') · Мањак из набавке: ' + packageCountLabel(Math.max(0, ordered - picked)) + ' (не предаје се)</strong></div>';            const stockMeta='Наручено: '+packageCountLabel(ordered)+' ('+packageAmountLabel(ordered,size,unitLabel)+') · Преузето: '+packageCountLabel(picked)+' ('+packageAmountLabel(picked,size,unitLabel)+')'+(ordered>picked+0.000001?' · Мањак: '+packageCountLabel(Math.max(0,ordered-picked)):'');
-            const deferredBadge='<span class="nd-ops-delivery-status-badge is-deferred">Одложено → Тура '+esc(activeDeferred.ciljna_tura_id)+(targetDeferredDate?' ('+esc(targetDeferredDate)+')':'')+' · не предаје се сада</span>';
+            const deferredBadge=deferredFully?'<span class="nd-ops-delivery-status-badge is-deferred">Одложено → Тура '+esc(activeDeferred?.ciljna_tura_id||'—')+(targetDeferredDate?' ('+esc(targetDeferredDate)+')':'')+' · не предаје се сада</span>':'';
             const shortageBadge='<span class="nd-ops-delivery-status-badge is-shortage">Мањак из набавке · не предаје се</span>';
             const confirmAction='<input type="number" class="nd-ops-delivery-qty-input" min="0" max="'+String(available)+'" step="0.001" inputmode="decimal" data-delivery-qty="'+esc(item.id)+'" value="'+String(inputValue)+'" '+(editable?'':'disabled')+'><button type="button" class="nd-ops-delivery-confirm-btn nd-ops-delivery-quick'+(checked?' is-complete':'')+'" data-confirm-delivery="'+esc(item.id)+'" '+(editable?'':'disabled')+'>'+(checked?'✓ Готово':'Потврди')+'</button>'+deferButtonHtml;
             const rowActions=deferredFully?deferredBadge:picked<=0.000001?shortageBadge+deferButtonHtml:confirmAction;
