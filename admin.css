@@ -1,6 +1,6 @@
 /* =========================================================
    НАРУЧИ ДОМАЋЕ ADMIN — НОВИ ВИЗУЕЛНИ СИСТЕМ
- * Version: 5.4.22
+ * Version: 5.4.23
    Верзија: 5.4.13
    Обим: Улаз у туре + приказ поруџбина унутар туре
    Пословна логика, HTML и Supabase остају непромењени.
@@ -1684,7 +1684,7 @@ body.nd-workspace select:focus-visible{
 .nd-workspace .nd-gop-table .nd-gop-customer-cell{min-width:145px;vertical-align:top;font-weight:800}
 .nd-workspace .nd-gop-customer-cell strong{display:block;font-size:13px;line-height:1.25}
 .nd-workspace .nd-gop-order-open{display:block;margin-top:5px;padding:0;border:0;background:transparent;color:#617066;font-size:10px;font-weight:750;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
-.nd-workspace .nd-gop-viber{display:inline-flex;align-items:center;justify-content:center;min-height:36px;margin-top:7px;padding:7px 12px;border:0;border-radius:7px;background:#665CAC;color:#fff;font-size:11px;font-weight:850;cursor:pointer}
+.nd-workspace .nd-gop-viber{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:7px;padding:7px 12px;border:0;border-radius:7px;background:#665CAC;color:#fff;font-size:11px;font-weight:850;cursor:pointer}
 .nd-workspace .nd-gop-viber:disabled{background:#E9ECE8;color:#7B857C;cursor:not-allowed}
 .nd-workspace .nd-gop-line>td:first-child{min-width:190px;font-weight:750}
 .nd-workspace .nd-gop-line td small{display:block;margin-top:3px;color:#617066;font-size:10px;font-weight:650}
@@ -3064,21 +3064,21 @@ body.nd-workspace select:focus-visible{
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-pack-spec{font-weight:600;color:#181a17}
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-unit-price{font-size:12.5px;color:#5c635a;white-space:nowrap}
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-row-3{
-  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;
-  width:100%;min-height:38px;
+  display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:10px;
+  width:100%;min-height:44px;
 }
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-stock-meta{
-  font-size:12.5px;font-weight:600;color:#5c635a;line-height:1.35;min-width:0;
+  font-size:12.5px;font-weight:600;color:#5c635a;line-height:1.35;min-width:0;flex:1 1 auto;
 }
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-actions{
-  display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-left:auto;
+  display:flex;flex:0 1 auto;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:8px;margin-left:auto;
 }
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-qty-input{
-  width:54px;height:36px;text-align:center;font-size:15px;font-weight:700;
+  width:54px;height:44px;min-height:44px;text-align:center;font-size:15px;font-weight:700;
   border:1.5px solid #cfc9bc;border-radius:8px;background:#fff;color:#181a17;
 }
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-confirm-btn{
-  height:36px;padding:0 14px;border-radius:8px;font-size:13px;font-weight:700;
+  height:44px;min-height:44px;padding:0 14px;border-radius:8px;font-size:13px;font-weight:700;
   background:#2d4a2b;color:#fff;border:1px solid #2d4a2b;cursor:pointer;
 }
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-defer-btn,
@@ -3100,8 +3100,9 @@ body.nd-workspace select:focus-visible{
   .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-customer-total{
     width:100%;flex-direction:row;justify-content:space-between;align-items:center;
   }
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-row-3{flex-direction:column;align-items:stretch}
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-actions{
-    margin-left:0;justify-content:flex-end;width:100%;
-  }
+  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-row-3{flex-direction:row;flex-wrap:nowrap;align-items:center;gap:6px}
+  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-actions{flex:0 0 auto;margin-left:auto;justify-content:flex-end;width:auto;gap:6px}
+  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-qty-input{width:48px;padding:0}
+  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-confirm-btn,
+  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-defer-btn{padding:0 10px;white-space:nowrap}
 }
