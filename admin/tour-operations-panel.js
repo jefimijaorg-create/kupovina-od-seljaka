@@ -1,6 +1,6 @@
 /*
  * NARUČI DOMAĆE — TOUR OPERATIONS PANEL
- * Version: 1.5.70
+ * Version: 1.5.71
  * Updated: 2026-11-28
  * Description: Full pickup auto-covers ordered customer items; partial pickup is not assigned by order sequence and is capped by physical pickup.
  */
@@ -482,26 +482,22 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
               ? '<span class="nd-ops-delivery-deferred-badge">Одложено → Тура ' + esc(activeDeferred.ciljna_tura_id) + (targetDeferredDate ? ' (' + esc(targetDeferredDate) + ')' : '') + ' · не предаје се сада</span>'
               : picked + 0.000001 >= ordered && ordered > 0
                 ? '<div class="nd-ops-delivery-compare"><strong>Наручено: ' + packageCountLabel(ordered) + ' (' + packageAmountLabel(ordered, size, unitLabel) + ') · Преузето: ' + packageCountLabel(picked) + ' (' + packageAmountLabel(picked, size, unitLabel) + ')</strong></div>'
-                : '<div class="nd-ops-delivery-compare"><strong>Наручено: ' + packageCountLabel(ordered) + ' (' + packageAmountLabel(ordered, size, unitLabel) + ') · Преузето: ' + packageCountLabel(picked) + ' (' + packageAmountLabel(picked, size, unitLabel) + ') · Мањак из набавке: ' + packageCountLabel(Math.max(0, ordered - picked)) + ' (не предаје се)</strong></div>';            return '<div class="nd-ops-delivery-item nd-ops-delivery-compact'+(unavailable?' is-unavailable':deliveryDeficitPackages>0?' has-deficit':'')+'" data-delivery-item-card="'+esc(item.id)+'" role="group" tabindex="0" aria-label="Ставка поруџбине">'+
-              '<div class="nd-ops-delivery-main">'+
-              '<div class="nd-ops-delivery-row-top">'+
-                '<div class="nd-ops-delivery-column nd-ops-delivery-column-product"><div class="nd-ops-delivery-product-info"><strong class="nd-ops-delivery-product-name">'+esc(product?.name||'Производ није доступан')+'</strong>'+(item.deferred_record_id?'<small class="nd-ops-delivery-deficit">Пренето из Туре '+esc(item.source_tour_id)+'</small>':'')+'</div></div>'+
-                '<strong class="nd-ops-delivery-line-total" data-delivery-line-amount="'+esc(item.id)+'">'+(unavailable?'—':money(deliveryLineAmount))+'</strong>'+
-              '</div>'+
-              '<div class="nd-ops-delivery-row-middle">'+
-                '<div class="nd-ops-delivery-column nd-ops-delivery-column-order"><strong class="nd-ops-delivery-package">'+packageCountLabel(ordered)+' × '+(Number.isFinite(Number(size))?Number(size).toLocaleString('sr-RS',{maximumFractionDigits:3}):'—')+' '+esc(unitLabel)+' (укупно '+packageAmountLabel(ordered,size,unitLabel)+')</strong><span class="nd-ops-delivery-unit-price">Наручено: '+packageCountLabel(ordered)+'</span></div>'+
-              '</div>'+
-              '<div class="nd-ops-delivery-row-bottom">'+
-                '<div class="nd-ops-delivery-status-inline">'+(deferredFully?comparisonHtml:picked<=0.000001?'<strong>Преузето: '+packageCountLabel(picked)+' ('+packageAmountLabel(picked,size,unitLabel)+')</strong>':'<strong>Преузето: '+packageCountLabel(picked)+' ('+packageAmountLabel(picked,size,unitLabel)+')'+(deficitPackages>0?' · Мањак: '+packageCountLabel(deficitPackages)+'':'')+'</strong>')+'</div>'+
-                (deferredFully?'':picked<=0.000001?'<div class="nd-ops-delivery-column nd-ops-delivery-column-pickup"><div class="nd-ops-delivery-action"><span class="nd-ops-delivery-deficit">Мањак из набавке · не предаје се</span>'+deferButtonHtml+'</div></div>':'<div class="nd-ops-delivery-column nd-ops-delivery-column-pickup"><div class="nd-ops-delivery-action"><label class="nd-ops-delivery-qty-wrap"><input type="number" min="0" max="'+String(available)+'" step="0.001" inputmode="decimal" data-delivery-qty="'+esc(item.id)+'" value="'+String(inputValue)+'" '+(editable?'':'disabled')+'><small>пак.</small></label><button type="button" class="nd-ops-delivery-quick'+(checked?' is-complete':'')+'" data-confirm-delivery="'+esc(item.id)+'" '+(editable?'':'disabled')+'>'+(checked?'✓ Готово':'Потврди')+'</button>'+deferButtonHtml+'</div></div>')+
-              '</div></div>';
+                : '<div class="nd-ops-delivery-compare"><strong>Наручено: ' + packageCountLabel(ordered) + ' (' + packageAmountLabel(ordered, size, unitLabel) + ') · Преузето: ' + packageCountLabel(picked) + ' (' + packageAmountLabel(picked, size, unitLabel) + ') · Мањак из набавке: ' + packageCountLabel(Math.max(0, ordered - picked)) + ' (не предаје се)</strong></div>';            const stockMeta='Наручено: '+packageCountLabel(ordered)+' ('+packageAmountLabel(ordered,size,unitLabel)+') · Преузето: '+packageCountLabel(picked)+' ('+packageAmountLabel(picked,size,unitLabel)+')'+(ordered>picked+0.000001?' · Мањак: '+packageCountLabel(Math.max(0,ordered-picked)):'');
+            const deferredBadge='<span class="nd-ops-delivery-status-badge is-deferred">Одложено → Тура '+esc(activeDeferred.ciljna_tura_id)+(targetDeferredDate?' ('+esc(targetDeferredDate)+')':'')+' · не предаје се сада</span>';
+            const shortageBadge='<span class="nd-ops-delivery-status-badge is-shortage">Мањак из набавке · не предаје се</span>';
+            const confirmAction='<input type="number" class="nd-ops-delivery-qty-input" min="0" max="'+String(available)+'" step="0.001" inputmode="decimal" data-delivery-qty="'+esc(item.id)+'" value="'+String(inputValue)+'" '+(editable?'':'disabled')+'><button type="button" class="nd-ops-delivery-confirm-btn nd-ops-delivery-quick'+(checked?' is-complete':'')+'" data-confirm-delivery="'+esc(item.id)+'" '+(editable?'':'disabled')+'>'+(checked?'✓ Готово':'Потврди')+'</button>'+deferButtonHtml;
+            const rowActions=deferredFully?deferredBadge:picked<=0.000001?shortageBadge+deferButtonHtml:confirmAction;
+            return '<div class="nd-ops-delivery-item'+(unavailable?' is-unavailable':deliveryDeficitPackages>0?' has-deficit':'')+'" data-delivery-item-card="'+esc(item.id)+'" role="group" tabindex="0" aria-label="Ставка поруџбине">'+
+              '<div class="nd-ops-delivery-row-1"><strong class="nd-ops-delivery-item-title">'+esc(product?.name||'Производ није доступан')+'</strong><strong class="nd-ops-delivery-item-total" data-delivery-line-amount="'+esc(item.id)+'">'+(unavailable?'—':money(deliveryLineAmount))+'</strong></div>'+
+              '<div class="nd-ops-delivery-row-2"><strong class="nd-ops-delivery-pack-spec">'+packageMeasureLabel(ordered,size,unitLabel)+'</strong><span class="nd-ops-delivery-unit-price">'+(deliveryUnitPrice!==null?money(deliveryUnitPrice)+'/пак.':'Цена није доступна')+'</span></div>'+
+              '<div class="nd-ops-delivery-row-3"><div class="nd-ops-delivery-stock-meta">'+stockMeta+'</div><div class="nd-ops-delivery-actions">'+rowActions+'</div></div></div>';
           }).join('');
           const orderSale=orderItems.reduce((sum,item)=>{const price=salePricePerPackage(item),qty=requestedPackagesFor(item);return sum+(price!==null&&Number.isFinite(qty)?Math.max(0,qty)*price:0)},0);
-          return '<div class="nd-ops-delivery-order"><div class="nd-ops-delivery-order-head"><strong>Поруџбина #'+esc(order.id)+
-            '</strong><span>'+orderItems.length+' '+(orderItems.length===1?'ставка':orderItems.length>=2&&orderItems.length<=4?'ставке':'ставки')+'</span></div>'+
-            (order.adresa_dostave?'<small>Адреса: '+esc(order.adresa_dostave)+'</small>':'')+
-            '<div class="nd-ops-delivery-items">'+(rows||'<small>Нема ставки у поруџбини.</small>')+'</div>'+
-            '</div>';
+          const orderPhone=String(order.telefon||customer?.telefon||''),orderViber=orderPhone?'<button type="button" class="nd-ops-delivery-viber" data-delivery-viber-order="'+esc(order.id)+'">Viber</button>':'';
+          const buyerName=customer?.ime_prezime||('Купац #'+(order.kupac_id??'—'));
+          return '<section class="nd-ops-delivery-order-card" data-delivery-order-card="'+esc(order.id)+'"><header class="nd-ops-delivery-order-head"><div class="nd-ops-delivery-order-buyer"><strong>'+esc(buyerName)+'</strong><small>#'+esc(order.id)+(orderPhone?' · '+esc(phoneDisplay(orderPhone)):'')+'</small><small>'+orderItems.length+' '+(orderItems.length===1?'ставка':orderItems.length>=2&&orderItems.length<=4?'ставке':'ставки')+'</small></div><div class="nd-ops-delivery-order-head-actions"><strong class="nd-ops-delivery-order-charge" data-order-charge="'+esc(order.id)+'">'+money(orderSale)+'</strong>'+orderViber+'</div></header>'+
+            (order.adresa_dostave?'<small class="nd-ops-delivery-order-address">Адреса: '+esc(order.adresa_dostave)+'</small>':'')+
+            '<div class="nd-ops-delivery-items">'+(rows||'<small>Нема ставки у поруџбини.</small>')+'</div></section>';
         }).join('');
         deliverySaveGroups.set(groupKey,{orders,lines:descriptors});
         const status=hasIssue?'Провери податке':checkedLines===0?'Чека потврду':checkedLines===totalLines?'Све ставке потврђене':'Делимично потврђено';
@@ -511,12 +507,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
         const customerHasActiveDeferred=state.deferredDeliveries.some(row=>customerOrderIds.has(String(row.porudzbina_id))&&['nova','odlozeno'].includes(String(row.status)));
         const customerHasShortage=orders.some(order=>state.items.some(item=>String(item.porudzbina_id)===String(order.id)&&requestedPackagesFor(item)+0.000001<Math.max(0,Number(item.package_count)||0)));
         const viberAction=(customerHasActiveDeferred||customerHasShortage)&&phone?'<button type="button" class="nd-ops-delivery-viber" data-delivery-viber-order="'+esc(orders[0].id)+'">Viber</button>':'';
-        return '<article class="nd-ops-delivery-customer" data-delivery-group="'+esc(groupKey)+'"><div class="nd-ops-delivery-customer-head"><div class="nd-ops-delivery-customer-identity"><strong>'+
-          esc(customer?.ime_prezime||('Купац #'+(orders[0]?.kupac_id??'—')))+'</strong>'+
-          '<small class="nd-ops-delivery-order-refs">Поруџбина '+orders.map(order=>'#'+esc(order.id)).join(' · ')+'</small>'+
-          (phone?'<a class="nd-ops-delivery-customer-phone" href="tel:'+esc(String(phone).replace(/[^0-9+]/g,''))+'">☎ '+esc(phoneDisplay(phone))+'</a>':'')+
-          '</div><div class="nd-ops-delivery-customer-actions"><div class="nd-ops-delivery-customer-charge nd-ops-delivery-customer-charge-head"><span>ЗА НАПЛАТУ:</span><strong data-customer-charge>'+money(customerChargeKnown?customerCharge:null)+'</strong></div>'+viberAction+'</div></div>'+
-          orderHtml+
+        return '<article class="nd-ops-delivery-customer" data-delivery-group="'+esc(groupKey)+'">'+orderHtml+
           (canReadProducts&&state.tour.status==='processing'?'<small class="nd-ops-delivery-feedback" data-delivery-feedback aria-live="polite">Потврда предате количине чува се по ставци.</small>':'')+
           '</article>';
       };
@@ -591,6 +582,19 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
             if(packages>0){const price=salePricePerPackage(line.item);if(price===null)customerKnown=false;else sum+=packages*price}
           }
           const nodes=card.querySelectorAll('[data-customer-charge]');for(const node of nodes)node.textContent=group.lines.length>0&&group.lines.every(line=>line.isUnavailable)?'НЕ ОБРАЧУНАВА СЕ':money(customerKnown?sum:null);
+          card.querySelectorAll('[data-delivery-order-card]').forEach(orderCard=>{
+            const orderId=String(orderCard.dataset.deliveryOrderCard),orderLines=group.lines.filter(line=>String(line.order.id)===orderId);
+            let orderSum=0,orderKnown=true;
+            for(const line of orderLines){
+              if(line.isUnavailable)continue;
+              const input=orderCard.querySelector('[data-delivery-qty="'+line.item.id+'"]'),price=salePricePerPackage(line.item);
+              const packages=line.isDeferred?0:input&&Number.isFinite(Number(input.value))?Number(input.value):line.availablePackages;
+              if(line.hasDataIssue||!Number.isFinite(packages)||packages<0){orderKnown=false;continue;}
+              if(packages>0){if(price===null)orderKnown=false;else orderSum+=packages*price;}
+            }
+            const amount=orderCard.querySelector('[data-order-charge]');
+            if(amount)amount.textContent=orderKnown?money(orderSum):'Није доступно';
+          });
         }
       };
       body=pickupAlertHtml+summary+'<div class="nd-ops-delivery-overview"><strong>'+remainingPoints.length+' преосталих пунктова</strong><span>'+pointWork.filter(row=>row.remaining.length===0).length+' завршених</span></div>'+(pointSections||'')+(unassignedSection||'')+
