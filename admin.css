@@ -2101,12 +2101,6 @@ body.nd-workspace select:focus-visible{
   display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10.5px;
 }
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-items{margin-top:5px}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item-card{
-  padding:7px 0;border-top:1px solid #e2e9e2;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item-head{
-  font-size:11px;line-height:1.35;overflow-wrap:anywhere;
-}
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-farms{
   margin-top:5px;color:#657268;font-size:10px;line-height:1.35;
 }
@@ -2167,9 +2161,6 @@ body.nd-workspace select:focus-visible{
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-order-head span{
   color:#657268;white-space:nowrap;
 }
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-quick:disabled{
-  border-color:#cbd8cd;background:#e8eee8;color:#718075;
-}
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-order-total,
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-customer-footer>div{
   display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 7px;
@@ -2213,28 +2204,7 @@ body.nd-workspace select:focus-visible{
 }
 @media(max-width:360px){
 }
-
-
-/* ДОСТАВА — ТЕРЕНСКА ПОТВРДА СТАВКЕ И ЗА НАПЛАТУ · v5.2.2 */
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item-head{
-  display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:0 0 4px;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item-head strong{display:none}.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-compare b{font-weight:850}.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-compare .nd-ops-delivery-deficit{display:block;grid-column:1/-1;align-self:start;margin:1px 0 0;padding:3px 6px;background:#fff7eb;border:1px solid #ead8b9;border-radius:5px;color:#76521f;font-size:10px;font-weight:750;line-height:1.25}.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-compare .nd-ops-delivery-picked{display:block;grid-column:1/-1;align-self:stretch;margin:0;padding:5px 7px;border:1px solid #b9d9c2;border-radius:6px;background:#e7f6eb;color:#20633a;font-weight:850;font-size:10.5px}.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-deficit{
-  display:inline-flex;align-self:flex-start;padding:3px 6px;border:1px solid #ead8b9;
-  border-radius:5px;background:#fff7eb;color:#76521f;font-size:10px;font-weight:750;line-height:1.25;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-quick.is-complete{
-  border-color:#285b3c;background:#e7f1e7;color:#285b3c;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item[data-delivery-item-card]{
-  padding:6px;border:1px solid #dce5dc;border-radius:9px;background:#fff;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item.has-deficit{
-  border-left:3px solid #e8a04a;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item.is-unavailable{border:1px solid #e05252;border-left:5px solid #c62828;background:#fff0f0;box-shadow:0 0 0 1px rgba(198,40,40,.08)}
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-status.missing{padding:4px 7px;border-radius:6px;background:#ffe0e0;color:#a41616;font-size:10px;font-weight:950}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-status.deferred,.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-deferred-badge{display:inline-block;padding:4px 7px;border-radius:6px;background:#e5f1ff;border:1px solid #9fc7ed;color:#205b91;font-size:10px;font-weight:900;line-height:1.3}.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-deferred-note{display:block;grid-column:1/-1;padding:7px 9px;border-radius:7px;background:#e5f1ff;border:1px solid #9fc7ed;color:#205b91;font-size:11px;font-weight:850;line-height:1.45}.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-compare.nd-ops-delivery-deferred{border-color:#9fc7ed;background:#f1f7ff}
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-status.complete{
   padding:4px 7px;border-radius:6px;background:#e7f1e7;color:#285b3c;font-size:10px;font-weight:900;
 }
@@ -2749,134 +2719,10 @@ body.nd-workspace select:focus-visible{
   .nd-tour-ops .nd-vehicle-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
   .nd-tour-ops .nd-vehicle-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-
-/* ДОСТАВА — ТРИ КОЛОНЕ ПО HTML СТРУКТУРИ ИЗ v1.5.47 */
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item[data-delivery-item-card] {
-  display: block;
-  padding: 8px 10px;
-  border: 1px solid #d5e0d5;
-  border-radius: 9px;
-  background: #fafcfb;
-  margin-bottom: 8px;
-}
-
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item-head {
-  margin-bottom: 4px;
-}
-
-/* ГЛАВНИ GRID ОД 3 КОЛОНЕ */
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-main {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.9fr) minmax(0, 1.35fr);
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  margin: 0;
-}
-
-/* 1. КОЛОНА (ЛЕВО): НАЗИВ ПРОИЗВОДА */
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-column-product {
-  grid-column: 1;
-  min-width: 0;
-}
-
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-product-name {
-  display: block;
-  margin: 0;
-  color: #1f2a22;
-  font-size: 13.5px;
-  font-weight: 850;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-}
-
-/* 2. КОЛОНА (СРЕДИНА): НАРУЧЕНО И АМБАЛАЖА */
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-column-order {
-  grid-column: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-ordered,
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-package {
-  display: block;
-  padding: 4px 6px;
-  border: 1px solid #dce5dc;
-  border-radius: 6px;
-  background: #f1f5f1;
-  color: #344238;
-  font-size: 13px;
-  font-weight: 900;
-  line-height: 1.2;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-ordered {
   background: #ffffff;
   border-color: #b8cbb9;
   color: #203b2b;
-}
-
-/* 3. КОЛОНА (ДЕСНО): КОЛИЧИНА + ПОТВРДИ ГОРЕ, ЦЕНА + ИЗНОС ДОЛЕ */
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-column-pickup {
-  grid-column: 3;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 5px;
-  min-width: 0;
-}
-
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-action {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: nowrap;
-  gap: 5px;
-  width: 100%;
-  margin: 0;
-}
-
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-qty-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  margin: 0;
-}
-
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-qty-wrap input {
-  width: 50px;
-  height: 36px;
-  min-height: 36px;
-  padding: 2px;
-  border: 1px solid #b9cbb9;
-  border-radius: 6px;
-  background: #ffffff;
-  color: #1f2a22;
-  font-size: 16px;
-  font-weight: 900;
-  text-align: center;
-}
-
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-qty-wrap small {
-  font-size: 9.5px;
-  font-weight: 800;
-  color: #556559;
-}
-
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-quick {
-  height: 36px;
-  min-height: 36px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 6px;
-  background: #285b3c;
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 850;
-  white-space: nowrap;
 }
 
 /* ДОЊИ ДЕО ДЕСНЕ КОЛОНЕ: ЦЕНА И ЗЕЛЕНИ ИЗНОС */
@@ -2891,46 +2737,6 @@ body.nd-workspace select:focus-visible{
   line-height: 1.25;
 }
 
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-unit-price {
-  color: #4a594e;
-  font-size: 10px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-line-total {
-  padding: 3px 7px;
-  border: 1px solid #c9dec9;
-  border-radius: 6px;
-  background: #edf5ed;
-  color: #285b3c;
-  font-size: 14px;
-  font-weight: 900;
-  line-height: 1.15;
-  white-space: nowrap;
-}
-
-/* ПОРЕЂЕЊЕ И ГАЗДИНСТВА ИСПОД */
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-compare {
-  margin-top: 6px;
-  padding-top: 5px;
-  border-top: 1px dashed #e2eae2;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 3px 10px;
-  font-size: 10px;
-  line-height: 1.35;
-  color: #4a594e;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-compare > span {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px;
-  min-width: 0;
-}
-
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-farms {
   margin-top: 3px;
   color: #68766c;
@@ -2939,43 +2745,6 @@ body.nd-workspace select:focus-visible{
 
 /* МОБИЛНИ ПРИКАЗ (ДО 767px) — ЗАДРЖАВА 3 КОЛОНЕ */
 @media (max-width: 767px) {
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item[data-delivery-item-card] {
-    padding: 6px 7px;
-  }
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-main {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.85fr) minmax(0, 1.35fr);
-    gap: 5px;
-  }
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-product-name {
-    font-size: 12px;
-  }
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-ordered,
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-package {
-    padding: 2px 4px;
-    font-size: 9.5px;
-  }
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-qty-wrap input {
-    width: 44px;
-    height: 34px;
-    min-height: 34px;
-    font-size: 15px;
-  }
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-qty-wrap small {
-    display: none;
-  }
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-quick {
-    height: 34px;
-    min-height: 34px;
-    padding: 0 7px;
-    font-size: 10px;
-  }
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-unit-price {
-    font-size: 9.5px;
-  }
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-line-total {
-    padding: 3px 5px;
-    font-size: 13px;
-  }
 }
 
 
@@ -3095,16 +2864,8 @@ body.nd-workspace select:focus-visible{
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-customer-charge-total{margin:12px 0 6px;padding:12px 14px;background:#eaf5ec;border:2px solid #8fbd9a;border-radius:10px}
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-customer-charge-total>span{font-size:13px;color:#214c2e;font-weight:900;letter-spacing:.2px}
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-customer-charge-total>strong{font-size:23px;color:#174f2b}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-ordered,
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-package{font-size:15px;font-weight:800;line-height:1.35;padding:7px 8px}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-compare{font-size:13px;line-height:1.5;gap:6px 12px}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-compare>span{gap:5px}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-compare .nd-ops-delivery-deficit{font-size:12px;line-height:1.4;padding:6px 8px}
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-farms{font-size:12px;line-height:1.45}
 @media(max-width:767px){
- .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-ordered,
- .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-package{font-size:15px;padding:5px 4px}
- .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-compare{font-size:13px}
  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-customer-charge-total>strong{font-size:21px}
 }
 /* Турска набавка: недостатак и одлука о количини по купцу */
@@ -3155,9 +2916,6 @@ body.nd-workspace select:focus-visible{
 
 /* ADMIN v1.17.43 — читаљив приказ количине и одложених ставки */
 .nd-ops-delivery-ordered{font-size:16px!important;font-weight:800!important;line-height:1.35}
-.nd-ops-delivery-package{font-size:15px!important;font-weight:800!important;line-height:1.4}
-.nd-ops-delivery-compare{font-size:13.5px;line-height:1.5;gap:7px}
-.nd-ops-delivery-deferred-note{font-size:14px!important;font-weight:800!important;line-height:1.5;color:#174f79!important}
 .nd-ops-delivery-readonly{display:flex;align-items:center;justify-content:center;min-height:42px;padding:8px 10px;border:1px solid #b7d6ea;border-radius:9px;background:#edf7fd;color:#174f79;font-size:13px;font-weight:800}
 
 
@@ -3202,61 +2960,9 @@ body.nd-workspace select:focus-visible{
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-order-head{
   font-size:12px;line-height:1.3;
 }
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-main{
-  display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
-  align-items:center;gap:5px 12px;margin:5px 0 0;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-column-product{
-  grid-column:1;grid-row:1;min-width:0;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-product-name{
-  font-size:18px;font-weight:900;line-height:1.2;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-column-order{
-  grid-column:1;grid-row:2;display:block;min-width:0;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-package{
-  display:block;padding:0;border:0;border-radius:0;background:transparent;
-  color:#263c2d;text-align:left;font-size:16px;font-weight:900;line-height:1.35;
-  overflow-wrap:anywhere;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-column-pickup{
-  grid-column:2;grid-row:1 / span 2;display:flex;align-items:flex-end;
-  justify-content:center;gap:7px;min-width:0;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-action{
-  display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;
-  gap:6px;width:100%;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-qty-wrap input{
-  width:58px;height:40px;min-height:40px;font-size:17px;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-quick{
-  min-height:40px;height:40px;padding:0 12px;font-size:13px;font-weight:900;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-defer-inline{
-  background:#fff3e7;color:#985015;border:1px solid #efcfad;
-}
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-price-row{
   display:flex;justify-content:flex-end;align-items:center;gap:5px 9px;
   margin-top:5px;line-height:1.3;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-unit-price{
-  font-size:12px;font-weight:800;white-space:normal;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-line-total{
-  padding:0;border:0;border-radius:0;background:transparent;
-  color:#285b3c;font-size:16px;font-weight:900;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-compare{
-  display:block;margin:8px 0 0;padding:7px 0 0;border-top:1px solid #e2e9e2;
-  color:#3e5144;font-size:14px;font-weight:800;line-height:1.4;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-compare strong{
-  display:block;font-size:14px;font-weight:850;overflow-wrap:anywhere;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-deferred-note{
-  color:#174f79!important;font-size:14px!important;line-height:1.45!important;
 }
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-farms{display:none}
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-feedback{
@@ -3278,39 +2984,14 @@ body.nd-workspace select:focus-visible{
   .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-customer-actions .nd-ops-delivery-viber{
     min-height:34px;padding:0 10px;font-size:12px;
   }
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-package{font-size:16px}
 }
 
 
 /* ДОСТАВА — ТАБЛЕТ: ТРИ КОЛОНЕ, ПОСТОЈЕЋИ ЕЛЕМЕНТИ */
 @media (min-width:768px) and (max-width:1100px){
   .nd-workspace .nd-main{padding:24px 18px 28px}
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item{padding:10px 12px;margin-bottom:10px;border:1px solid #dce4dc;border-radius:10px;background:#fff}
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.95fr) minmax(0,1.3fr);grid-template-rows:auto auto;align-items:center;gap:7px 12px;min-width:0;margin:0}
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-row-top,
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-row-middle,
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-row-bottom{display:contents}
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-column-product{grid-column:1;grid-row:1;min-width:0}
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-product-name{display:block;overflow-wrap:anywhere;white-space:normal;font-size:16px;font-weight:900;line-height:1.25}
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-line-total{grid-column:1;grid-row:2;justify-self:start;min-width:0;font-size:16px;font-weight:900;color:#285b3c}
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-column-order{grid-column:2;grid-row:1 / span 2;min-width:0;text-align:center}
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-package{display:block;overflow-wrap:anywhere;font-size:14px;font-weight:900;line-height:1.35;text-align:center}
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-unit-price{display:block;margin-top:5px;font-size:12px;font-weight:800;text-align:center;white-space:normal}
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-status-inline{grid-column:3;grid-row:1;min-width:0;overflow-wrap:anywhere;white-space:normal;font-size:12px;font-weight:800;text-align:right}
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-column-pickup{grid-column:3;grid-row:2;min-width:0;justify-self:end}
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-action{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;width:100%;min-width:0}
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-qty-wrap input{width:58px;height:40px;min-height:40px;font-size:16px;font-weight:800;text-align:center}
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-quick{height:40px;min-height:40px;padding:0 10px;font-size:12px;font-weight:900;white-space:nowrap}
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-defer-inline{padding:0 9px;white-space:nowrap}
 }
-
-/* Dostava: kompaktne oznake i bez preliva akcija na tabletu */
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-unit-price{font-size:12px;font-weight:800;line-height:1.25;color:#5b6b60}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-deficit{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 @media (min-width:768px) and (max-width:1100px){
- .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-action{flex-wrap:wrap;justify-content:flex-end}
- .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-deficit{font-size:11px;line-height:1.3}
- .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-defer-inline{max-width:100%}
 }
 
 /* ДОСТАВА — ЧИСТА КАРТИЦА СТАВКЕ У ТРИ РЕДА · v5.4.20 */
