@@ -1,6 +1,6 @@
 /*
  * NARUČI DOMAĆE — TOUR OPERATIONS PANEL
- * Version: 1.5.62
+ * Version: 1.5.63
  * Updated: 2026-11-28
  * Description: Full pickup auto-covers ordered customer items; partial pickup is not assigned by order sequence and is capped by physical pickup.
  */
@@ -76,6 +76,10 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
     ]);
     state.deferredDeliveries = fail(deferredResult,'Одложене испоруке');
     state.availableTours = fail(toursResult,'Циљне туре');
+    const currentItemIds=uniq(state.items.map(row=>row.id));
+    if(currentItemIds.length){const q=await client.from('odlozene_isporuke').select('id,originalna_stavka_id,porudzbina_id,izvorna_tura_id,ciljna_tura_id,odlozena_kolicina,status,created_at').in('originalna_stavka_id',currentItemIds).in('status',['nova','odlozeno','isporuceno']);const related=fail(q,'Одлагања повезана са ставкама'),seen=new Set(state.deferredDeliveries.map(row=>String(row.id)));state.deferredDeliveries.push(...related.filter(row=>!seen.has(String(row.id))));}
+    const sourceDeferred=state.deferredDeliveries.filter(row=>String(row.izvorna_tura_id)===String(tourId)&&['nova','odlozeno'].includes(String(row.status))),sourceIds=uniq(sourceDeferred.map(row=>row.originalna_stavka_id)).filter(id=>!state.items.some(item=>String(item.id)===String(id)));
+    if(sourceIds.length){const q=await client.from('stavke_porudzbine').select('id,porudzbina_id,product_id,variant_id,gazdinstvo_id,status,status_stavke,package_count,package_size,package_unit,unit_price,cena_stavke,preuzeta_kolicina,isporucena_kolicina,kolicina_za_isporuku,stavka_cekirana,tura_id,broj_pakovanja,kolicina,jedinica,proizvod,variant_name,package_info').in('id',sourceIds);for(const row of fail(q,'Ставке пребачене из изворне туре')){const d=sourceDeferred.find(x=>String(x.originalna_stavka_id)===String(row.id));state.items.push({...row,source_deferred_display:true,deferred_status:d?.status,source_tour_id:d?.izvorna_tura_id});}}
     // Изворне ставке добијају ознаку активног одлагања за приказ Мањкова/Viber-а;
     // не додељујемо deferred_record_id изворном реду јер је то ID записа за циљну испоруку.
     const activeDeferredByItem = new Map();
@@ -437,9 +441,9 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
             /* Ставке са количином 0 остају видљиве ради евиденције мањка/отказа. */
             totalLines++;
             const product=productMap.get(item.product_id),variant=variantMap.get(item.variant_id);
-            const ordered=Math.max(0,Number(item.package_count)||0),pickupRows=pickupByItem.get(String(item.id))||[];
-            const picked=pickupRows.reduce((sum,row)=>sum+row.quantity,0),size=Number(item.package_size||variant?.package_value);
-            const activeDeferred=state.deferredDeliveries.find(row=>String(row.originalna_stavka_id)===String(item.id)&&String(row.izvorna_tura_id)===String(tourId)&&['nova','odlozeno'].includes(String(row.status))),deferredQty=Number(activeDeferred?.odlozena_kolicina)||0,deferredPackages=Number.isFinite(size)&&size>0?deferredQty/size:0,deferredFully=!!activeDeferred&&deferredPackages+0.000001>=ordered;
+            const size=Number(item.package_size)||Number(variant?.package_value)||(Number(item.package_count??item.broj_pakovanja)>0?Number(item.kolicina)/Number(item.package_count??item.broj_pakovanja):0),ordered=Math.max(0,Number(item.package_count??item.broj_pakovanja??(Number(item.kolicina)/Math.max(size,0.000001)))||0),pickupRows=pickupByItem.get(String(item.id))||[];
+            const picked=pickupRows.reduce((sum,row)=>sum+row.quantity,0);
+            const activeDeferred=state.deferredDeliveries.find(row=>String(row.originalna_stavka_id)===String(item.id)&&['nova','odlozeno'].includes(String(row.status))),deferredQty=Number(activeDeferred?.odlozena_kolicina)||0,deferredPackages=Number.isFinite(size)&&size>0?deferredQty/size:0,deferredFully=!!activeDeferred&&deferredQty>0;
             farmDemandPackages+=ordered;
             farmPickedPackages+=picked;
             if(partialPickupPairs.has(productPair(item))&&invalidProductPairs.has(productPair(item)))unallocatedPartialPickup=true;
@@ -468,7 +472,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
             const pairPickupTotal=pickupPool.get(productPair(item))?.total||0;const farmLines=deferredFully?'<small class="nd-ops-delivery-deferred-note">Наручено: '+packageCountLabel(ordered)+' пак. ('+packageAmountLabel(ordered,size,item.package_unit||variant?.package_unit||variant?.unit)+') · НЕ ПРЕУЗИМА САДА — ПРЕБАЧЕНО ЗА ТУРУ '+esc(activeDeferred.ciljna_tura_id)+' ('+esc(fmtDate(state.availableTours.find(t=>String(t.id)===String(activeDeferred.ciljna_tura_id))?.datum))+')</small>':partialShortage?'<small>Физички преузето: '+packageCountLabel(pairPickupTotal)+' · наручено: '+packageCountLabel(demandPool.get(productPair(item))||0)+' · припремљено за испоруку: '+packageCountLabel(requestedPool.get(productPair(item))||0)+(invalidProductPairs.has(productPair(item))?' · Умањи количине у „Поруџбинама“ док збир не буде у оквиру преузетог.':' · купчеве количине су узете из припреме поруџбина.')+'</small>':(deficitPackages>0||unavailable||dataIssue)?(picked>0?'<small>Преузето од газдинстава: '+packageCountLabel(picked)+'</small>':'<small>Нема евидентираног преузимања овог производа.</small>'):'';
             const inputValue=deferredFully?0:checked?deliveredPackages:available,editable=canReadProducts&&state.tour.status==='processing'&&!dataIssue&&!unavailable&&!checked&&!deferredFully;
             const deliveryUnitPrice=salePricePerPackage(item);
-            const deliveryLineAmount=deliveryUnitPrice!==null&&Number.isFinite(Number(inputValue))?Number(inputValue)*deliveryUnitPrice:null;
+            const deliveryLineAmount=deferredFully?0:deliveryUnitPrice!==null&&Number.isFinite(Number(inputValue))?Number(inputValue)*deliveryUnitPrice:null;
             descriptors.push({order,item,availablePackages:available,effectivePackages:requestedPackages,packageSize:size,hasDataIssue:dataIssue,isUnavailable:unavailable,isDeferred:deferredFully});
             const deficitLabel=deficitPackages>0?packageCountLabel(deficitPackages)+' · '+packageAmountLabel(deficitPackages,size,item.package_unit):'Нема мањка';
             const comparisonHtml=deferredFully?'<div class="nd-ops-delivery-compare nd-ops-delivery-deferred"><strong class="nd-ops-delivery-deferred-note">Наручено: '+packageCountLabel(ordered)+' пак. ('+packageAmountLabel(ordered,size,item.package_unit||variant?.package_unit||variant?.unit)+') · Не преузима се сада — пребачено за Туру '+esc(activeDeferred.ciljna_tura_id)+' ('+esc(fmtDate(state.availableTours.find(t=>String(t.id)===String(activeDeferred.ciljna_tura_id))?.datum))+')</strong></div>':(deficitPackages>0||unavailable||dataIssue)?'<div class="nd-ops-delivery-compare"><span><b>Наручено:</b> '+packageCountLabel(ordered)+' ('+packageAmountLabel(ordered,size,item.package_unit||variant?.package_unit||variant?.unit)+')</span><span><b>Преузето:</b> '+packageCountLabel(picked)+' ('+packageAmountLabel(picked,size,item.package_unit||variant?.package_unit||variant?.unit)+')</span>'+(deficitPackages>0?'<strong class="nd-ops-delivery-deficit">Недостаје: '+packageCountLabel(deficitPackages)+' ('+packageAmountLabel(deficitPackages,size,item.package_unit||variant?.package_unit||variant?.unit)+') · не предаје се</strong>':'')+((unavailable||dataIssue)?'<strong class="nd-ops-delivery-deficit">'+(unavailable?'Нема за купца · упитно · не предаје се':'Провери податке · не предаје се')+'</strong>':'')+'</div>':'';
@@ -476,9 +480,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
               '<div class="nd-ops-delivery-main">'+
               '<div class="nd-ops-delivery-column nd-ops-delivery-column-product"><div class="nd-ops-delivery-product-info"><strong class="nd-ops-delivery-product-name">'+esc(product?.name||'Производ није доступан')+'</strong>'+(item.deferred_record_id?'<small class="nd-ops-delivery-deficit">Пренето из Туре '+esc(item.source_tour_id)+'</small>':'')+'</div></div>'+
               '<div class="nd-ops-delivery-column nd-ops-delivery-column-order"><span class="nd-ops-delivery-ordered">'+packageCountLabel(ordered)+' × '+(Number.isFinite(Number(size))?Number(size).toLocaleString('sr-RS',{maximumFractionDigits:3}):'—')+' '+esc(item.package_unit||variant?.package_unit||variant?.unit||'')+'</span><span class="nd-ops-delivery-package">'+packageAmountLabel(ordered,size,item.package_unit||variant?.package_unit||variant?.unit)+'</span></div>'+
-              '<div class="nd-ops-delivery-column nd-ops-delivery-column-pickup"><div class="nd-ops-delivery-action"><label class="nd-ops-delivery-qty-wrap"><input type="number" min="0" max="'+String(available)+'" step="0.001" inputmode="decimal" data-delivery-qty="'+esc(item.id)+
-              '" value="'+String(inputValue)+'" '+(editable?'':'disabled')+'><small>пак.</small></label>'+
-              '<button type="button" class="nd-ops-delivery-quick'+(checked?' is-complete':'')+'" data-confirm-delivery="'+esc(item.id)+'" '+(editable?'':'disabled')+'>'+(checked?'✓ Готово':'Потврди')+'</button></div>'+
+              (deferredFully?'<div class="nd-ops-delivery-column nd-ops-delivery-column-pickup nd-ops-delivery-readonly"><strong>Не предаје се у овој тури</strong></div>':'<div class="nd-ops-delivery-column nd-ops-delivery-column-pickup"><div class="nd-ops-delivery-action"><label class="nd-ops-delivery-qty-wrap"><input type="number" min="0" max="'+String(available)+'" step="0.001" inputmode="decimal" data-delivery-qty="'+esc(item.id)+'" value="'+String(inputValue)+'" '+(editable?'':'disabled')+'><small>пак.</small></label><button type="button" class="nd-ops-delivery-quick'+(checked?' is-complete':'')+'" data-confirm-delivery="'+esc(item.id)+'" '+(editable?'':'disabled')+'>'+(checked?'✓ Готово':'Потврди')+'</button></div>')
               '<div class="nd-ops-delivery-price-row"><span class="nd-ops-delivery-unit-price">'+(unavailable?'Цена није доступна':money(deliveryUnitPrice).replace(/\s*дин\.$/,'')+' дин./пак.')+'</span><strong class="nd-ops-delivery-line-total" data-delivery-line-amount="'+esc(item.id)+'">'+(unavailable?'—':money(deliveryLineAmount))+'</strong></div>'+(deferredFully?'<span class="nd-ops-delivery-deferred-badge">Одложено → Тура '+esc(activeDeferred.ciljna_tura_id)+'</span>':canManageOrders&&!item.deferred_record_id&&!checked&&requestedPackages>0?'<button type="button" class="nd-ops-delivery-quick" data-defer-delivery="'+esc(item.id)+'">Одложи</button>':'')+(state.deferredDeliveries.filter(row=>String(row.izvorna_tura_id)===String(tourId)&&String(row.originalna_stavka_id)===String(item.id)).map(row=>'<small class="nd-ops-delivery-deficit">Одложено → Тура '+esc(row.ciljna_tura_id)+' ('+esc(Number(row.odlozena_kolicina)/Math.max(0.000001,Number(size)) )+' пак.)</small>').join(''))+'</div></div>'+comparisonHtml+
               '<div class="nd-ops-delivery-farms">'+farmLines+'</div></div>';
           }).join('');
@@ -710,7 +712,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
       } catch (error) { statusBusy = false; showError(error); }
     });
     if(activeTab==='orders'){
-      import('./orders/tour-orders-grouped-view.js?v=1.3.25').then(mod=>{
+      import('./orders/tour-orders-grouped-view.js?v=1.3.26').then(mod=>{
         if(disposed || activeTab!=='orders') return;
         const target=shell.querySelector('[data-grouped-orders-root]');
         if(!target) return;
