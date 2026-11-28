@@ -1,8 +1,8 @@
 /*
  * NARUČI DOMAĆE — TOUR OPERATIONS PANEL
- * Version: 1.5.82
+ * Version: 1.5.83
  * Updated: 2026-11-28
- * Delivery: compact icon-only defer action; existing deferral flow and Supabase saves retained.
+ * Delivery: compact tour totals use ordered quantities and weighted recorded purchase cost; defer flow and Supabase saves retained.
  * Description: Reference delivery grid 3 columns/68px, package badge, steppers and live checked-total footer; Supabase persistence preserved.
  */
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -389,11 +389,18 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
         if(total!==null&&Number.isFinite(count)&&count>0)return total/count;
         return hasNumber(item.unit_price)?Number(item.unit_price):salePriceFor(item);
       };
+      /* Набавна вредност се рачуна за СВЕ поруџбене ставке туре, по нарученој количини.
+         Набавна цена по паковању је пондерисани просек стварно евидентираних преузимања
+         за исти производ и варијанту; количина преузета од газдинства није основ укупног збира. */
       let purchaseTotal=0,purchaseKnown=true;
-      for(const row of state.procurementAllocations){
-        const picked=Math.max(0,Number(row.preuzeto_pakovanja)||0);
-        if(picked<=0)continue;
-        if(!hasNumber(row.nabavna_cena))purchaseKnown=false;else purchaseTotal+=picked*Number(row.nabavna_cena);
+      for(const item of state.items){
+        const ordered=Math.max(0,Number(item.package_count??item.broj_pakovanja??0)||0);
+        if(ordered<=0)continue;
+        const unitCost=farmUnitCostByPair.get(productPair(item));
+        if(!unitCost||!unitCost.known||!hasNumber(unitCost.unitCost)){
+          purchaseKnown=false;continue;
+        }
+        purchaseTotal+=ordered*Number(unitCost.unitCost);
       }
       /* Просечна евидентирана набавна цена по производу и варијанти — за информативни збир по купцу. */
       const farmUnitCostByPair=new Map();
