@@ -501,7 +501,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
         const customerHasShortage=orders.some(order=>state.items.some(item=>String(item.porudzbina_id)===String(order.id)&&requestedPackagesFor(item)+0.000001<Math.max(0,Number(item.package_count)||0)));
         const viberAction=(customerHasActiveDeferred||customerHasShortage)&&phone?'<button type="button" class="nd-ops-delivery-viber" data-delivery-viber-order="'+esc(orders[0].id)+'">Viber</button>':'';
         return '<article class="nd-ops-delivery-customer" data-delivery-group="'+esc(groupKey)+'"><div class="nd-ops-delivery-customer-head"><div class="nd-ops-delivery-customer-identity"><strong>'+
-          esc(customer?.ime_prezime||('Купац #'+(orders[0]?.kupac_id??'—'))+'</strong>')+
+          esc(customer?.ime_prezime||('Купац #'+(orders[0]?.kupac_id??'—')))+'</strong>'+
           '<small class="nd-ops-delivery-order-refs">Поруџбина '+orders.map(order=>'#'+esc(order.id)).join(' · ')+'</small>'+
           (phone?'<a class="nd-ops-delivery-customer-phone" href="tel:'+esc(String(phone).replace(/[^0-9+]/g,''))+'">☎ '+esc(phoneDisplay(phone))+'</a>':'')+
           '</div><div class="nd-ops-delivery-customer-actions"><div class="nd-ops-delivery-customer-charge nd-ops-delivery-customer-charge-head"><span>ЗА НАПЛАТУ:</span><strong data-customer-charge>'+money(customerChargeKnown?customerCharge:null)+'</strong></div>'+viberAction+'</div></div>'+
