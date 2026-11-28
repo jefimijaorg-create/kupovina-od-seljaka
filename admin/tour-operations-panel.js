@@ -1,8 +1,8 @@
 /*
  * NARUČI DOMAĆE — TOUR OPERATIONS PANEL
- * Version: 1.5.81
+ * Version: 1.5.82
  * Updated: 2026-11-28
- * Delivery: panel-scoped reference styling hook; current grouping, live totals and Supabase saves retained.
+ * Delivery: compact icon-only defer action; existing deferral flow and Supabase saves retained.
  * Description: Reference delivery grid 3 columns/68px, package badge, steppers and live checked-total footer; Supabase persistence preserved.
  */
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -474,7 +474,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
             const inputValue=deferredFully?0:checked?deliveredPackages:available,editable=canReadProducts&&state.tour.status==='processing'&&!dataIssue&&!unavailable&&!checked&&!deferredFully;
             const deliveryUnitPrice=salePricePerPackage(item);
             const deliveryLineAmount=deferredFully?0:deliveryUnitPrice!==null&&Number.isFinite(Number(inputValue))?Number(inputValue)*deliveryUnitPrice:null;
-            const deferButtonHtml=canManageOrders&&!item.deferred_record_id&&!checked&&requestedPackages>0?'<button type="button" class="nd-ops-delivery-defer-btn nd-ops-delivery-quick nd-ops-delivery-defer-inline" data-defer-delivery="'+esc(item.id)+'">Одложи</button>':'';
+            const deferButtonHtml=canManageOrders&&!item.deferred_record_id&&!checked&&requestedPackages>0?'<button type="button" class="nd-ops-delivery-defer-btn nd-ops-delivery-quick nd-ops-delivery-defer-inline" data-defer-delivery="'+esc(item.id)+'" aria-label="Одложи ставку" title="Одложи ставку">↪</button>':'';
             descriptors.push({order,item,availablePackages:available,effectivePackages:requestedPackages,packageSize:size,hasDataIssue:dataIssue,isUnavailable:unavailable,isDeferred:deferredFully});
             const deficitLabel=deficitPackages>0?packageCountLabel(deficitPackages)+' · '+packageAmountLabel(deficitPackages,size,item.package_unit):'Нема мањка';
             const targetDeferredTour=activeDeferred?state.availableTours.find(t=>String(t.id)===String(activeDeferred.ciljna_tura_id)):null,targetDeferredDate=targetDeferredTour?.datum?String(targetDeferredTour.datum).split('-').reverse().join('.')+'.':'';
