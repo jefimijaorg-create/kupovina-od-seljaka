@@ -1,6 +1,6 @@
 /* =========================================================
    НАРУЧИ ДОМАЋЕ ADMIN — НОВИ ВИЗУЕЛНИ СИСТЕМ
- * Version: 5.4.27
+ * Version: 5.4.28
    Верзија: 5.4.13
    Обим: Улаз у туре + приказ поруџбина унутар туре
    Пословна логика, HTML и Supabase остају непромењени.
@@ -3205,3 +3205,10 @@ body.nd-workspace select:focus-visible{
 .nd-ops-delivery-panel .nd-ops-delivery-order-buyer{display:flex;min-width:0;flex-direction:column;gap:2px}
 .nd-ops-delivery-panel .nd-ops-delivery-order-buyer>strong{font-size:clamp(19px,2.6vw,22px);font-weight:700;line-height:1.1}
 .nd-ops-delivery-panel .nd-ops-delivery-order-buyer>small{color:#5c635a;font-size:clamp(12px,1.8vw,13.5px);font-weight:500}
+
+/* Наплата на дну поруџбине; одложено остаје само као дугме. */
+.nd-ops-delivery-panel .nd-ops-delivery-order-head-actions{margin-left:auto;display:flex;align-items:center;justify-content:flex-end}
+.nd-ops-delivery-panel .nd-ops-delivery-order-payment{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;padding:10px 14px;border-top:1px solid #d4cfc4;background:#faf9f5;border-radius:0 0 10px 10px}
+.nd-ops-delivery-panel .nd-ops-delivery-order-payment>span{font-size:11px;font-weight:800;letter-spacing:.04em;color:#5c635a}
+.nd-ops-delivery-panel .nd-ops-delivery-order-payment .nd-ops-delivery-total-value{font-size:22px;font-weight:800;color:#2d4a2b;white-space:nowrap}
+.nd-ops-delivery-panel .nd-ops-delivery-item.is-deferred .nd-ops-col-actions{justify-content:flex-end}
