@@ -474,7 +474,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
             const inputValue=deferredFully?0:checked?deliveredPackages:available,editable=canReadProducts&&state.tour.status==='processing'&&!dataIssue&&!unavailable&&!checked&&!deferredFully;
             const deliveryUnitPrice=salePricePerPackage(item);
             const deliveryLineAmount=deferredFully?0:deliveryUnitPrice!==null&&Number.isFinite(Number(inputValue))?Number(inputValue)*deliveryUnitPrice:null;
-            const deferButtonHtml=canManageOrders&&!item.deferred_record_id&&!checked&&requestedPackages>0?'<button type="button" class="nd-ops-delivery-defer-btn nd-ops-delivery-quick nd-ops-delivery-defer-inline" data-defer-delivery="'+esc(item.id)+'" aria-label="Одложи ставку" title="Одложи ставку">↪</button>':'';
+            const deferButtonHtml=canManageOrders&&!item.deferred_record_id&&!checked&&requestedPackages>0?'<button type="button" class="nd-ops-delivery-defer-btn nd-ops-delivery-quick nd-ops-delivery-defer-inline" data-defer-delivery="'+esc(item.id)+'" aria-label="Одложи ставку">↪</button>':'';
             descriptors.push({order,item,availablePackages:available,effectivePackages:requestedPackages,packageSize:size,hasDataIssue:dataIssue,isUnavailable:unavailable,isDeferred:deferredFully});
             const deficitLabel=deficitPackages>0?packageCountLabel(deficitPackages)+' · '+packageAmountLabel(deficitPackages,size,item.package_unit):'Нема мањка';
             const targetDeferredTour=activeDeferred?state.availableTours.find(t=>String(t.id)===String(activeDeferred.ciljna_tura_id)):null,targetDeferredDate=targetDeferredTour?.datum?String(targetDeferredTour.datum).split('-').reverse().join('.')+'.':'';
