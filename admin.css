@@ -3029,80 +3029,31 @@ body.nd-workspace select:focus-visible{
   font-family:'Oswald',sans-serif;font-size:22px;font-weight:700;line-height:1.15;
   margin-top:2px;white-space:nowrap;color:#fff;
 }
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-items{
-  display:flex;flex-direction:column;gap:14px;width:100%;margin-top:8px;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item{
-  display:flex;flex-direction:column;justify-content:space-between;gap:8px;
-  padding:12px 14px;background:#fff;border:1.5px solid #d4cfc4;
-  border-left:5px solid #2d4a2b;border-radius:10px;
-  box-shadow:0 1px 4px rgba(0,0,0,.04);width:100%;box-sizing:border-box;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item.is-shortage{
-  border-left-color:#d97706;background:#fffdf9;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item.is-deferred{
-  border-left-color:#3b82f6;background:#f8fbff;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item.is-active{border-left-color:#2d4a2b}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-row-1{
-  display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%;min-height:24px;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item-title{
-  font-family:'Oswald',sans-serif;font-size:17px;font-weight:700;color:#181a17;
-  line-height:1.2;min-width:0;overflow-wrap:anywhere;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item-total{
-  display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
-  font-family:'DM Sans',sans-serif;font-size:14.5px;font-weight:700;color:#4a5248;
-  background:#f2f0ea;padding:2px 8px;border:0;border-radius:6px;line-height:1.2;white-space:nowrap;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-row-2{
-  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;
-  width:100%;min-height:24px;padding-bottom:8px;border-bottom:1px dashed #dcd8ce;font-size:13px;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-pack-spec{font-weight:600;color:#181a17}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-unit-price{font-size:12.5px;color:#5c635a;white-space:nowrap}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-row-3{
-  display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:10px;
-  width:100%;min-height:44px;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-stock-meta{
-  font-size:12.5px;font-weight:600;color:#5c635a;line-height:1.35;min-width:0;flex:1 1 auto;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-actions{
-  display:flex;flex:0 1 auto;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:8px;margin-left:auto;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-qty-input{
-  width:54px;height:44px;min-height:44px;text-align:center;font-size:15px;font-weight:700;
-  border:1.5px solid #cfc9bc;border-radius:8px;background:#fff;color:#181a17;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-confirm-btn{
-  height:44px;min-height:44px;padding:0 14px;border-radius:8px;font-size:13px;font-weight:700;
-  background:#2d4a2b;color:#fff;border:1px solid #2d4a2b;cursor:pointer;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-defer-btn,
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-defer-inline{
-  height:36px;padding:0 14px;border-radius:8px;font-size:13px;font-weight:700;
-  background:#fff;color:#181a17;border:1px solid #cfc9bc;cursor:pointer;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-status-badge{
-  display:inline-flex;align-items:center;justify-content:center;min-height:36px;
-  padding:0 12px;border-radius:8px;font-size:12.5px;font-weight:700;line-height:1.3;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-status-badge.is-shortage{
-  background:#fff3e6;color:#9a3412;border:1px solid #f3c496;
-}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-status-badge.is-deferred{
-  background:#e8f0fe;color:#1e40af;border:1px solid #bfdbfe;
-}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-items{display:flex;flex-direction:column;gap:12px;width:100%;margin-top:12px}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item{display:flex;flex-direction:column;gap:6px;padding:10px 12px;background:#fff;border:1.5px solid #d4cfc4;border-left:5px solid #2d4a2b;border-radius:10px;width:100%;box-sizing:border-box}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item.is-active{border-left-color:#2d4a2b;background:#fff}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item.is-shortage{border-left-color:#d97706;background:#fffdf9}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item.is-deferred{border-left-color:#3b82f6;background:#f8fbff}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-row-1{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px;width:100%}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item-title{min-width:0;font-family:'Oswald',sans-serif;font-size:17px;font-weight:700;color:#181a17;line-height:1.2;overflow-wrap:anywhere}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item-total{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;font-weight:700;color:#3d443c;background:#f0eee8;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-row-2{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px;width:100%;padding-bottom:6px;border-bottom:1px dashed #dcd8ce;font-size:13px}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-pack-spec{font-weight:600;color:#181a17;min-width:0;overflow-wrap:anywhere}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-unit-price{font-size:12.5px;color:#5c635a;white-space:nowrap;flex-shrink:0}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-row-3{display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:36px}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-stock-meta{flex:1 1 auto;min-width:0;font-size:11.5px;font-weight:600;color:#5c635a;line-height:1.3;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-actions{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:6px;flex-shrink:0;margin-left:auto}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-qty-input{width:44px;min-width:44px;height:36px;min-height:36px;padding:0 4px;text-align:center;font-size:15px;font-weight:700;border:1.5px solid #cfc9bc;border-radius:8px;background:#fff;color:#181a17;box-sizing:border-box}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-confirm-btn{height:36px;min-height:36px;padding:0 10px;border-radius:8px;font-size:12.5px;font-weight:700;background:#2d4a2b;color:#fff;border:1px solid #2d4a2b;white-space:nowrap;cursor:pointer}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-defer-btn,.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-defer-inline{height:36px;min-height:36px;padding:0 10px;border-radius:8px;font-size:12.5px;font-weight:700;background:#fff;color:#181a17;border:1px solid #cfc9bc;white-space:nowrap;cursor:pointer}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-status-badge{display:inline-flex;align-items:center;height:34px;min-height:34px;padding:0 9px;border-radius:8px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-status-badge.is-shortage{background:#fff3e6;color:#9a3412;border:1px solid #f3c496}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-status-badge.is-deferred{background:#e8f0fe;color:#1e40af;border:1px solid #bfdbfe}
 @media(max-width:540px){
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-customer-total{
-    width:100%;flex-direction:row;justify-content:space-between;align-items:center;
-  }
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-row-3{flex-direction:row;flex-wrap:nowrap;align-items:center;gap:6px}
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-actions{flex:0 0 auto;margin-left:auto;justify-content:flex-end;width:auto;gap:6px}
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-qty-input{width:48px;padding:0}
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-confirm-btn,
-  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-defer-btn{padding:0 10px;white-space:nowrap}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-customer-total{width:100%;flex-direction:row;justify-content:space-between;align-items:center}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-row-3{flex-direction:row;flex-wrap:nowrap;align-items:center;gap:5px}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-stock-meta{font-size:10.5px;line-height:1.2}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-actions{flex:0 0 auto;flex-direction:row;flex-wrap:nowrap;margin-left:auto;justify-content:flex-end;width:auto;gap:4px}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-qty-input{width:40px;min-width:40px;padding:0}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-confirm-btn,.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-defer-btn{padding:0 7px;font-size:11.5px}
 }
