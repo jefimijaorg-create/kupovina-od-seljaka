@@ -1,6 +1,6 @@
 /* =========================================================
    НАРУЧИ ДОМАЋЕ ADMIN — НОВИ ВИЗУЕЛНИ СИСТЕМ
- * Version: 5.4.12
+ * Version: 5.4.13
    Верзија: 5.4.11
    Обим: Улаз у туре + приказ поруџбина унутар туре
    Пословна логика, HTML и Supabase остају непромењени.
@@ -8,7 +8,7 @@
 
 /* ОСНОВА И СВЕТЛА ПАЛЕТА */
 :root{
-  --nd-css-version:"5.4.11";
+  --nd-css-version:"5.4.13";
   --nd-bg:#F3F5F2;
   --nd-card:#FFFFFF;
   --nd-green:#285B3C;
@@ -3086,6 +3086,27 @@ body.nd-workspace select:focus-visible{
   white-space:nowrap;
 }
 
+
+/* ADMIN v1.17.43 · terrain-friendly delivery and charge totals */
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-customer-head{align-items:center;gap:8px}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-customer-charge-head{margin:0;padding:7px 10px;flex:0 0 auto;gap:5px;background:#e8f2ff;border-color:#9fc4e8}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-customer-charge-head>span{font-size:10px;color:#245c8c}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-customer-charge-head>strong{font-size:17px;color:#174f82}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-customer-charge-total{margin:12px 0 6px;padding:12px 14px;background:#eaf5ec;border:2px solid #8fbd9a;border-radius:10px}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-customer-charge-total>span{font-size:13px;color:#214c2e;font-weight:900;letter-spacing:.2px}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-customer-charge-total>strong{font-size:23px;color:#174f2b}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-ordered,
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-package{font-size:15px;font-weight:800;line-height:1.35;padding:7px 8px}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-compare{font-size:13px;line-height:1.5;gap:6px 12px}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-compare>span{gap:5px}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-compare .nd-ops-delivery-deficit{font-size:12px;line-height:1.4;padding:6px 8px}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-farms{font-size:12px;line-height:1.45}
+@media(max-width:767px){
+ .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-ordered,
+ .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-package{font-size:14px;padding:5px 4px}
+ .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-compare{font-size:12.5px}
+ .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-customer-charge-total>strong{font-size:21px}
+}
 /* Турска набавка: недостатак и одлука о количини по купцу */
 .nd-workspace .nd-go-shortage-banner{display:grid;gap:10px;margin:0 0 16px;padding:14px;border:1px solid #f0c7a9;border-radius:14px;background:#fff8f2;color:#56371e}
 .nd-workspace .nd-go-shortage-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}
