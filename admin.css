@@ -1,7 +1,7 @@
 /* =========================================================
    НАРУЧИ ДОМАЋЕ ADMIN — НОВИ ВИЗУЕЛНИ СИСТЕМ
  * Version: 5.4.13
-   Верзија: 5.4.11
+   Верзија: 5.4.13
    Обим: Улаз у туре + приказ поруџбина унутар туре
    Пословна логика, HTML и Supabase остају непромењени.
    ========================================================= */
@@ -3103,8 +3103,8 @@ body.nd-workspace select:focus-visible{
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-farms{font-size:12px;line-height:1.45}
 @media(max-width:767px){
  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-ordered,
- .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-package{font-size:14px;padding:5px 4px}
- .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-compare{font-size:12.5px}
+ .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-package{font-size:15px;padding:5px 4px}
+ .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-compare{font-size:13px}
  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-customer-charge-total>strong{font-size:21px}
 }
 /* Турска набавка: недостатак и одлука о количини по купцу */
