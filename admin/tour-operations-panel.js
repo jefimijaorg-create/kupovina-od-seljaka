@@ -1,7 +1,8 @@
 /*
  * NARUČI DOMAĆE — TOUR OPERATIONS PANEL
- * Version: 1.5.78
+ * Version: 1.5.79
  * Updated: 2026-11-28
+ * Delivery: panel-scoped reference styling hook; current grouping, live totals and Supabase saves retained.
  * Description: Reference delivery grid 3 columns/68px, package badge, steppers and live checked-total footer; Supabase persistence preserved.
  */
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -693,6 +694,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
     const vehicleOnly=activeTab==='delivery'&&deliveryView==='vehicle';
     shell.classList.toggle('nd-tour-ops-vehicle-only',vehicleOnly);
     shell.classList.toggle('nd-tour-ops-delivery',activeTab==='delivery');
+    shell.classList.toggle('nd-ops-delivery-panel',activeTab==='delivery');
     const opsHeader=vehicleOnly
       ?'<header class="nd-ops-head nd-vehicle-head"><div><small>УТОВАР · ТУРА #'+esc(tourId)+'</small><h1>'+title+'</h1><p>'+fmtDate(state.tour.datum)+'</p></div><button type="button" data-back>← Назад</button></header>'
       :'<header class="nd-ops-head"><div><small>'+(activeTab==='report'?'ФИНАНСИЈСКИ ИЗВЕШТАЈ':'ОПЕРАТИВНИ ПРЕГЛЕД')+' · #'+esc(tourId)+'</small><h1>'+title+'</h1><p>'+fmtDate(state.tour.datum)+' · '+esc(String(state.tour.status||'').toUpperCase())+'</p><div class="nd-ops-stats"><span>'+state.orders.length+' поруџбина</span><span>'+state.items.length+' ставки</span><span>'+state.customers.length+' купаца</span></div>'+(state.tour.status==='open'&&['admin','super_admin'].includes(role)?'<button type="button" data-tour-processing '+(statusBusy?'disabled':'')+'>'+(statusBusy?'Пребацујем…':'Затвори пријем · пребаци у обраду')+'</button>':'')+'</div>'+(canReadProducts?'<button type="button" data-open-report>Финансијски извештај</button>':'')+'<button type="button" data-back>← Назад</button></header>';
