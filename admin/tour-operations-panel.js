@@ -1,6 +1,6 @@
 /*
  * NARUČI DOMAĆE — TOUR OPERATIONS PANEL
- * Version: 1.5.67
+ * Version: 1.5.68
  * Updated: 2026-11-28
  * Description: Full pickup auto-covers ordered customer items; partial pickup is not assigned by order sequence and is capped by physical pickup.
  */
@@ -489,11 +489,10 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
                 '<strong class="nd-ops-delivery-line-total" data-delivery-line-amount="'+esc(item.id)+'">'+(unavailable?'—':money(deliveryLineAmount))+'</strong>'+
               '</div>'+
               '<div class="nd-ops-delivery-row-middle">'+
-                '<div class="nd-ops-delivery-column nd-ops-delivery-column-order"><strong class="nd-ops-delivery-package">'+packageCountLabel(ordered)+' × '+(Number.isFinite(Number(size))?Number(size).toLocaleString('sr-RS',{maximumFractionDigits:3}):'—')+' '+esc(item.package_unit||variant?.package_unit||variant?.unit||'')+' (укупно '+packageAmountLabel(ordered,size,item.package_unit||variant?.package_unit||variant?.unit)+')</strong></div>'+
-                '<span class="nd-ops-delivery-unit-price">'+(unavailable?'Цена није доступна':money(deliveryUnitPrice).replace(/\s*дин\.$/,'')+' дин./пак.')+'</span>'+
+                '<div class="nd-ops-delivery-column nd-ops-delivery-column-order"><strong class="nd-ops-delivery-package">'+packageCountLabel(ordered)+' пак. × '+(Number.isFinite(Number(size))?Number(size).toLocaleString('sr-RS',{maximumFractionDigits:3}):'—')+' '+esc(unitLabel)+' (укупно '+packageAmountLabel(ordered,size,unitLabel)+')</strong><span class="nd-ops-delivery-unit-price">Наручено: '+packageCountLabel(ordered)+' пак.</span></div>'+
               '</div>'+
               '<div class="nd-ops-delivery-row-bottom">'+
-                '<div class="nd-ops-delivery-status-inline">'+comparisonHtml+'</div>'+
+                '<div class="nd-ops-delivery-status-inline">'+(deferredFully?comparisonHtml:'<strong>Преузето: '+packageCountLabel(picked)+' пак. ('+packageAmountLabel(picked,size,unitLabel)+')'+(deficitPackages>0?' · Мањак: '+packageCountLabel(deficitPackages)+' пак.':'')+'</strong>')+'</div>'+
                 (deferredFully?'':'<div class="nd-ops-delivery-column nd-ops-delivery-column-pickup"><div class="nd-ops-delivery-action"><label class="nd-ops-delivery-qty-wrap"><input type="number" min="0" max="'+String(available)+'" step="0.001" inputmode="decimal" data-delivery-qty="'+esc(item.id)+'" value="'+String(inputValue)+'" '+(editable?'':'disabled')+'><small>пак.</small></label><button type="button" class="nd-ops-delivery-quick'+(checked?' is-complete':'')+'" data-confirm-delivery="'+esc(item.id)+'" '+(editable?'':'disabled')+'>'+(checked?'✓ Готово':'Потврди')+'</button>'+deferButtonHtml+'</div></div>')+
               '</div></div>';
           }).join('');
