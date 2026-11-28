@@ -1,6 +1,6 @@
 /* =========================================================
    НАРУЧИ ДОМАЋЕ ADMIN — НОВИ ВИЗУЕЛНИ СИСТЕМ
- * Version: 5.4.16
+ * Version: 5.4.17
    Верзија: 5.4.13
    Обим: Улаз у туре + приказ поруџбина унутар туре
    Пословна логика, HTML и Supabase остају непромењени.
@@ -3282,52 +3282,24 @@ body.nd-workspace select:focus-visible{
 }
 
 
-/* ADMIN v1.17.45 / CSS v5.4.16 — fixed three-row delivery item layout */
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item{padding:10px 12px}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-main{display:flex;flex-direction:column;gap:6px;margin:0;min-width:0}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-row-top,
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-row-middle,
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-row-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;flex-wrap:nowrap}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-row-top .nd-ops-delivery-column-product{min-width:0;flex:1}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-product-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px;font-weight:900;line-height:1.2;color:#16261c}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-line-total{flex:0 0 auto;font-size:17px;font-weight:900;color:#285b3c;white-space:nowrap}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-column-order{min-width:0;flex:1}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-package{font-size:15px;font-weight:800;color:#263c2d;line-height:1.25;overflow-wrap:anywhere}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-unit-price{flex:0 0 auto;font-size:13px;font-weight:700;color:#5a6b60;white-space:nowrap}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-row-bottom{padding-top:6px;border-top:1px solid #e6ece8}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-status-inline{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:700;color:#4a5b50}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-status-inline .nd-ops-delivery-compare{display:inline;margin:0;padding:0;border:0;font-size:12px;line-height:1.25}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-status-inline .nd-ops-delivery-compare strong{display:inline;font-size:12px;white-space:nowrap}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-column-pickup{display:block;flex:0 0 auto;min-width:0;margin:0}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-action{display:flex;align-items:center;justify-content:flex-end;flex-wrap:nowrap;gap:5px;width:auto;margin:0}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-qty-wrap input{width:50px;height:36px;min-height:36px;font-size:15px;font-weight:800;text-align:center}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-quick{height:36px;min-height:36px;padding:0 9px;font-size:12px;font-weight:800;white-space:nowrap}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-defer-inline{padding:0 8px}
-
-
-/* ADMIN v1.17.45 / CSS v5.4.16 — одложена испорука у једном компактном реду + Viber контраст */
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-compare.nd-ops-delivery-deferred{display:block;grid-column:1/-1;gap:0;margin:0;padding:4px 8px;border:1px solid #9fc7ed;border-radius:6px;background:#e5f1ff;color:#205b91;font-size:12px;font-weight:700;line-height:1.25;}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-deferred-note{display:block;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:#205b91!important;font-size:12px!important;font-weight:700!important;line-height:1.25!important;}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-viber{background:#7360f2!important;border-color:#7360f2!important;color:#fff!important;}
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-viber:disabled{background:#7360f2!important;border-color:#7360f2!important;color:#fff!important;opacity:.65;}
-
-/* ADMIN v1.17.45 / CSS v5.4.16 — kompaktan plavi red za odloženo i kontrast Viber dugmeta */
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-deferred-badge {
-  display: inline-block;
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: #e8f1fc;
-  border: 1px solid #b6d2f5;
-  color: #164b8a;
-  font-size: 11.5px;
-  font-weight: 800;
-  line-height: 1.25;
-}
-
-.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-viber {
-  background: #7360f2 !important;
-  color: #ffffff !important;
-  border: 1px solid #5b48d9 !important;
-  font-weight: 800;
-  opacity: 1 !important;
+/* ДОСТАВА — ТАБЛЕТ: ТРИ КОЛОНЕ, ПОСТОЈЕЋИ ЕЛЕМЕНТИ */
+@media (min-width:768px) and (max-width:1100px){
+  .nd-workspace .nd-main{padding:24px 18px 28px}
+  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item{padding:10px 12px;margin-bottom:10px;border:1px solid #dce4dc;border-radius:10px;background:#fff}
+  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.95fr) minmax(0,1.3fr);grid-template-rows:auto auto;align-items:center;gap:7px 12px;min-width:0;margin:0}
+  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-row-top,
+  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-row-middle,
+  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-row-bottom{display:contents}
+  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-column-product{grid-column:1;grid-row:1;min-width:0}
+  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-product-name{display:block;overflow-wrap:anywhere;white-space:normal;font-size:16px;font-weight:900;line-height:1.25}
+  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-line-total{grid-column:1;grid-row:2;justify-self:start;min-width:0;font-size:16px;font-weight:900;color:#285b3c}
+  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-column-order{grid-column:2;grid-row:1 / span 2;min-width:0;text-align:center}
+  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-package{display:block;overflow-wrap:anywhere;font-size:14px;font-weight:900;line-height:1.35;text-align:center}
+  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-unit-price{display:block;margin-top:5px;font-size:12px;font-weight:800;text-align:center;white-space:normal}
+  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-status-inline{grid-column:3;grid-row:1;min-width:0;overflow-wrap:anywhere;white-space:normal;font-size:12px;font-weight:800;text-align:right}
+  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-column-pickup{grid-column:3;grid-row:2;min-width:0;justify-self:end}
+  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-action{display:flex;align-items:center;justify-content:flex-end;flex-wrap:nowrap;gap:6px;width:100%;min-width:0}
+  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-qty-wrap input{width:58px;height:40px;min-height:40px;font-size:16px;font-weight:800;text-align:center}
+  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-quick{height:40px;min-height:40px;padding:0 10px;font-size:12px;font-weight:900;white-space:nowrap}
+  .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-defer-inline{padding:0 9px;white-space:nowrap}
 }
