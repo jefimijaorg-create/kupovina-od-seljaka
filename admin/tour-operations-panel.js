@@ -501,9 +501,9 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
           esc(customer?.ime_prezime||('Купац #'+(orders[0]?.kupac_id??'—')))+
           (phone?'<a class="nd-ops-delivery-customer-phone" href="tel:'+esc(String(phone).replace(/[^0-9+]/g,''))+'">☎ '+esc(phoneDisplay(phone))+'</a>':'')+
           '<small class="nd-ops-delivery-order-refs">'+orders.map(order=>'#'+esc(order.id)).join(' · ')+'</small>'+
-          '</div><span class="nd-ops-delivery-status '+statusClass+'">'+status+'</span></div>'+viberAction+
+          '</div><div class="nd-ops-delivery-customer-charge nd-ops-delivery-customer-charge-head"><span>ЗА НАПЛАТУ</span><strong data-customer-charge>'+money(customerChargeKnown?customerCharge:null)+'</strong></div><span class="nd-ops-delivery-status '+statusClass+'">'+status+'</span></div>'+viberAction+
           orderHtml+
-          '<div class="nd-ops-delivery-customer-charge nd-ops-delivery-customer-charge-head"><span>ЗА НАПЛАТУ</span><strong data-customer-charge>'+money(customerChargeKnown?customerCharge:null)+'</strong></div></div><div class="nd-ops-delivery-customer-charge nd-ops-delivery-customer-charge-total"><span>УКУПНО ЗА НАПЛАТУ</span><strong data-customer-charge>'+money(customerChargeKnown?customerCharge:null)+'</strong></div>'+
+          '<div class="nd-ops-delivery-customer-charge nd-ops-delivery-customer-charge-total"><span>УКУПНО ЗА НАПЛАТУ</span><strong data-customer-charge>'+money(customerChargeKnown?customerCharge:null)+'</strong></div>'+
           (canReadProducts&&state.tour.status==='processing'?
             '<small class="nd-ops-delivery-feedback" data-delivery-feedback aria-live="polite">Потврђуј ставке појединачно — сваки додир чува стварно предату количину.</small>':
             '<small>Потврда је доступна само у тури која је у обради и за овлашћену ADMIN улогу.</small>')+
@@ -579,7 +579,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
             if(line.hasDataIssue||!Number.isFinite(packages)||packages<0){if(line.hasDataIssue)customerKnown=false;continue}
             if(packages>0){const price=salePricePerPackage(line.item);if(price===null)customerKnown=false;else sum+=packages*price}
           }
-          const node=card.querySelector('[data-customer-charge]');if(node)node.textContent=group.lines.length>0&&group.lines.every(line=>line.isUnavailable)?'НЕ ОБРАЧУНАВА СЕ':money(customerKnown?sum:null);
+          const nodes=card.querySelectorAll('[data-customer-charge]');for(const node of nodes)node.textContent=group.lines.length>0&&group.lines.every(line=>line.isUnavailable)?'НЕ ОБРАЧУНАВА СЕ':money(customerKnown?sum:null);
         }
       };
       body=pickupAlertHtml+summary+'<div class="nd-ops-delivery-overview"><strong>'+remainingPoints.length+' преосталих пунктова</strong><span>'+pointWork.filter(row=>row.remaining.length===0).length+' завршених</span></div>'+(pointSections||'')+(unassignedSection||'')+
