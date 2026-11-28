@@ -454,7 +454,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
             if(checked&&!unavailable)checkedLines++;if(dataIssue||unavailable)hasIssue=true;if(unavailable)excludedLines++;
             const sale=lineSaleValue(item);if(sale===null)customerOrderedKnown=false;else customerOrdered+=sale;
             const billablePackages=deferredFully?0:(checked?deliveredPackages:available);
-            if(dataIssue)customerChargeKnown=false;
+            if(dataIssue&&!deferredFully)customerChargeKnown=false;
             if(billablePackages>0){const price=salePricePerPackage(item);if(price===null||!Number.isFinite(size)||size<=0)customerChargeKnown=false;else customerCharge+=billablePackages*price}
             const partialShortage=partialPickupPairs.has(productPair(item));
             const status=deferredFully?'ОДЛОЖЕНО → ТУРА '+activeDeferred.ciljna_tura_id:deferredPackages>0?'ДЕЛИМИЧНО ОДЛОЖЕНО':unavailable?'УПИТНО':checked?'✓ Готово':requestedPackages<=0&&deliveredPackages<=0&&!item.deferred_record_id?'Није могло бити преузето':dataIssue?'Провери податке':
@@ -576,7 +576,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
             if(lineAmountNode)lineAmountNode.textContent=line.isUnavailable||linePrice===null||!Number.isFinite(linePackages)||linePackages<0?'—':money(linePackages*linePrice);
             const size=Number(line.item.package_size||state.variants.find(variant=>String(variant.id)===String(line.item.variant_id))?.package_value);
             const packages=line.isDeferred?0:linePackages;
-            if(line.hasDataIssue||!Number.isFinite(packages)||packages<0){if(line.hasDataIssue)customerKnown=false;continue}
+            if(line.hasDataIssue||!Number.isFinite(packages)||packages<0){if(line.hasDataIssue&&!line.isDeferred)customerKnown=false;continue}
             if(packages>0){const price=salePricePerPackage(line.item);if(price===null)customerKnown=false;else sum+=packages*price}
           }
           const nodes=card.querySelectorAll('[data-customer-charge]');for(const node of nodes)node.textContent=group.lines.length>0&&group.lines.every(line=>line.isUnavailable)?'НЕ ОБРАЧУНАВА СЕ':money(customerKnown?sum:null);
