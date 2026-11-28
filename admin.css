@@ -1,6 +1,6 @@
 /* =========================================================
    НАРУЧИ ДОМАЋЕ ADMIN — НОВИ ВИЗУЕЛНИ СИСТЕМ
- * Version: 5.4.24
+ * Version: 5.4.25
    Верзија: 5.4.13
    Обим: Улаз у туре + приказ поруџбина унутар туре
    Пословна логика, HTML и Supabase остају непромењени.
@@ -8,7 +8,7 @@
 
 /* ОСНОВА И СВЕТЛА ПАЛЕТА */
 :root{
-  --nd-css-version:"5.4.24";
+  --nd-css-version:"5.4.25";
   --nd-bg:#F3F5F2;
   --nd-card:#FFFFFF;
   --nd-green:#285B3C;
@@ -3034,6 +3034,16 @@ body.nd-workspace select:focus-visible{
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item.is-active{border-left-color:#2d4a2b;background:#fff}
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item.is-shortage{border-left-color:#d97706;background:#fffdf9}
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item.is-deferred{border-left-color:#3b82f6;background:#f8fbff}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item.is-compact{display:flex;flex-direction:row;align-items:center;gap:0;padding:5px 8px;min-height:0;border:1px solid #e2ddd2;border-left:4px solid #d97706;border-radius:7px;background:#f9f7f2;opacity:.94}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item.is-compact.is-deferred{border-left-color:#3b82f6;background:#f4f7fc}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-compact-line{display:flex;align-items:center;gap:7px;width:100%;min-width:0}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item.is-compact .nd-ops-delivery-item-title{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:650;line-height:1.2;color:#4a5248;flex:0 1 auto;max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item.is-compact .nd-ops-delivery-pack-spec{font-size:10.5px;font-weight:600;line-height:1.2;color:#6b7269;white-space:nowrap;flex:0 0 auto}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item.is-compact .nd-ops-delivery-status-badge{height:auto;min-height:22px;padding:3px 6px;font-size:10px;line-height:1.15;border-radius:5px;white-space:nowrap;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item.is-compact .nd-ops-delivery-item-total{font-size:10.5px;padding:1px 5px;background:transparent;color:#7a8278}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item.is-compact .nd-ops-delivery-actions{margin-left:0;gap:4px}
+.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item.is-compact .nd-ops-delivery-defer-btn{height:23px;min-height:23px;padding:0 6px;font-size:10px;border-radius:5px}
+@media(max-width:600px){.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item.is-compact .nd-ops-delivery-item-title{max-width:38%;font-size:11px}.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item.is-compact .nd-ops-delivery-pack-spec{font-size:10px}.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item.is-compact .nd-ops-delivery-status-badge{font-size:9px;padding:3px 5px}.nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item.is-compact .nd-ops-delivery-item-total{display:none}}
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-row-1{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px;width:100%}
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item-title{min-width:0;font-family:'Oswald',sans-serif;font-size:17px;font-weight:700;color:#181a17;line-height:1.2;overflow-wrap:anywhere}
 .nd-workspace .nd-tour-ops-delivery .nd-ops-delivery-item-total{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;font-weight:700;color:#3d443c;background:#f0eee8;padding:2px 8px;border-radius:6px;white-space:nowrap}
