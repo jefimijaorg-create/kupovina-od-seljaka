@@ -1,6 +1,6 @@
 /*
  * NARUČI DOMAĆE — TOUR OPERATIONS PANEL
- * Version: 1.5.63
+ * Version: 1.5.64
  * Updated: 2026-11-28
  * Description: Full pickup auto-covers ordered customer items; partial pickup is not assigned by order sequence and is capped by physical pickup.
  */
@@ -500,16 +500,13 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
         const customerHasActiveDeferred=state.deferredDeliveries.some(row=>customerOrderIds.has(String(row.porudzbina_id))&&['nova','odlozeno'].includes(String(row.status)));
         const customerHasShortage=orders.some(order=>state.items.some(item=>String(item.porudzbina_id)===String(order.id)&&requestedPackagesFor(item)+0.000001<Math.max(0,Number(item.package_count)||0)));
         const viberAction=(customerHasActiveDeferred||customerHasShortage)&&phone?'<button type="button" class="nd-ops-delivery-viber" data-delivery-viber-order="'+esc(orders[0].id)+'">Viber</button>':'';
-        return '<article class="nd-ops-delivery-customer" data-delivery-group="'+esc(groupKey)+'"><div class="nd-ops-delivery-customer-head"><div><strong>'+
+        return '<article class="nd-ops-delivery-customer" data-delivery-group="'+esc(groupKey)+'"><div class="nd-ops-delivery-customer-head"><div class="nd-ops-delivery-customer-identity"><strong>'+
           esc(customer?.ime_prezime||('Купац #'+(orders[0]?.kupac_id??'—')))+
+          '<small class="nd-ops-delivery-order-refs">Поруџбина '+orders.map(order=>'#'+esc(order.id)).join(' · ')+'</small>'+
           (phone?'<a class="nd-ops-delivery-customer-phone" href="tel:'+esc(String(phone).replace(/[^0-9+]/g,''))+'">☎ '+esc(phoneDisplay(phone))+'</a>':'')+
-          '<small class="nd-ops-delivery-order-refs">'+orders.map(order=>'#'+esc(order.id)).join(' · ')+'</small>'+
-          '</div><div class="nd-ops-delivery-customer-charge nd-ops-delivery-customer-charge-head"><span>ЗА НАПЛАТУ</span><strong data-customer-charge>'+money(customerChargeKnown?customerCharge:null)+'</strong></div><span class="nd-ops-delivery-status '+statusClass+'">'+status+'</span></div>'+viberAction+
+          '</div><div class="nd-ops-delivery-customer-actions"><div class="nd-ops-delivery-customer-charge nd-ops-delivery-customer-charge-head"><span>ЗА НАПЛАТУ:</span><strong data-customer-charge>'+money(customerChargeKnown?customerCharge:null)+'</strong></div>'+viberAction+'</div></div>'+
           orderHtml+
-          '<div class="nd-ops-delivery-customer-charge nd-ops-delivery-customer-charge-total"><span>УКУПНО ЗА НАПЛАТУ</span><strong data-customer-charge>'+money(customerChargeKnown?customerCharge:null)+'</strong></div>'+
-          (canReadProducts&&state.tour.status==='processing'?
-            '<small class="nd-ops-delivery-feedback" data-delivery-feedback aria-live="polite">Потврђуј ставке појединачно — сваки додир чува стварно предату количину.</small>':
-            '<small>Потврда је доступна само у тури која је у обради и за овлашћену ADMIN улогу.</small>')+
+          (canReadProducts&&state.tour.status==='processing'?'<small class="nd-ops-delivery-feedback" data-delivery-feedback aria-live="polite">Потврда предате количине чува се по ставци.</small>':'')+
           '</article>';
       };
 
