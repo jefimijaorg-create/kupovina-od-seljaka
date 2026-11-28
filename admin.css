@@ -1,6 +1,6 @@
 /* =========================================================
    НАРУЧИ ДОМАЋЕ ADMIN — НОВИ ВИЗУЕЛНИ СИСТЕМ
- * Version: 5.4.13
+ * Version: 5.4.14
    Верзија: 5.4.13
    Обим: Улаз у туре + приказ поруџбина унутар туре
    Пословна логика, HTML и Supabase остају непромењени.
@@ -8,7 +8,7 @@
 
 /* ОСНОВА И СВЕТЛА ПАЛЕТА */
 :root{
-  --nd-css-version:"5.4.13";
+  --nd-css-version:"5.4.14";
   --nd-bg:#F3F5F2;
   --nd-card:#FFFFFF;
   --nd-green:#285B3C;
@@ -3152,3 +3152,10 @@ body.nd-workspace select:focus-visible{
 .nd-go-shortage-modal>footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 20px;border-top:1px solid #e9edf1;font-size:11px;color:#64748b}
 .nd-go-shortage-modal>footer button{padding:9px 14px;border:0;border-radius:9px;background:#263747;color:#fff;font-weight:700;cursor:pointer}
 @media(max-width:520px){.nd-go-shortage-modal-backdrop{padding:8px;align-items:flex-end}.nd-go-shortage-modal{max-height:90vh;border-radius:16px 16px 12px 12px}.nd-go-shortage-modal>header{padding:15px}.nd-go-shortage-modal>header h2{font-size:17px}.nd-go-shortage-modal-reasons{padding:10px 15px}.nd-go-shortage-modal-list{padding:6px 12px}.nd-go-shortage-person{grid-template-columns:minmax(0,1fr) 82px;gap:8px}.nd-go-shortage-actions{grid-column:1/-1;justify-content:flex-end}.nd-go-shortage-actions button{flex:1}.nd-go-shortage-modal>footer{padding:12px 15px}}
+
+/* ADMIN v1.17.43 — читаљив приказ количине и одложених ставки */
+.nd-ops-delivery-ordered{font-size:16px!important;font-weight:800!important;line-height:1.35}
+.nd-ops-delivery-package{font-size:15px!important;font-weight:800!important;line-height:1.4}
+.nd-ops-delivery-compare{font-size:13.5px;line-height:1.5;gap:7px}
+.nd-ops-delivery-deferred-note{font-size:14px!important;font-weight:800!important;line-height:1.5;color:#174f79!important}
+.nd-ops-delivery-readonly{display:flex;align-items:center;justify-content:center;min-height:42px;padding:8px 10px;border:1px solid #b7d6ea;border-radius:9px;background:#edf7fd;color:#174f79;font-size:13px;font-weight:800}
