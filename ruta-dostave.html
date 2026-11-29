@@ -1,42 +1,22 @@
 <!doctype html>
 <html lang="sr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Пут доставе и места преузимања — Наручи домаће">
-<title>Пут доставе и места преузимања — Наручи домаће</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="route-map.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Интерактивна мапа доставе и места преузимања — Наручи домаће">
+<title>Мапа доставе — Наручи домаће</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><link rel="stylesheet" href="route-map.css">
 </head>
-<body>
-<header class="site-header">
-  <a class="brand" href="index.html">🌱 НАРУЧИ ДОМАЋЕ</a>
-  <a class="back-link" href="index.html">← Почетна</a>
+<body class="map-page">
+<div id="routeMap" role="application" aria-label="Цела интерактивна мапа пунктова доставе"></div>
+<header class="map-top">
+<a class="brand" href="index.html">← НАРУЧИ ДОМАЋЕ</a>
+<div class="search-card">
+<label for="routeSearch">Пронађи пункт у близини</label>
+<div class="search-row"><input id="routeSearch" type="search" placeholder="Упишите део града или адресу" autocomplete="off"><button id="searchButton" type="button" aria-label="Пронађи најближи пункт">⌕</button></div>
+<p id="searchStatus" role="status" aria-live="polite">Унеси локацију или изабери маркер на мапи.</p>
+</div>
 </header>
-<main class="page">
-  <p class="eyebrow">НАРУЧИ ДОМАЋЕ · БЕОГРАД</p>
-  <h1>Пут доставе и места преузимања</h1>
-  <p class="lead">Пронађи пункт који ти је најближи и изабери место преузимања.</p>
-  <section class="search-card" aria-labelledby="search-title">
-    <label id="search-title" for="routeSearch">Упишите свој део града или пункт</label>
-    <div class="search-row">
-      <input id="routeSearch" type="search" placeholder="Нпр. Врачар, Карабурма" autocomplete="off">
-      <button id="searchButton" type="button">Пронађи најближи пункт</button>
-    </div>
-    <p id="searchStatus" role="status" aria-live="polite">Унеси адресу или део града. Претрага захтева интернет.</p>
-  </section>
-  <section class="map-card">
-    <div class="map-heading"><h2>Изаберите тачку на мапи</h2><button id="showAll" type="button" class="secondary">Прикажи целу руту</button></div>
-    <p class="map-help">Додирни маркер да видиш место преузимања. Изабрани пункт ће бити означен и приказан на мапи.</p>
-    <div id="routeMap" role="application" aria-label="Интерактивна мапа пунктова доставе"></div>
-  </section>
-  <section class="points-card">
-    <h2>Пунктови на рути</h2>
-    <div id="pointList" class="point-list"></div>
-    <p class="route-note">Распоред је приказан према достављеним координатама и редоследу. Датум и време доставе потврђују се засебно.</p>
-  </section>
-</main>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="route-map.js"></script>
-</body>
-</html>
+<div class="map-tools"><button id="showAll" type="button">↗ Прикажи целу руту</button><button id="togglePoints" type="button" aria-expanded="true">Пунктови ☰</button></div>
+<aside class="points-panel" id="pointsPanel"><div class="panel-head"><strong>Пунктови на рути</strong><span>11 места</span></div><div id="pointList" class="point-list"></div><p class="route-note">Приказан је редослед пунктова према координатама. Време и датум доставе потврђују се посебно.</p></aside>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="route-map.js"></script>
+</body></html>
