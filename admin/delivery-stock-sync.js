@@ -1,9 +1,9 @@
-/* NARUČI DOMAĆE · Delivery charge & stock sync · v1.0.2 */
+/* NARUČI DOMAĆE · Delivery charge & stock sync · v1.0.3 */
 const EPS=0.000001;
 export function packagesFromQuantity(quantity,size){const q=Number(quantity),s=Number(size);return Number.isFinite(q)&&Number.isFinite(s)&&s>0?Math.max(0,q/s):0;}
 export function checkedCharge({items=[],pricePerPackage=()=>null}={}){
  let amount=0,known=true,checkedCount=0,totalCount=0;
- for(const item of items){if(item.status_stavke==='upitno'||item.deferred_record_id)continue;totalCount++;
+ for(const item of items){if(item.status_stavke==='upitno'||(item.deferred_record_id&&item.stavka_cekirana!==true))continue;totalCount++;
   const delivered=item.stavka_cekirana===true?packagesFromQuantity(item.isporucena_kolicina,item.package_size):0;
   if(delivered<=EPS)continue;checkedCount++;
   const price=pricePerPackage(item);if(price===null||!Number.isFinite(price)){known=false;continue;}amount+=delivered*price;
