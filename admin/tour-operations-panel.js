@@ -106,6 +106,31 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
     const farmIds = uniq(state.items.map(x=>x.gazdinstvo_id));
     const ordersResult = orderIds.length ? await client.from('porudzbine').select('id,kupac_id,status,procurement_status,telefon,punkt_id,adresa_dostave,dostava_obradjena,dostava_obradjena_at,ukupna_cena,naplaceno,dostavljac').in('id',orderIds) : {data:[],error:null};
     state.orders = fail(ordersResult, 'Поруџбине');
+    // Поруџбене ставке су извор истине за продајни износ; заглавље може остати
+    // застарело после измене ставке (нпр. додавања/промене козјег млека).
+    const orderTotalsById=new Map();
+    const orderTotalsKnownById=new Map();
+    for(const item of state.items){
+      const orderKey=String(item.porudzbina_id);
+      if(!orderTotalsById.has(orderKey)){orderTotalsById.set(orderKey,0);orderTotalsKnownById.set(orderKey,true);}
+      let lineTotal=null;
+      if(item.cena_stavke!==null&&item.cena_stavke!==undefined&&item.cena_stavke!==''&&Number.isFinite(Number(item.cena_stavke))){
+        lineTotal=Number(item.cena_stavke);
+      }else if(item.unit_price!==null&&item.unit_price!==undefined&&item.unit_price!==''&&Number.isFinite(Number(item.unit_price))&&Number.isFinite(Number(item.package_count??item.broj_pakovanja))){
+        lineTotal=Number(item.unit_price)*Number(item.package_count??item.broj_pakovanja);
+      }
+      if(lineTotal===null){orderTotalsKnownById.set(orderKey,false);continue;}
+      orderTotalsById.set(orderKey,orderTotalsById.get(orderKey)+Math.max(0,lineTotal));
+    }
+    for(const order of state.orders){
+      const orderKey=String(order.id),derivedTotal=orderTotalsById.get(orderKey);
+      if(!orderTotalsKnownById.get(orderKey)||!Number.isFinite(derivedTotal))continue;
+      if(Math.abs(Number(order.ukupna_cena||0)-derivedTotal)<0.005)continue;
+      const corrected=await client.from('porudzbine').update({ukupna_cena:Number(derivedTotal.toFixed(2))}).eq('id',order.id).select('id,ukupna_cena').maybeSingle();
+      if(corrected.error)throw corrected.error;
+      if(!corrected.data)throw new Error('Није потврђена синхронизација износа поруџбине #'+order.id+'.');
+      order.ukupna_cena=Number(corrected.data.ukupna_cena);
+    }
     const transferredOrderIds=new Set(targetDeferred.filter(row=>row.status==='odlozeno').map(row=>String(row.porudzbina_id)));
     state.orders=state.orders.map(order=>transferredOrderIds.has(String(order.id))?{...order,dostava_obradjena:false,dostava_obradjena_at:null}:order);
     const customerIds = uniq(state.orders.map(x=>x.kupac_id));
