@@ -168,7 +168,7 @@ body[data-page="home"] #homePickupMap{width:100%;height:100%;min-height:0;border
       <div id="homePickupConfirmed" class="hidden mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3" aria-live="polite">
         <strong class="block text-sm text-emerald-900">Избор места је потврђен.</strong>
         <p class="text-xs text-emerald-800 mt-1">Сада можеш да погледаш понуду производа и наставиш наручивање.</p>
-        <button type="button" class="home-panel-next" onclick="showHomePanel('products')">Настави на производе →</button>
+        <button type="button" class="home-panel-next" onclick="location.href='ponuda.html'">Настави на производе →</button>
       </div>
       <p class="text-[11px] text-gray-500 mt-3">Пунктови су оквирне дестинације. Ако ти више одговара друго место у близини, можеш да га предложиш. Потврдићемо да ли можемо да организујемо преузимање.</p>
     </section>
@@ -178,7 +178,7 @@ body[data-page="home"] #homePickupMap{width:100%;height:100%;min-height:0;border
         <div><div class="text-[10px] font-black uppercase tracking-wider text-emerald-800">🧺 ПРОИЗВОДИ</div><h2 class="text-lg font-black text-gray-900 mt-1">Шта достављамо?</h2></div>
         <button type="button" class="sheet-close" onclick="closeHomePanel()" aria-label="Затвори">×</button>
       </div>
-      <p class="text-xs text-gray-600 mb-3">Произвођачи формирају понуду и одређују цене. Изабери паковања и количине.</p>
+      <p class="text-xs text-gray-600 mb-3">Понуду можеш да разгледаш. За додавање у корпу и поруџбину прво потврди место преузимања.</p>
       <div class="flex items-center justify-between border-b border-gray-100 pb-2"><span id="productStatus" class="text-[10px] text-gray-500">Учитавање…</span></div>
       <div id="productFilter" class="flex gap-2 overflow-x-auto py-2 no-scrollbar"></div>
       <div id="products" class="space-y-4"></div>
