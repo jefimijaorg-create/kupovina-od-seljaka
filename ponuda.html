@@ -73,7 +73,7 @@ function renderPickupNotice(){
  }
 }
 
-let products=[],variantsByProduct={},offersByVariant={},farmsById={},filter='all';
+let products=[],variantsByProduct={},offersByVariant={},filter='all';
 const categoryOf=p=>String(p.category||'Остало').trim()||'Остало';
 function cartRows(){const s=readState();return Array.isArray(s.cart)?s.cart:[]}
 function cartId(p,v){return String(p.id)+(v?'::'+String(v.id):'')}
@@ -107,12 +107,8 @@ function getOfferPrice(p,v){
  return Number(v?.price??p.price);
 }
 function getFarmLabel(p,v){
- const rows=v?(offersByVariant[String(p.id)+'::'+String(v.id)]||[]):(offersByVariant[String(p.id)+'::base']||[]);
- const ids=[...new Set(rows.map(x=>String(x.gazdinstvo_id)))];
- const names=ids.map(id=>farmsById[id]?.name).filter(Boolean);
- if(!names.length&&p.gazdinstvo_id&&farmsById[String(p.gazdinstvo_id)])names.push(farmsById[String(p.gazdinstvo_id)].name);
- if(!names.length&&p.producer_name)names.push(p.producer_name);
- return [...new Set(names)].join(', ');
+ // Stranica ponude ne zavisi od tabele gazdinstva niti čita podatke o gazdinstvima.
+ return '';
 }
 function render(){
  const visible=products.filter(p=>filter==='all'||categoryOf(p)===filter);
@@ -145,10 +141,9 @@ function render(){
 }
 async function load(){
  try{
-  const [ps,vs,fs]=await Promise.all([
+  const [ps,vs]=await Promise.all([
    api('products?select=id,name,description,category,price,currency,unit,image_url,producer_name,is_active,gazdinstvo_id,has_variants,package_info,icon,order_step&is_active=eq.true&order=name.asc&limit=200'),
-   api('product_variants?select=id,product_id,name,size_label,unit,package_info,price,order_step,min_qty,is_active,sort_order,package_value,package_unit&is_active=eq.true&order=sort_order.asc&limit=500'),
-   api('gazdinstva?select=id,name,city,is_active&is_active=eq.true&limit=200')
+   api('product_variants?select=id,product_id,name,size_label,unit,package_info,price,order_step,min_qty,is_active,sort_order,package_value,package_unit&is_active=eq.true&order=sort_order.asc&limit=500')
   ]);
   // Понуде газдинстава су заштићене административном RLS политиком.
   // Ако јавни SELECT није дозвољен, и даље приказуј активне производе и њихов јавни ценовник.
@@ -166,13 +161,12 @@ async function load(){
    const key=String(o.product_id)+'::'+(o.variant_id?String(o.variant_id):'base');
    (offersByVariant[key]??=[]).push(o);
   });
-  fs.forEach(f=>farmsById[String(f.id)]=f);
   const cats=[...new Set(products.map(categoryOf))];
   document.getElementById('filters').innerHTML='<button class="filter active" data-filter="all" type="button">Све категорије</button>'+cats.map(c=>'<button class="filter" data-filter="'+esc(c)+'" type="button">'+esc(c)+'</button>').join('');
   document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{
    filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));render();
   }));
-  document.getElementById('status').textContent=products.length+' активних производа у понуди.'+(offersAvailable?'':' Цене и газдинства из посебних понуда тренутно нису доступни; приказан је основни ценовник производа и паковања.');
+  document.getElementById('status').textContent=products.length+' активних производа у понуди.'+(offersAvailable?'':' Цене из посебних понуда тренутно нису доступне; приказан је основни ценовник производа и паковања.');
   render();
  }catch(e){
   document.getElementById('status').textContent='Понуду тренутно није могуће учитати из базе.';
