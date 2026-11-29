@@ -263,6 +263,7 @@ async function renderHomePoints(){
   try{
     const tour=await getCurrentTour();
     if(!tour){
+      window.homeActivePickupPoints=[];window.dispatchEvent(new Event('homePickupReady'));
       status.textContent='Пунктови ће бити приказани када буде објављена следећа тура.';
       const landingStatus=document.getElementById('landingPickupStatus');if(landingStatus)landingStatus.textContent='Тренутно нема активне туре са потврђеним пунктовима.';
       searchStatus.textContent='Тренутно нема активне туре за избор места преузимања.';
@@ -271,13 +272,14 @@ async function renderHomePoints(){
     const config=await getTourConfig(tour.id);
     const ids=config.pointIds;
     if(!ids.length){
+      window.homeActivePickupPoints=[];window.dispatchEvent(new Event('homePickupReady'));
       status.textContent='Пунктови за ову туру још нису објављени.';
       const landingStatus=document.getElementById('landingPickupStatus');if(landingStatus)landingStatus.textContent='Пунктови за следећу туру још нису објављени.';
       return;
     }
     const rows=await api('punktovi?select=id,name,city,address,latitude,longitude,is_active,description,vreme,aktivan,slug&order=sort_order.asc&limit=100&id=in.('+ids.join(',')+')');
     active=rows.filter(p=>ids.includes(String(p.id))&&String(p.is_active).toLowerCase()!=='false'&&String(p.aktivan).toLowerCase()!=='false');
-    if(!active.length){status.textContent='Пунктови за ову туру још нису доступни.';
+    if(!active.length){window.homeActivePickupPoints=[];window.dispatchEvent(new Event('homePickupReady'));status.textContent='Пунктови за ову туру још нису доступни.';
     const landingStatus=document.getElementById('landingPickupStatus');if(landingStatus)landingStatus.textContent='Места преузимања тренутно нису доступна.';return;}
     status.textContent=active.length+' оквирних дестинација доступно у овој тури.';
     if(state.point){
@@ -286,6 +288,8 @@ async function renderHomePoints(){
       else{state.point=null;state.pickupMode='main';state.proposalAddress='';state.homePickupConfirmed=false;}
       save();
     }
+    // Homepage map receives only pickup points included in the published tour and active in DB.
+    window.homeActivePickupPoints=active.map((point,index)=>({...point,routeOrder:ids.indexOf(String(point.id))>=0?ids.indexOf(String(point.id))+1:index+1}));
     renderPointList();
     renderSelected();
     showConfirmed();
@@ -328,6 +332,7 @@ async function renderHomePoints(){
     box.classList.add('hidden');
     if(state.point)box.classList.add('hidden');
   }catch(error){
+    window.homeActivePickupPoints=[];window.dispatchEvent(new Event('homePickupReady'));
     status.textContent='Нисмо успели да учитамо пунктове. Покушај поново.';
     const landingStatus=document.getElementById('landingPickupStatus');if(landingStatus)landingStatus.textContent='Учитавање места није успело. Освежи страницу и покушај поново.';
     searchStatus.textContent='Пунктови тренутно нису доступни.';
