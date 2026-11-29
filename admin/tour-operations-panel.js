@@ -1,6 +1,6 @@
 /*
  * NARUČI DOMAĆE — TOUR OPERATIONS PANEL
- * Version: 1.5.102
+ * Version: 1.5.103
  * Updated: 2026-11-29
  * Delivery: stops, customer drill-down, handover cards and checked-only charging split into focused modules.
  * Description: Delivery views and stock/charge logic split into focused modules; existing Supabase workflow retained.
@@ -878,8 +878,8 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
       finally{deliveryBusy=false;}
     }));
     shell.querySelectorAll('[data-delivery-view]').forEach(button=>button.addEventListener('click',()=>{deliveryView=['pickup','vehicle'].includes(button.dataset.deliveryView)?button.dataset.deliveryView:'routes';render();}));
-    shell.querySelector('[data-delivery-tour-filter]')?.addEventListener('change',event=>{const y=window.scrollY,value=event.currentTarget.value;if(!value){deliveryFilterProductId=null;deliveryFilterVariantId=null;}else{const parts=value.split('::');deliveryFilterProductId=parts[0];deliveryFilterVariantId=parts.slice(1).join('::');}selectedDeliveryPointId=null;selectedDeliveryCustomerGroupKey=null;render();window.scrollTo({top:y,behavior:'instant'});});
-    shell.querySelector('[data-delivery-filter-clear]')?.addEventListener('click',()=>{if(!hasDeliveryFilter())return;const y=window.scrollY;deliveryFilterProductId=null;deliveryFilterVariantId=null;selectedDeliveryPointId=null;selectedDeliveryCustomerGroupKey=null;render();window.scrollTo({top:y,behavior:'instant'});});
+    shell.querySelector('[data-delivery-tour-filter]')?.addEventListener('change',event=>{const y=window.scrollY,value=event.currentTarget.value;if(!value){deliveryFilterProductId=null;deliveryFilterVariantId=null;}else{const parts=value.split('::');deliveryFilterProductId=parts[0];deliveryFilterVariantId=parts.slice(1).join('::');}selectedDeliveryPointId=null;selectedDeliveryCustomerGroupKey=null;render();window.scrollTo(0,y);});
+    shell.querySelector('[data-delivery-filter-clear]')?.addEventListener('click',()=>{if(deliveryFilterProductId===null||deliveryFilterVariantId===null)return;const y=window.scrollY;deliveryFilterProductId=null;deliveryFilterVariantId=null;selectedDeliveryPointId=null;selectedDeliveryCustomerGroupKey=null;render();window.scrollTo({top:y,behavior:'instant'});});
     shell.querySelector('[data-report-back]')?.addEventListener('click',()=>{activeTab=['orders','products','delivery','traceability'].includes(returnFromReport)?returnFromReport:'orders';render();});
     const calcOverlay=shell.querySelector('[data-calculator-overlay]'),calcDisplay=shell.querySelector('[data-calculator-display]'),calcCaption=shell.querySelector('[data-calculator-expression]');
     const updateCalc=()=>{if(calcDisplay)calcDisplay.textContent=calculatorExpression.replace(/\./g,',')||'0';};
