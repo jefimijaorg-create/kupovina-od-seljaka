@@ -627,10 +627,17 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
             const orderId=String(orderCard.dataset.deliveryOrderCard),orderLines=group.lines.filter(line=>String(line.order.id)===orderId);
             let orderSum=0,orderKnown=true;
             for(const line of orderLines){
-              /* Мањак преузете робе не сме да сакрије цену наручене ставке. */
-              const lineTotal=lineSaleValue(line.item);
-              if(lineTotal===null){orderKnown=false;continue;}
-              orderSum+=Math.max(0,lineTotal);
+              /* Наплата у достави прати количину која је тренутно предвиђена за предају,
+                 а не целу наручену вредност ставки које су означене као мањак. */
+              if(line.isUnavailable){orderKnown=false;continue;}
+              const input=orderCard.querySelector('[data-delivery-qty="'+line.item.id+'"]');
+              const packages=input&&Number.isFinite(Number(input.value))?Math.max(0,Number(input.value)):Math.max(0,Number(line.availablePackages)||0);
+              const deliverablePackages=line.isDeferred?0:packages;
+              if(line.hasDataIssue||!Number.isFinite(deliverablePackages)){orderKnown=false;continue;}
+              if(deliverablePackages<=0)continue;
+              const price=salePricePerPackage(line.item);
+              if(price===null){orderKnown=false;continue;}
+              orderSum+=deliverablePackages*price;
             }
             const amount=orderCard.querySelector('[data-order-charge]');
             if(amount)amount.textContent=orderKnown?money(orderSum):'Није доступно';
