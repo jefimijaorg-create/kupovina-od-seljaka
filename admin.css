@@ -1,14 +1,14 @@
 /* =========================================================
    НАРУЧИ ДОМАЋЕ ADMIN — НОВИ ВИЗУЕЛНИ СИСТЕМ
- * Version: 5.4.35
-   Верзија: 5.4.35
+ * Version: 5.4.36
+   Верзија: 5.4.36
    Обим: Улаз у туре + приказ поруџбина унутар туре
    Пословна логика, HTML и Supabase остају непромењени.
    ========================================================= */
 
 /* ОСНОВА И СВЕТЛА ПАЛЕТА */
 :root{
-  --nd-css-version:"5.4.35";
+  --nd-css-version:"5.4.36";
   --nd-bg:#F3F5F2;
   --nd-card:#FFFFFF;
   --nd-green:#285B3C;
@@ -3602,4 +3602,77 @@ body.nd-workspace select:focus-visible{
   .nd-ops-delivery-panel .nd-ops-delivery-customer-charge-total{padding:7px 8px}
   .nd-ops-delivery-panel .nd-ops-delivery-customer-charge-total>span{font-size:10px}
   .nd-ops-delivery-panel .nd-ops-delivery-customer-charge-total>strong{font-size:17px}
+}
+
+
+/* DELIVERY STOP TIME ALIGNMENT · v5.4.36
+   Keep the schedule label/value inside its own first grid cell. */
+.nd-ops-delivery-panel .nd-delivery-stop-card{
+  display:grid;
+  grid-template-columns:76px minmax(0,1fr) minmax(54px,auto) minmax(64px,auto);
+  align-items:center;
+  gap:8px;
+  min-width:0;
+}
+.nd-ops-delivery-panel .nd-delivery-stop-time{
+  grid-column:1;
+  grid-row:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  align-self:center;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  min-height:38px;
+  margin:0;
+  padding:5px 4px;
+  overflow:hidden;
+  font-size:14px;
+  line-height:1.1;
+  text-align:center;
+  white-space:nowrap;
+  border-radius:9px;
+}
+.nd-ops-delivery-panel .nd-delivery-stop-main{
+  grid-column:2;
+  grid-row:1;
+  min-width:0;
+  max-width:100%;
+}
+.nd-ops-delivery-panel .nd-delivery-stop-progress{
+  grid-column:3;
+  grid-row:1;
+  min-width:0;
+  max-width:100%;
+}
+.nd-ops-delivery-panel .nd-delivery-stop-charge{
+  grid-column:4;
+  grid-row:1;
+  min-width:0;
+  max-width:100%;
+  justify-content:flex-end;
+}
+@media(max-width:960px){
+  .nd-ops-delivery-panel .nd-delivery-stop-card{
+    grid-template-columns:68px minmax(0,1fr) minmax(52px,auto) minmax(58px,auto);
+    gap:7px;
+  }
+}
+@media(max-width:600px){
+  .nd-ops-delivery-panel .nd-delivery-stop-card{
+    grid-template-columns:54px minmax(0,1fr) auto;
+    gap:6px;
+  }
+  .nd-ops-delivery-panel .nd-delivery-stop-time{grid-column:1;grid-row:1;font-size:12px}
+  .nd-ops-delivery-panel .nd-delivery-stop-main{grid-column:2;grid-row:1}
+  .nd-ops-delivery-panel .nd-delivery-stop-progress{display:none}
+  .nd-ops-delivery-panel .nd-delivery-stop-charge{grid-column:3;grid-row:1}
+}
+@media(max-width:420px){
+  .nd-ops-delivery-panel .nd-delivery-stop-card{
+    grid-template-columns:50px minmax(0,1fr) auto;
+    gap:5px;padding:8px;
+  }
+  .nd-ops-delivery-panel .nd-delivery-stop-time{min-height:34px;padding:4px 2px;font-size:11px}
 }
