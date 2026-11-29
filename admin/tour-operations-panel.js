@@ -1,6 +1,6 @@
 /*
  * NARUČI DOMAĆE — TOUR OPERATIONS PANEL
- * Version: 1.5.106
+ * Version: 1.5.107
  * Updated: 2026-11-29
  * Delivery: stops, customer drill-down, handover cards and checked-only charging split into focused modules.
  * Description: Delivery views and stock/charge logic split into focused modules; existing Supabase workflow retained.
@@ -20,7 +20,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
   const client = core.client;
   const [deliveryStopsModule, deliveryCustomersModule, deliveryCustomerCardModule, deliveryStockModule] = await Promise.all([
     import('/admin/delivery-stops.js?v=1.0.4'),
-    import('/admin/delivery-customers.js?v=1.1.1'),
+    import('/admin/delivery-customers.js?v=1.1.2'),
     import('/admin/delivery-customer-card.js?v=1.1.1'),
     import('/admin/delivery-stock-sync.js?v=1.0.3')
   ]);
