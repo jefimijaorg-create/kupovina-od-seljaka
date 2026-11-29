@@ -25,6 +25,7 @@
     <input id="address" class="field" type="text" maxlength="180" autocomplete="street-address" placeholder="Нпр. Устаничка 12, Београд">
     <button id="find" class="btn" type="button">Пронађи најближе пунктове</button>
     <div id="searchStatus" class="status" role="status" aria-live="polite">Учитавање пунктова за следећу туру…</div>
+    <div id="routeMapSelection" class="result hidden" role="status" aria-live="polite"></div>
     <div id="nearest"></div>
   </section>
   <section class="panel">
@@ -61,6 +62,15 @@ async function load(){
   if(!ids.length){document.getElementById('points').textContent='Пунктови за ову туру још нису објављени.';return}
   const rows=await api('punktovi?select=id,name,city,address,latitude,longitude,is_active,description,aktivan,slug&id=in.('+ids.join(',')+')&order=name.asc');
   active=rows.filter(p=>p.is_active!==false&&p.aktivan!==false);
+  const routeChoice=state().selectedRoutePoint;
+  const routeBox=document.getElementById('routeMapSelection');
+  if(routeChoice&&routeBox){
+    routeBox.classList.remove('hidden');
+    const match=active.find(p=>String(p.name||'').trim().toLocaleLowerCase('sr')===String(routeChoice.name||'').trim().toLocaleLowerCase('sr'));
+    routeBox.innerHTML='<b>Избор са мапе:</b> '+esc(routeChoice.name)+' · пункт '+esc(routeChoice.order||'')+
+      (match?'<p class="muted">Овај назив постоји међу пунктовима активне туре. Потврди га као пункт за своју поруџбину.</p><button type="button" class="btn" id="confirmRouteMapPoint">Потврди пункт за поруџбину</button>':'<p class="muted">Овај назив није пронађен као посебан пункт у бази активне туре. Изабери одговарајући активни пункт са списка испод; избор са мапе није аутоматски уписан у поруџбину.</p>');
+    if(match)document.getElementById('confirmRouteMapPoint').onclick=()=>continueWith(match);
+  }
   document.getElementById('count').textContent=active.length+' пунктова';
   document.getElementById('points').innerHTML=active.map(p=>card(p)).join('')||'Нема активних пунктова.';
   document.getElementById('searchStatus').textContent='Пунктови за следећу туру су учитани.';
