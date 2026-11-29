@@ -139,7 +139,7 @@ body[data-page="home"] .pickup-start-card>small{display:block;margin-top:10px;co
 .home-products-cartbar button{border:0;border-radius:11px;background:#1b4332;color:#fff;padding:10px 14px;font-size:12px;font-weight:900}
 @media(min-width:700px){#homeBottomSheet:has(.home-products-drawer){left:auto;right:0;top:0;bottom:0;width:min(440px,44vw);max-height:100%;border-radius:0;transform:translateX(105%);padding-bottom:0;box-shadow:-12px 0 40px #0002}#homeSheetLayer.visible #homeBottomSheet:has(.home-products-drawer){transform:translateX(0)}}
 /* Search overlay and selected point bottom-sheet, mobile-first */
-.home-map-search{position:absolute;top:calc(var(--home-map-top,112px) + 10px);left:12px;right:12px;z-index:40;max-width:620px;margin:auto}
+.home-map-search{position:absolute;top:10px;left:12px;right:12px;z-index:40;max-width:620px;margin:auto}
 .home-map-search-box{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 13px;border:1px solid #d8e0d6;border-radius:15px;background:#fff;box-shadow:0 5px 20px #17231b22;color:#1b4332}
 .home-map-search-box>span{font-size:27px;line-height:1}.home-map-search-box input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#17231b;font:600 14px system-ui}.home-map-search-box input::placeholder{color:#7b847c}.home-map-search-box button{border:0;background:transparent;color:#536158;font-size:25px;line-height:1;padding:3px}
 .home-map-search-results{margin-top:6px;max-height:42dvh;overflow:auto;border:1px solid #d8e0d6;border-radius:14px;background:#fff;box-shadow:0 8px 24px #17231b22}
@@ -168,8 +168,9 @@ body[data-page="home"] #homePickupMap{width:100%;height:100%;min-height:0;border
 </header>
 <nav class="site-tabs" aria-label="Главна навигација"><a class="active" href="index.html">Почетна</a><a href="mesta-preuzimanja.html">Пунктови</a><a href="ruta-dostave.html">Рута доставе</a><a href="ponuda.html">Производи</a><a href="dostava-kupci.html">Достава</a><a href="o-projektu.html">О пројекту</a></nav>
 
-<div class="home-map-search" role="search"><label class="home-map-search-box" for="homeMapSearch"><span aria-hidden="true">⌕</span><input id="homeMapSearch" type="search" autocomplete="off" placeholder="Претражи пункт или место…" aria-label="Претражи пункт или место"><button type="button" id="homeMapSearchClear" aria-label="Обриши претрагу">×</button></label><div id="homeMapSearchResults" class="home-map-search-results hidden" role="listbox" aria-label="Резултати претраге"></div></div>
 <main class="app-main home-map-only" id="homeMain">
+<div class="home-map-search" role="search"><label class="home-map-search-box" for="homeMapSearch"><span aria-hidden="true">⌕</span><input id="homeMapSearch" type="search" autocomplete="off" placeholder="Претражи пункт или место…" aria-label="Претражи пункт или место"><button type="button" id="homeMapSearchClear" aria-label="Обриши претрагу">×</button></label><div id="homeMapSearchResults" class="home-map-search-results hidden" role="listbox" aria-label="Резултати претраге"></div></div>
+
   <div id="homePickupMap" role="application" aria-label="Мапа пунктова за преузимање"></div>
 </main>
 <div class="home-map-actions" aria-label="Понуда и избор пункта">
