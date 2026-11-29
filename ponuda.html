@@ -17,6 +17,8 @@
 .basketbar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:20;box-shadow:0 -6px 22px #14251a0b}.basket-info small{display:block;color:var(--muted);font-size:10px;font-weight:800}.basket-info strong{font-size:15px}.basket-info span{display:block;font-size:11px;color:var(--green2);font-weight:850}.btn{border:0;border-radius:12px;padding:13px 16px;background:var(--green);color:#fff;text-decoration:none;font-size:12px;font-weight:900;white-space:nowrap}.btn[aria-disabled=true]{opacity:.5;pointer-events:none}
 @media(min-width:650px){.wrap{padding-top:26px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product{grid-template-columns:112px minmax(0,1fr);gap:11px}.photo,.photo-fallback{width:112px;height:112px}.variant-list,.base-buy{grid-column:1/-1}}
 @media(max-width:390px){.product{grid-template-columns:92px minmax(0,1fr);gap:10px;padding:10px}.photo,.photo-fallback{width:92px;height:104px}.product h3{font-size:14px}.hero{padding:18px 16px}.hero p{font-size:13px}}
+
+.pickup-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;padding:13px 15px;border:1.5px solid #c7d4c8;border-radius:16px;background:#fffdf9}.pickup-notice strong{display:block;color:var(--green);font-size:13px}.pickup-notice p{margin:4px 0 0;color:var(--muted);font-size:11px;line-height:1.4}.pickup-notice a{flex-shrink:0;padding:9px 12px;border-radius:10px;background:var(--green);color:#fff;text-decoration:none;font-size:11px;font-weight:900}
 </style>
 </head>
 <body>
@@ -32,6 +34,10 @@
   <h1>НАРУЧИ ДОМАЋЕ ИЗ ВЕЛИКЕ ПЛАНЕ</h1>
   <p>Село производи. Ви наручујете. Ми достављамо!</p>
   <span class="hero-note">Изаберите производе, паковања и количине.</span>
+ </section>
+ <section class="pickup-notice" id="pickupNotice" aria-live="polite">
+  <div><strong id="pickupNoticeTitle">Место преузимања</strong><p id="pickupNoticeDetail">Пре куповине изабери место преузимања из активних пунктова.</p></div>
+  <a href="index.html#pickup-selection" id="pickupNoticeChange">Изабери место</a>
  </section>
  <section class="intro"><div><h2>Тренутна понуда</h2><p>Подаци и цене се учитавају директно из базе.</p></div></section>
  <div id="filters" class="filters" aria-label="Категорије"></div>
@@ -51,6 +57,20 @@ const money=n=>new Intl.NumberFormat('sr-RS',{maximumFractionDigits:2}).format(N
 const api=async path=>{const r=await fetch(URL+'/rest/v1/'+path,{headers,cache:'no-store'});if(!r.ok){const t=await r.text();throw Error('HTTP '+r.status+': '+t.slice(0,180))}return r.json()};
 function readState(){try{return JSON.parse(localStorage.getItem('seljaciState')||'{}')}catch{return {}}}
 function writeState(s){localStorage.setItem('seljaciState',JSON.stringify(s))}
+function renderPickupNotice(){
+ const state=readState(),title=document.getElementById('pickupNoticeTitle'),detail=document.getElementById('pickupNoticeDetail'),link=document.getElementById('pickupNoticeChange');
+ const point=state.point;
+ if(point&&point.id){
+  title.textContent='Место преузимања: '+(point.name||point.address||'Изабран пункт');
+  detail.textContent=[point.address,point.city].filter(Boolean).join(', ')||'Место је сачувано за твоју поруџбину.';
+  link.textContent='Промени место';
+ }else{
+  title.textContent='Пре него што наручиш, изабери место';
+  detail.textContent='Избором пункта можемо да повежемо поруџбину са организованом туром.';
+  link.textContent='Изабери место';
+ }
+}
+
 let products=[],variantsByProduct={},offersByVariant={},farmsById={},filter='all';
 const categoryOf=p=>String(p.category||'Остало').trim()||'Остало';
 function cartRows(){const s=readState();return Array.isArray(s.cart)?s.cart:[]}
@@ -149,7 +169,7 @@ async function load(){
   console.error(e);
  }
 }
-load();updateBasket();
+renderPickupNotice();load();updateBasket();
 </script>
 </body>
 </html>
