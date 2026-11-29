@@ -181,3 +181,59 @@ button:disabled{opacity:.55;cursor:wait}
 .route-point-next{display:grid;gap:6px;margin-top:9px}
 .route-point-next a{display:block;padding:8px 10px;border:1px solid var(--map-stone);border-radius:9px;background:#fff;color:var(--map-green);text-decoration:none;font-size:11px;font-weight:800;text-align:center}
 @media(max-width:600px){.route-point-popup{max-width:min(260px,70vw)}.leaflet-popup-content{margin:11px 12px}}
+
+
+/* Mobile popup: dock point details below the search and map action controls. */
+@media(max-width:768px){
+  .leaflet-popup-pane{overflow:visible;z-index:1000}
+  .leaflet-popup{
+    position:fixed!important;
+    left:8px!important;right:8px!important;top:auto!important;
+    bottom:calc(var(--map-safe-bottom) + 10px)!important;
+    width:auto!important;max-width:none!important;
+    margin:0!important;transform:none!important;
+    z-index:1000!important;
+  }
+  .leaflet-popup-content-wrapper{
+    width:100%;max-width:none;
+    max-height:min(45dvh,390px);
+    overflow:hidden;
+    border:1px solid var(--map-stone);
+    border-radius:17px;
+    box-shadow:0 12px 36px rgba(24,34,27,.28);
+  }
+  .leaflet-popup-content{
+    width:auto!important;max-width:none!important;
+    max-height:calc(min(45dvh,390px) - 20px);
+    overflow-y:auto;overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    margin:13px 14px!important;
+    padding:0 2px 4px;
+    overflow-wrap:anywhere;
+  }
+  .leaflet-popup-tip-container{display:none}
+  .leaflet-popup-close-button{
+    z-index:3;padding:8px 10px!important;
+    width:32px!important;height:32px!important;
+    font-size:21px!important;
+  }
+  .route-point-popup{width:100%;max-width:none!important;padding:2px 1px 0}
+  .route-point-popup>strong{padding-right:22px;overflow-wrap:anywhere}
+  .route-point-viber,.route-point-rules{overflow-wrap:anywhere}
+  .route-point-confirm{
+    position:sticky;bottom:0;z-index:2;
+    min-height:46px;margin-top:12px;
+    padding:11px 12px;
+    border:1px solid #153728;
+    box-shadow:0 -5px 12px rgba(255,253,249,.92);
+  }
+  .route-point-confirmed{overflow-wrap:anywhere}
+}
+@media(max-width:768px) and (max-height:600px){
+  .leaflet-popup-content-wrapper{max-height:calc(100dvh - 285px)}
+  .leaflet-popup-content{max-height:calc(100dvh - 305px)}
+}
+@media(max-width:768px) and (max-height:450px){
+  .leaflet-popup-content-wrapper{max-height:calc(100dvh - 235px)}
+  .leaflet-popup-content{max-height:calc(100dvh - 255px)}
+}
