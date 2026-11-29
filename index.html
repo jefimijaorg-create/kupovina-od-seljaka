@@ -137,7 +137,17 @@ body[data-page="home"] .pickup-start-card>small{display:block;margin-top:10px;co
 .home-products-list .variant-info strong{font-size:11px}.home-products-list .variant-qty button{width:27px;height:27px}
 .home-products-cartbar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #e5e9e3;background:#fff;font-size:12px;font-weight:850}
 .home-products-cartbar button{border:0;border-radius:11px;background:#1b4332;color:#fff;padding:10px 14px;font-size:12px;font-weight:900}
-@media(min-width:700px){#homeBottomSheet:has(.home-products-drawer){left:auto;right:0;top:0;bottom:0;width:min(440px,44vw);max-height:100%;border-radius:0;transform:translateX(105%);padding-bottom:0;box-shadow:-12px 0 40px #0002}#homeSheetLayer.visible #homeBottomSheet:has(.home-products-drawer){transform:translateX(0)}}</style>
+@media(min-width:700px){#homeBottomSheet:has(.home-products-drawer){left:auto;right:0;top:0;bottom:0;width:min(440px,44vw);max-height:100%;border-radius:0;transform:translateX(105%);padding-bottom:0;box-shadow:-12px 0 40px #0002}#homeSheetLayer.visible #homeBottomSheet:has(.home-products-drawer){transform:translateX(0)}}
+/* Search overlay and selected point bottom-sheet, mobile-first */
+.home-map-search{position:absolute;top:calc(var(--home-map-top,112px) + 10px);left:12px;right:12px;z-index:40;max-width:620px;margin:auto}
+.home-map-search-box{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 13px;border:1px solid #d8e0d6;border-radius:15px;background:#fff;box-shadow:0 5px 20px #17231b22;color:#1b4332}
+.home-map-search-box>span{font-size:27px;line-height:1}.home-map-search-box input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#17231b;font:600 14px system-ui}.home-map-search-box input::placeholder{color:#7b847c}.home-map-search-box button{border:0;background:transparent;color:#536158;font-size:25px;line-height:1;padding:3px}
+.home-map-search-results{margin-top:6px;max-height:42dvh;overflow:auto;border:1px solid #d8e0d6;border-radius:14px;background:#fff;box-shadow:0 8px 24px #17231b22}
+.home-map-search-results button{display:flex;width:100%;align-items:center;gap:10px;padding:12px;border:0;border-bottom:1px solid #edf0ec;background:#fff;text-align:left;color:#17231b}.home-map-search-results button:last-child{border-bottom:0}.home-map-search-results strong{font-size:13px}.home-map-search-results small{display:block;margin-top:2px;color:#687369;font-size:10px}
+.home-map-point-drawer{padding:18px 16px 24px!important}.home-map-point-drawer .home-panel-head{align-items:flex-start}.home-map-point-info{padding:12px;border:1px solid #e2e8df;border-radius:15px;background:#fff}.home-map-point-info p{margin:7px 0;color:#536158;font-size:12px;line-height:1.55}.home-map-point-rules{display:grid;gap:7px;margin:12px 0;padding:12px;border-radius:13px;background:#edf7e9;color:#1b4332;font-size:12px}.home-map-point-rules strong{font-size:13px}.home-map-point-milk{padding-top:9px;border-top:1px solid #e5e7eb}.home-map-point-drawer .home-panel-next{margin-top:12px}
+@media(max-width:699px){.home-map-search{top:8px;left:10px;right:10px}.home-map-search-box{min-height:46px}.home-map-point-drawer{max-height:78dvh;overflow-y:auto}}
+@media(min-width:700px){.home-map-search{top:16px;left:18px;right:auto;width:min(440px,42vw)}#homeBottomSheet:has(.home-map-point-drawer){left:0;right:0;bottom:0;top:auto;width:100%;max-height:70dvh;border-radius:24px 24px 0 0;transform:translateY(105%)}#homeSheetLayer.visible #homeBottomSheet:has(.home-map-point-drawer){transform:translateY(0)}}
+</style>
 <style>
 html,body{height:100%;margin:0}
 body[data-page="home"] .app-shell{width:100%;max-width:none;height:100vh;height:100dvh;margin:0;border:0;border-radius:0}
@@ -158,6 +168,7 @@ body[data-page="home"] #homePickupMap{width:100%;height:100%;min-height:0;border
 </header>
 <nav class="site-tabs" aria-label="Главна навигација"><a class="active" href="index.html">Почетна</a><a href="mesta-preuzimanja.html">Пунктови</a><a href="ruta-dostave.html">Рута доставе</a><a href="ponuda.html">Производи</a><a href="dostava-kupci.html">Достава</a><a href="o-projektu.html">О пројекту</a></nav>
 
+<div class="home-map-search" role="search"><label class="home-map-search-box" for="homeMapSearch"><span aria-hidden="true">⌕</span><input id="homeMapSearch" type="search" autocomplete="off" placeholder="Претражи пункт или место…" aria-label="Претражи пункт или место"><button type="button" id="homeMapSearchClear" aria-label="Обриши претрагу">×</button></label><div id="homeMapSearchResults" class="home-map-search-results hidden" role="listbox" aria-label="Резултати претраге"></div></div>
 <main class="app-main home-map-only" id="homeMain">
   <div id="homePickupMap" role="application" aria-label="Мапа пунктова за преузимање"></div>
 </main>
@@ -198,7 +209,8 @@ body[data-page="home"] #homePickupMap{width:100%;height:100%;min-height:0;border
       <p class="text-[11px] text-gray-500 mt-3">Пунктови су оквирне дестинације. Ако ти више одговара друго место у близини, можеш да га предложиш. Потврдићемо да ли можемо да организујемо преузимање.</p>
     </section>
 
-    <section class="home-panel hidden home-products-drawer" id="homeProductsPanel">
+    <section class="home-panel hidden home-map-point-drawer" id="homeMapPointPanel"><div class="home-panel-head"><div><div class="map-point-kicker">📍 МЕСТО ПРЕУЗИМАЊА</div><h2 id="homeMapPointTitle">Изабрани пункт</h2></div><button type="button" class="sheet-close" onclick="closeHomePanel()" aria-label="Затвори">×</button></div><div class="home-map-point-info"><p id="homeMapPointTour">Термин туре биће објављен накнадно.</p><p>Тачно време преузимања објављује се у Viber заједници након прикупљања поруџбина и одређивања тока руте.</p><div class="home-map-point-rules"><strong>Правила преузимања</strong><span>✓ Без доставе на кућну адресу</span><span>✓ Без уласка у зграде и станове</span></div><p class="home-map-point-milk">Свеже млеко пакује се искључиво у нову PET амбалажу.</p></div><button type="button" class="home-panel-next" id="homeMapConfirmPoint">Потврди пункт → Погледај производе</button><button type="button" class="home-map-products-link" onclick="showHomePanel('products')">Само погледај производе</button></section>
+<section class="home-panel hidden home-products-drawer" id="homeProductsPanel">
 <div class="home-panel-head home-products-head"><h2>Производи</h2><button type="button" class="sheet-close" onclick="closeHomePanel()" aria-label="Затвори производе">×</button></div>
 <div class="products-pickup-lock" id="productsPickupLock"><span>За наручивање прво изабери место преузимања.</span><button type="button" onclick="showHomePanel('delivery')">Изабери пункт</button></div>
 <div id="productFilter" class="home-products-filter"></div><div id="productStatus" class="home-products-status" aria-live="polite"></div><div id="products" class="home-products-list"></div>
@@ -239,7 +251,7 @@ body[data-page="home"] #homePickupMap{width:100%;height:100%;min-height:0;border
 
 <script>
 function showHomePanel(name){
-  const ids={delivery:'homeDeliveryPanel',products:'homeProductsPanel',about:'homeAboutPanel',cart:'homeCartPanel'};
+  const ids={delivery:'homeDeliveryPanel',point:'homeMapPointPanel',products:'homeProductsPanel',about:'homeAboutPanel',cart:'homeCartPanel'};
   const layer=document.getElementById('homeSheetLayer');
   Object.values(ids).forEach(id=>document.getElementById(id)?.classList.add('hidden'));
   const target=document.getElementById(ids[name]);
@@ -292,11 +304,42 @@ import routePoints from './route-points.js';
  const map=L.map(el,{scrollWheelZoom:true}).setView([44.807,20.456],11);
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
  L.polyline(pts.map(p=>[p.lat,p.lng]),{color:'#1b4332',weight:4,opacity:.75}).addTo(map);
+ const markers=[];
+ const showRoutePoint=(p,i)=>{
+   window.homeMapPreviewPoint?.(p);
+   const title=document.getElementById('homeMapPointTitle');
+   const tour=document.getElementById('homeMapPointTour');
+   if(title)title.textContent='Пункт '+p.order+' · '+p.name;
+   if(tour)tour.textContent='Оквирна дестинација у рути. Тачан термин објављује се у Viber заједници.';
+   const confirm=document.getElementById('homeMapConfirmPoint');
+   if(confirm){confirm.disabled=false;confirm.textContent='Потврди пункт → Погледај производе';confirm.onclick=()=>{
+     const ok=window.homeMapChoosePoint?.(p,'products');
+     if(!ok){confirm.disabled=true;confirm.textContent='Пункт није у објављеној тури';}
+   };}
+   showHomePanel('point');
+ };
  pts.forEach((p,i)=>{
-   const marker=L.marker([p.lat,p.lng],{keyboard:true,alt:'Пункт '+(i+1)+': '+p.name}).addTo(map);
-   const safe=String(p.name).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
-   marker.bindPopup('<strong>'+safe+'</strong><br><small>Пункт '+(i+1)+' на рути</small>');
+   const marker=L.marker([p.lat,p.lng],{keyboard:true,alt:'Пункт '+p.order+': '+p.name}).addTo(map);
+   marker.on('click',()=>showRoutePoint(p,i));
+   markers.push({point:p,marker});
  });
+ const search=document.getElementById('homeMapSearch'),results=document.getElementById('homeMapSearchResults'),clear=document.getElementById('homeMapSearchClear');
+ const norm=v=>String(v||'').toLocaleLowerCase('sr').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim();
+ const renderSearch=()=>{
+   const q=norm(search?.value);
+   if(!results)return;
+   if(q.length<1){results.classList.add('hidden');results.innerHTML='';return;}
+   const found=pts.filter(p=>norm(p.name+' '+p.slug+' '+p.order).includes(q)).slice(0,7);
+   results.classList.toggle('hidden',!found.length);
+   results.innerHTML=found.map(p=>'<button type="button" role="option" data-route-search="'+p.order+'"><span class="home-route-marker"><span>'+p.order+'</span></span><span><strong>'+p.name+'</strong><small>Пункт '+p.order+' · изабери на мапи</small></span></button>').join('')||'<div class="p-3 text-sm text-gray-600">Нема резултата. Пробај други назив пункта.</div>';
+   results.querySelectorAll('[data-route-search]').forEach(btn=>btn.addEventListener('click',()=>{
+     const item=markers.find(x=>String(x.point.order)===btn.dataset.routeSearch);if(!item)return;
+     map.setView([item.point.lat,item.point.lng],15,{animate:true});item.marker.fire('click');results.classList.add('hidden');
+   }));
+ };
+ search?.addEventListener('input',renderSearch);
+ search?.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';renderSearch();}});
+ clear?.addEventListener('click',()=>{if(search)search.value='';renderSearch();search?.focus();});
  map.fitBounds(L.latLngBounds(pts.map(p=>[p.lat,p.lng])).pad(.12));
  setTimeout(()=>map.invalidateSize(),200);
  window.addEventListener('resize',()=>map.invalidateSize());
