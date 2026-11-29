@@ -88,6 +88,64 @@ async function renderNextDelivery(){
   }
 }
 
+function initLandingPickup(points){
+  const input=document.getElementById('landingPickupInput');
+  const suggestions=document.getElementById('landingPickupSuggestions');
+  const status=document.getElementById('landingPickupStatus');
+  const continueButton=document.getElementById('landingPickupContinue');
+  if(!input||!suggestions||!status||!continueButton)return;
+  const normalize=value=>String(value||'').toLocaleLowerCase('sr').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim();
+  let chosen=null;
+  const label=p=>p.name||p.address||'Пункт';
+  const detail=p=>[p.address,p.city].filter(Boolean).join(', ')||p.description||'Место преузимања у актуелној тури';
+  const choose=p=>{
+    chosen=p;
+    input.value=label(p);
+    suggestions.classList.add('hidden');
+    suggestions.innerHTML='';
+    continueButton.disabled=false;
+    status.textContent='Изабрано место: '+label(p)+'. Кликни „Погледај понуду“ да наставиш.';
+  };
+  if(state.point&&points.some(p=>String(p.id)===String(state.point.id))){
+    chosen=points.find(p=>String(p.id)===String(state.point.id));
+    input.value=label(chosen);
+    continueButton.disabled=false;
+    status.textContent='Последње изабрано место: '+label(chosen)+'. Можеш да га промениш.';
+  }else{
+    continueButton.disabled=true;
+  }
+  input.addEventListener('input',()=>{
+    chosen=null;
+    continueButton.disabled=true;
+    const query=normalize(input.value);
+    if(query.length<2){suggestions.classList.add('hidden');suggestions.innerHTML='';status.textContent='Упиши бар два слова да пронађеш активан пункт.';return;}
+    const matches=points.filter(p=>normalize([p.name,p.city,p.address,p.description].filter(Boolean).join(' ')).includes(query)).slice(0,8);
+    if(!matches.length){suggestions.classList.add('hidden');suggestions.innerHTML='';status.textContent='Нема одговарајућег пункта у актуелној тури. Провери унос или предложи место.';return;}
+    suggestions.innerHTML=matches.map(p=>'<button type="button" role="option" data-landing-point="'+esc(p.id)+'"><strong>'+esc(label(p))+'</strong><small>'+esc(detail(p))+'</small></button>').join('');
+    suggestions.classList.remove('hidden');
+    status.textContent='Изабери једно од места која су учитана из базе.';
+    suggestions.querySelectorAll('[data-landing-point]').forEach(button=>button.addEventListener('click',()=>{
+      const point=points.find(p=>String(p.id)===button.dataset.landingPoint);
+      if(point)choose(point);
+    }));
+  });
+  input.addEventListener('keydown',event=>{
+    if(event.key==='Enter'){
+      event.preventDefault();
+      if(chosen)continueButton.click();
+      else status.textContent='Изабери понуђени пункт са списка пре наставка.';
+    }
+  });
+  continueButton.addEventListener('click',()=>{
+    if(!chosen||!points.some(p=>String(p.id)===String(chosen.id))){
+      status.textContent='Прво изабери место преузимања из понуђеног списка.';
+      input.focus();return;
+    }
+    state.point=chosen;state.delivery='punkt';state.pickupMode='main';state.proposalAddress='';state.homePickupConfirmed=true;save();
+    location.href='ponuda.html';
+  });
+}
+
 async function renderHomePoints(){
   const box=document.getElementById('homePoints');
   const status=document.getElementById('homePointStatus');
@@ -167,6 +225,7 @@ async function renderHomePoints(){
     const tour=await getCurrentTour();
     if(!tour){
       status.textContent='Пунктови ће бити приказани када буде објављена следећа тура.';
+      const landingStatus=document.getElementById('landingPickupStatus');if(landingStatus)landingStatus.textContent='Тренутно нема активне туре са потврђеним пунктовима.';
       searchStatus.textContent='Тренутно нема активне туре за избор места преузимања.';
       return;
     }
@@ -174,11 +233,13 @@ async function renderHomePoints(){
     const ids=config.pointIds;
     if(!ids.length){
       status.textContent='Пунктови за ову туру још нису објављени.';
+      const landingStatus=document.getElementById('landingPickupStatus');if(landingStatus)landingStatus.textContent='Пунктови за следећу туру још нису објављени.';
       return;
     }
     const rows=await api('punktovi?select=id,name,city,address,latitude,longitude,is_active,description,vreme,aktivan,slug&order=sort_order.asc&limit=100&id=in.('+ids.join(',')+')');
     active=rows.filter(p=>ids.includes(String(p.id))&&String(p.is_active).toLowerCase()!=='false'&&String(p.aktivan).toLowerCase()!=='false');
-    if(!active.length){status.textContent='Пунктови за ову туру још нису доступни.';return;}
+    if(!active.length){status.textContent='Пунктови за ову туру још нису доступни.';
+    const landingStatus=document.getElementById('landingPickupStatus');if(landingStatus)landingStatus.textContent='Места преузимања тренутно нису доступна.';return;}
     status.textContent=active.length+' оквирних дестинација доступно у овој тури.';
     if(state.point){
       const match=active.find(p=>String(p.id)===String(state.point.id));
@@ -189,6 +250,7 @@ async function renderHomePoints(){
     renderPointList();
     renderSelected();
     showConfirmed();
+    initLandingPickup(active);
 
     searchButton?.addEventListener('click',async()=>{
       const query=String(searchInput?.value||'').trim();
@@ -228,6 +290,7 @@ async function renderHomePoints(){
     if(state.point)box.classList.add('hidden');
   }catch(error){
     status.textContent='Нисмо успели да учитамо пунктове. Покушај поново.';
+    const landingStatus=document.getElementById('landingPickupStatus');if(landingStatus)landingStatus.textContent='Учитавање места није успело. Освежи страницу и покушај поново.';
     searchStatus.textContent='Пунктови тренутно нису доступни.';
     console.error(error);
   }
