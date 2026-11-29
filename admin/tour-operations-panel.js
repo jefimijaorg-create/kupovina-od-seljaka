@@ -1,6 +1,6 @@
 /*
  * NARUČI DOMAĆE — TOUR OPERATIONS PANEL
- * Version: 1.5.101
+ * Version: 1.5.102
  * Updated: 2026-11-29
  * Delivery: stops, customer drill-down, handover cards and checked-only charging split into focused modules.
  * Description: Delivery views and stock/charge logic split into focused modules; existing Supabase workflow retained.
@@ -28,7 +28,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
   const canReadProducts = ['admin','super_admin'].includes(role);
   const canManageOrders = ['admin','super_admin','operator'].includes(role);
   let activeTab = ['orders','products','delivery','traceability'].includes(initialTab) ? initialTab : 'orders', returnFromReport='orders', disposed = false, loadToken = 0, groupedOrdersView = null, statusBusy = false, deliveryBusy = false, selectedDeliveryPointId = null, selectedDeliveryCustomerGroupKey = null;
-  let deliveryView = 'routes', pickupFeedback='';
+  let deliveryView = 'routes', pickupFeedback='', deliveryFilterProductId=null, deliveryFilterVariantId=null;
   let calculatorExpression='0', calculatorJustEvaluated=false;
   const state = { tour:null, items:[], orders:[], customers:[], products:[], variants:[], productOffers:[], farms:[], itemAllocations:[], procurementAllocations:[], tourStops:[], points:[], deferredDeliveries:[], availableTours:[] };
   const orderSheetPromise = import('/admin/procurement/procurement-order-sheet.js?v=1.0.2').then(mod => mod.createProcurementOrderSheet({
@@ -295,7 +295,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
       const marginPercent=marginKnown&&sales!==0?(margin/sales)*100:null;
       let paid=0,paidKnown=true,receivable=0,receivableKnown=true;
       for(const order of state.orders){
-        const orderItems=state.items.filter(item=>String(item.porudzbina_id)===String(order.id));
+        const orderItems=state.items.filter(item=>String(item.porudzbina_id)===String(order.id)&&matchesDeliveryFilter(item));
         const orderValue=orderItems.reduce((sum,item)=>sum+(lineSale(item)??0),0);
         /* Ставке без продајне цене се прескачу; остале ставке остају у обрачуну. */
         const paidValue=order.naplaceno;
@@ -375,6 +375,9 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
       const itemById=new Map(state.items.map(item=>[String(item.id),item]));
       const pickupByItem=new Map(),invalidItemIds=new Set(),invalidProductPairs=new Set();
       const productPair=row=>String(row.product_id??'')+'::'+String(row.variant_id??'');
+      const hasDeliveryFilter=()=>deliveryFilterProductId!==null&&deliveryFilterVariantId!==null;
+      const matchesDeliveryFilter=item=>!hasDeliveryFilter()||(String(item.product_id??'')===String(deliveryFilterProductId)&&String(item.variant_id??'')===String(deliveryFilterVariantId));
+      const orderHasDeliveryFilter=order=>!hasDeliveryFilter()||state.items.some(item=>String(item.porudzbina_id)===String(order.id)&&matchesDeliveryFilter(item));
       deliverySaveGroups=new Map();
 
       /* ПРЕУЗИМАЊЕ СЕ ВОДИ ПО ПРОИЗВОДУ И ВАРИЈАНТИ — БЕЗ РУЧНЕ РАСПОДЕЛЕ КУПЦИМА */
@@ -453,7 +456,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
       }
       let orderedSaleTotal=0,orderedSaleKnown=true;
       for(const item of state.items){const value=lineSaleValue(item);if(value===null)orderedSaleKnown=false;else orderedSaleTotal+=value}
-      const activeOrders=state.orders.filter(order=>order.dostava_obradjena!==true);
+      const activeOrders=state.orders.filter(order=>order.dostava_obradjena!==true&&orderHasDeliveryFilter(order));
       const completedCount=state.orders.filter(order=>order.dostava_obradjena===true).length;
       const activeCustomerIds=new Set(activeOrders.map(order=>String(order.kupac_id??'unknown-'+order.id)));
       let chargeTotal=0,chargeKnown=true;
@@ -468,12 +471,13 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
       }
       const marginKnown=purchaseKnown&&orderedSaleKnown;
       const marginTotal=marginKnown?orderedSaleTotal-purchaseTotal:null;
-      const summary='<section class="nd-ops-delivery-summary" aria-label="Укупни финансијски преглед туре">'+
+      let summary='<section class="nd-ops-delivery-summary" aria-label="Укупни финансијски преглед туре">'+
         '<div><small>Укупна набавна вредност</small><strong>'+money(purchaseKnown?purchaseTotal:null)+'</strong></div>'+
         '<div><small>Укупна продајна вредност</small><strong>'+money(orderedSaleKnown?orderedSaleTotal:null)+'</strong></div>'+
         '<div><small>Укупна разлика</small><strong>'+money(marginTotal)+'</strong></div>'+
         '</section><div class="nd-ops-delivery-overview"><span>'+activeOrders.length+' активних поруџбина</span><span>'+activeCustomerIds.size+' купаца</span><span>'+completedCount+' завршених</span></div>';
 
+      if(hasDeliveryFilter())summary='';
       const vehicleQty=value=>Number(value).toLocaleString('sr-RS',{maximumFractionDigits:3});
 
       const renderCustomerGroup=(pointKey,customerId,orders)=>{
@@ -584,7 +588,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
           esc(pointName)+'</strong><small>'+esc(pointMeta||'')+'</small></div><span>'+byCustomer.size+' купаца</span></div>'+cards+'</section>';
       };
       const pointWork=state.points.map(point=>{
-        const pointOrders=state.orders.filter(order=>String(order.punkt_id??'')===String(point.id));
+        const pointOrders=state.orders.filter(order=>String(order.punkt_id??'')===String(point.id)&&orderHasDeliveryFilter(order));
         if(!pointOrders.length)return null;
         const remaining=pointOrders.filter(order=>order.dostava_obradjena!==true);
         const stop=state.tourStops.find(row=>String(row.punkt_id)===String(point.id));
@@ -600,8 +604,8 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
       const pointSections=selectedWork
          ? (selectedDeliveryCustomerGroupKey!==null
            ? (()=>{const customerId=String(selectedDeliveryCustomerGroupKey).split(':').slice(1).join(':');const selectedOrders=selectedWork.pointOrders.filter(order=>String(order.kupac_id??'unknown-'+order.id)===customerId);return '<section class="nd-delivery-customer-detail"><button type="button" class="nd-ops-delivery-back" data-delivery-back>← Купци пункта</button>'+renderCustomerGroup(selectedWork.point.id,selectedOrders[0]?.kupac_id??customerId,selectedOrders.sort((x,y)=>Number(x.id)-Number(y.id)))+'</section>';})()
-           : (()=>{const pointItems=selectedWork.pointOrders.flatMap(order=>state.items.filter(item=>String(item.porudzbina_id)===String(order.id)).map(item=>{const variant=variantMap.get(item.variant_id),size=Number(item.package_size)||Number(variant?.package_value)||1,ordered=Math.max(0,Number(item.package_count??item.broj_pakovanja??(Number(item.kolicina)/size))||0),picked=(pickupByItem.get(String(item.id))||[]).reduce((sum,row)=>sum+Math.max(0,Number(row.quantity)||0),0),deferred=state.deferredDeliveries.filter(row=>String(row.originalna_stavka_id)===String(item.id)&&['nova','odlozeno'].includes(String(row.status))).reduce((sum,row)=>sum+Math.max(0,Number(row.odlozena_kolicina)||0)/size,0),product=productMap.get(item.product_id);return {productId:item.product_id,variantId:item.variant_id,name:product?.name||'Производ није доступан',variant:variant?.name||variant?.size_label||item.package_unit||'Паковање',ordered,picked,deferred};})),summary=deliveryStockModule.summarizePointPackages(pointItems),sum=key=>summary.reduce((n,row)=>n+row[key],0),fmt=value=>value.toLocaleString('sr-RS',{maximumFractionDigits:2}),summaryHtml='<section class="nd-delivery-point-stock" aria-label="Сажетак наручене робе"><header><strong>Шта је наручено на пункту</strong><span>'+fmt(sum('ordered'))+' паковања укупно</span></header><div class="nd-delivery-point-stock-totals"><span><strong>'+fmt(sum('ready'))+'</strong><small>спремно за предају</small></span><span><strong>'+fmt(sum('shortage'))+'</strong><small>мањак</small></span><span><strong>'+fmt(sum('deferred'))+'</strong><small>одложено</small></span></div><div class="nd-delivery-point-stock-list">'+summary.map(row=>'<div class="nd-delivery-point-stock-row"><strong>'+esc(row.name)+'</strong><small>'+esc(row.variant)+' · наручено '+fmt(row.ordered)+' · спремно '+fmt(row.ready)+(row.shortage>0?' · мањак '+fmt(row.shortage):'')+(row.deferred>0?' · одложено '+fmt(row.deferred):'')+'</small></div>').join('')+'</div></section>',customers=[...new Map(selectedWork.pointOrders.map(order=>[String(order.kupac_id??'unknown-'+order.id),order])).values()].map(order=>{const customer=customerMap.get(order.kupac_id)||{},groupOrders=selectedWork.pointOrders.filter(row=>String(row.kupac_id??'unknown-'+row.id)===String(order.kupac_id??'unknown-'+order.id)),groupKey=String(selectedWork.point.id)+':'+String(order.kupac_id??'unknown-'+order.id),lines=groupOrders.flatMap(row=>state.items.filter(item=>String(item.porudzbina_id)===String(row.id))),charged=deliveryStockModule.checkedCharge({items:lines,pricePerPackage:salePricePerPackage});return {orderId:groupKey,name:customer.ime_prezime||('Купац #'+(order.kupac_id??order.id)),activeItems:lines.filter(item=>item.status_stavke!=='upitno'&&!item.deferred_record_id).length,status:groupOrders.every(row=>row.dostava_obradjena===true)?'Предато':lines.some(item=>item.stavka_cekirana===true)?'Делимично дато':'Чека предају',chargeText:charged.known?money(charged.amount):'Провери цену',phone:customer.telefon||order.telefon||'',viber:!!(customer.telefon||order.telefon)};});return '<div class="nd-ops-delivery-point-detail">'+deliveryCustomersModule.renderDeliveryCustomers({stopName:selectedWork.point.name||('Пункт #'+selectedWork.point.id),schedule:String(selectedWork.schedule||'').replace(/^Време:\\s*/,''),summaryHtml,customers})+'</div>';})())
-         : deliveryStopsModule.renderDeliveryStops(remainingPoints.map(row=>{const lines=row.remaining.flatMap(order=>state.items.filter(item=>String(item.porudzbina_id)===String(order.id))),checked=deliveryStockModule.checkedCharge({items:lines,pricePerPackage:salePricePerPackage});return {id:row.point.id,name:row.point.name,schedule:String(row.schedule||'').replace(/^Време:\\s*/,''),customerCount:row.customers.size,orderCount:row.pointOrders.length,completed:row.pointOrders.length-row.remaining.length,checkedAmount:checked.known?checked.amount:0};}));
+           : (()=>{const pointItems=selectedWork.pointOrders.flatMap(order=>state.items.filter(item=>String(item.porudzbina_id)===String(order.id)&&matchesDeliveryFilter(item)).map(item=>{const variant=variantMap.get(item.variant_id),size=Number(item.package_size)||Number(variant?.package_value)||1,ordered=Math.max(0,Number(item.package_count??item.broj_pakovanja??(Number(item.kolicina)/size))||0),picked=(pickupByItem.get(String(item.id))||[]).reduce((sum,row)=>sum+Math.max(0,Number(row.quantity)||0),0),deferred=state.deferredDeliveries.filter(row=>String(row.originalna_stavka_id)===String(item.id)&&['nova','odlozeno'].includes(String(row.status))).reduce((sum,row)=>sum+Math.max(0,Number(row.odlozena_kolicina)||0)/size,0),product=productMap.get(item.product_id);return {productId:item.product_id,variantId:item.variant_id,name:product?.name||'Производ није доступан',variant:variant?.name||variant?.size_label||item.package_unit||'Паковање',ordered,picked,deferred};})),summary=deliveryStockModule.summarizePointPackages(pointItems),sum=key=>summary.reduce((n,row)=>n+row[key],0),fmt=value=>value.toLocaleString('sr-RS',{maximumFractionDigits:2}),summaryHtml='',customers=[...new Map(selectedWork.pointOrders.map(order=>[String(order.kupac_id??'unknown-'+order.id),order])).values()].map(order=>{const customer=customerMap.get(order.kupac_id)||{},groupOrders=selectedWork.pointOrders.filter(row=>String(row.kupac_id??'unknown-'+row.id)===String(order.kupac_id??'unknown-'+order.id)),groupKey=String(selectedWork.point.id)+':'+String(order.kupac_id??'unknown-'+order.id),lines=groupOrders.flatMap(row=>state.items.filter(item=>String(item.porudzbina_id)===String(row.id)&&matchesDeliveryFilter(item))),charged=deliveryStockModule.checkedCharge({items:lines,pricePerPackage:salePricePerPackage});return {orderId:groupKey,name:customer.ime_prezime||('Купац #'+(order.kupac_id??order.id)),activeItems:lines.filter(item=>item.status_stavke!=='upitno'&&!item.deferred_record_id).length,status:groupOrders.every(row=>row.dostava_obradjena===true)?'Предато':lines.some(item=>item.stavka_cekirana===true)?'Делимично дато':'Чека предају',chargeText:charged.known?money(charged.amount):'Провери цену',phone:customer.telefon||order.telefon||'',viber:!!(customer.telefon||order.telefon)};});return '<div class="nd-ops-delivery-point-detail">'+deliveryCustomersModule.renderDeliveryCustomers({stopName:selectedWork.point.name||('Пункт #'+selectedWork.point.id),schedule:String(selectedWork.schedule||'').replace(/^Време:\\s*/,''),summaryHtml,customers})+'</div>';})())
+         : deliveryStopsModule.renderDeliveryStops(remainingPoints.map(row=>{const lines=row.remaining.flatMap(order=>state.items.filter(item=>String(item.porudzbina_id)===String(order.id)&&matchesDeliveryFilter(item))),checked=deliveryStockModule.checkedCharge({items:lines,pricePerPackage:salePricePerPackage});return {id:row.point.id,name:row.point.name,schedule:String(row.schedule||'').replace(/^Време:\\s*/,''),customerCount:row.customers.size,orderCount:row.pointOrders.length,completed:row.pointOrders.length-row.remaining.length,checkedAmount:checked.known?checked.amount:0};}));
        const assignedPointIds=new Set(state.points.map(point=>String(point.id)));
       const unassignedOrders=activeOrders.filter(order=>!order.punkt_id||!assignedPointIds.has(String(order.punkt_id)));
       const unassignedSection=selectedDeliveryPointId===null&&unassignedOrders.length?'<section class="nd-delivery-unassigned"><header><strong>Поруџбине без познатог пункта</strong><small>Потребна је провера пункта</small></header><div class="nd-delivery-unassigned-list">'+unassignedOrders.map(order=>'<div class="nd-delivery-unassigned-order"><strong>Поруџбина #'+esc(order.id)+'</strong><span>'+esc(customerMap.get(order.kupac_id)?.ime_prezime||('Купац #'+(order.kupac_id??'—')))+' · '+(state.items.filter(item=>String(item.porudzbina_id)===String(order.id)).length)+' ставки</span></div>').join('')+'</div></section>':'';
@@ -698,6 +702,19 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
         }
       };
 
+      /* Filter is local display state scoped to the entire active tour. */
+      const filterPairs=[...new Map(state.items.map(item=>[productPair(item),{productId:item.product_id,variantId:item.variant_id}])).values()];
+      const selectedPairItems=state.items.filter(matchesDeliveryFilter);
+      const filterProduct=hasDeliveryFilter()?productMap.get(String(deliveryFilterProductId)):null,filterVariant=hasDeliveryFilter()?variantMap.get(String(deliveryFilterVariantId)):null;
+      const filterLabel=hasDeliveryFilter()?(filterProduct?.name||'Производ')+' · '+(filterVariant?.name||filterVariant?.size_label||'Амбалажа'):'Сви производи и амбалаже (цела тура)';
+      const filterOrdered=selectedPairItems.reduce((sum,item)=>sum+Math.max(0,Number(item.package_count??item.broj_pakovanja??0)||0),0);
+      const filterPicked=state.procurementAllocations.filter(row=>!hasDeliveryFilter()||(String(row.product_id)===String(deliveryFilterProductId)&&String(row.variant_id)===String(deliveryFilterVariantId))).reduce((sum,row)=>sum+Math.max(0,Number(row.preuzeto_pakovanja)||0),0);
+      const filterDelivered=selectedPairItems.reduce((sum,item)=>{const v=variantMap.get(String(item.variant_id)),size=Number(item.package_size)||Number(v?.package_value)||1;return sum+(item.stavka_cekirana===true?Math.max(0,Number(item.isporucena_kolicina)||0)/size:0);},0);
+      const filterDeferred=state.deferredDeliveries.filter(row=>['nova','odlozeno'].includes(String(row.status))&&selectedPairItems.some(item=>String(item.id)===String(row.originalna_stavka_id))).reduce((sum,row)=>{const item=selectedPairItems.find(x=>String(x.id)===String(row.originalna_stavka_id)),v=variantMap.get(String(item?.variant_id)),size=Number(item?.package_size)||Number(v?.package_value)||1;return sum+Math.max(0,Number(row.odlozena_kolicina)||0)/size;},0);
+      const filterUnit=filterVariant?.package_unit||filterVariant?.unit||selectedPairItems[0]?.package_unit||'';
+      const filterMeasure=selectedPairItems.reduce((sum,item)=>{const v=variantMap.get(String(item.variant_id)),size=Number(item.package_size)||Number(v?.package_value)||1;return sum+Math.max(0,Number(item.package_count??item.broj_pakovanja??0)||0)*size;},0);
+      const filterFmt=value=>Number(value||0).toLocaleString('sr-RS',{maximumFractionDigits:3});
+      const tourFilterHtml='<section class="nd-delivery-tour-filter" aria-label="Филтер производа за целу туру"><div class="nd-delivery-tour-filter-controls"><label><span>Филтер за целу туру</span><select data-delivery-tour-filter><option value="">Сви производи и амбалаже (цела тура)</option>'+filterPairs.map(pair=>{const product=productMap.get(String(pair.productId)),variant=variantMap.get(String(pair.variantId)),value=String(pair.productId??'')+'::'+String(pair.variantId??''),label=(product?.name||'Производ')+' · '+(variant?.name||variant?.size_label||'Амбалажа');return '<option value="'+esc(value)+'" '+(hasDeliveryFilter()&&value===productPair({product_id:deliveryFilterProductId,variant_id:deliveryFilterVariantId})?'selected':'')+'>'+esc(label)+'</option>';}).join('')+'</select></label><button type="button" data-delivery-filter-clear '+(hasDeliveryFilter()?'':'disabled')+'>Очисти</button></div>'+(hasDeliveryFilter()?'<div class="nd-delivery-tour-filter-summary"><strong>'+esc(filterLabel)+'</strong><span>Наручено <b>'+filterFmt(filterOrdered)+' пак.</b> · мера '+filterFmt(filterMeasure)+' '+esc(filterUnit)+'</span><span>Преузето / спремно <b>'+filterFmt(filterPicked)+' пак.</b> · физички дато <b>'+filterFmt(filterDelivered)+' пак.</b></span><span>Мањак <b>'+filterFmt(Math.max(0,filterOrdered-filterPicked))+' пак.</b> · вишак <b>'+filterFmt(Math.max(0,filterPicked-filterOrdered))+' пак.</b> · одложено '+filterFmt(filterDeferred)+' пак.</span></div>':'<small>Изабери производ и амбалажу да прикажеш само ту комбинацију на свим пунктовима.</small>')+'</section>';
       body=selectedDeliveryPointId===null?(pickupAlertHtml+summary+'<div class="nd-ops-delivery-overview"><strong>'+remainingPoints.length+' пунктова на тури</strong><span>'+pointWork.filter(row=>row.remaining.length===0).length+' завршених</span></div>'+(pointSections||'')+(unassignedSection||'')):(pointSections||'');
       /* У ВОЗИЛУ — целокупно стање по активној тури, производу и амбалажи */
       const vehicleGroups=new Map();
@@ -711,11 +728,11 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
         }
         return vehicleGroups.get(key);
       };
-      for(const item of state.items){
+      for(const item of state.items.filter(matchesDeliveryFilter)){
         const group=ensureVehicleGroup(item.product_id,item.variant_id);
         group.ordered+=Math.max(0,Number(item.package_count)||0);
       }
-      for(const allocation of state.procurementAllocations){
+      for(const allocation of state.procurementAllocations.filter(row=>!hasDeliveryFilter()||(String(row.product_id)===String(deliveryFilterProductId)&&String(row.variant_id)===String(deliveryFilterVariantId)))){
         const group=ensureVehicleGroup(allocation.product_id,allocation.variant_id);
         const requested=Math.max(0,Number(allocation.broj_pakovanja)||0);
         const confirmed=Math.max(0,Number(allocation.potvrdjeno_pakovanja)||0);
@@ -723,7 +740,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
         group.delivered+=allocation.naruceno===true?confirmed:0;
         group.picked+=Math.max(0,Number(allocation.preuzeto_pakovanja)||0);
       }
-      const stockSyncSnapshot=deliveryStockModule.reconcilePackageStock({procurement:state.procurementAllocations,items:state.items.map(item=>({...item,package_size:Number(item.package_size)||Number(variantMap.get(item.variant_id)?.package_value)||1}))});
+      const stockSyncSnapshot=deliveryStockModule.reconcilePackageStock({procurement:state.procurementAllocations.filter(row=>!hasDeliveryFilter()||(String(row.product_id)===String(deliveryFilterProductId)&&String(row.variant_id)===String(deliveryFilterVariantId))),items:state.items.filter(matchesDeliveryFilter).map(item=>({...item,package_size:Number(item.package_size)||Number(variantMap.get(item.variant_id)?.package_value)||1}))});
       for(const sync of stockSyncSnapshot){const group=vehicleGroups.get(String(sync.product_id??'')+'::'+String(sync.variant_id??''));if(group){group.picked=sync.picked;group.delivered=sync.delivered;group.remaining=sync.remaining;group.shortage=sync.shortage;}}
       const vehicleList=[...vehicleGroups.values()].sort((a,b)=>(a.name+' '+a.variant).localeCompare(b.name+' '+b.variant,'sr'));
       const vehicleOrdered=vehicleList.reduce((sum,g)=>sum+g.ordered,0);
@@ -769,13 +786,13 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
         '<div class="is-clear"><small>Физички преузето · у возилу</small><strong>'+vehicleQty(vehiclePicked)+' пак.</strong></div></div>'+
         (vehicleRows||'<div class="nd-ops-empty">У активној тури нема ставки производа.</div>')+
         '<p class="nd-vehicle-note">Приказ је само евиденција тренутног стања робе у возилу. Количине се овде не уносе и не мењају.</p></section>';
-      const pickupAllocations=state.procurementAllocations.slice().sort((a,b)=>String(farmMap.get(a.gazdinstvo_id)?.name||'').localeCompare(String(farmMap.get(b.gazdinstvo_id)?.name||''),'sr'));
+      const pickupAllocations=state.procurementAllocations.filter(row=>!hasDeliveryFilter()||(String(row.product_id)===String(deliveryFilterProductId)&&String(row.variant_id)===String(deliveryFilterVariantId))).slice().sort((a,b)=>String(farmMap.get(a.gazdinstvo_id)?.name||'').localeCompare(String(farmMap.get(b.gazdinstvo_id)?.name||''),'sr'));
       const pickupTotal=pickupAllocations.reduce((sum,a)=>sum+Math.max(0,Number(a.preuzeto_pakovanja)||0),0),pickupConfirmed=pickupAllocations.reduce((sum,a)=>sum+Math.max(0,Number(a.potvrdjeno_pakovanja)||0),0);
       const pickupRows=pickupAllocations.map(a=>{const product=productMap.get(a.product_id),variant=variantMap.get(a.variant_id),farm=farmMap.get(a.gazdinstvo_id),confirmed=Math.max(0,Number(a.potvrdjeno_pakovanja)||0),picked=Math.max(0,Number(a.preuzeto_pakovanja)||0),editable=canReadProducts&&state.tour.status==='processing'&&confirmed>=0;return '<article class="nd-ops-card nd-delivery-pickup-row" data-pickup-allocation="'+esc(a.id)+'"><header><strong>'+esc(farm?.name||('Газдинство #'+a.gazdinstvo_id))+'</strong><small>'+esc(product?.name||'Производ')+' · '+esc(variant?.name||variant?.size_label||'Амбалажа')+'</small></header><div class="nd-delivery-pickup-metrics"><span>Тражено <b>'+vehicleQty(a.broj_pakovanja)+'</b></span><span>Потврђено <b>'+vehicleQty(confirmed)+'</b></span><span>Преузето <b>'+vehicleQty(picked)+'</b></span></div><label class="nd-delivery-pickup-input-label">Стварно преузето (паковања)<input type="number" min="0" max="'+String(confirmed)+'" step="0.001" inputmode="decimal" data-pickup-qty="'+esc(a.id)+'" value="'+String(picked)+'" '+(editable?'':'disabled')+'></label><button type="button" class="nd-ops-delivery-confirm-btn" data-pickup-save="'+esc(a.id)+'" '+(editable?'':'disabled')+'>Сачувај преузимање</button><small data-pickup-feedback aria-live="polite"></small></article>';}).join('');
       const pickupHtml='<section class="nd-delivery-pickup-flow"><header><strong>1. Преузимање од газдинстава</strong><p>Евидентирај количину коју си стварно узео. Мањак не улази у возило и не може бити предат купцу.</p></header><div class="nd-vehicle-summary"><div><small>Потврђено од газдинстава</small><strong>'+vehicleQty(pickupConfirmed)+' пак.</strong></div><div><small>Физички преузето</small><strong>'+vehicleQty(pickupTotal)+' пак.</strong></div></div>'+(pickupFeedback?'<p class="nd-delivery-pickup-feedback" role="status">'+esc(pickupFeedback)+'</p>':'')+(pickupRows||'<div class="nd-ops-empty">Нема евидентираних требовања газдинствима за ову туру.</div>')+'<button type="button" class="nd-ops-delivery-confirm-btn nd-delivery-next-step" data-delivery-view="routes">Настави на предају купцима →</button></section>';
       const deliveryTabs='<nav class="nd-ops-delivery-tabs" aria-label="Ток доставе"><button type="button" data-delivery-view="pickup" aria-pressed="'+(deliveryView==='pickup'?'true':'false')+'" class="'+(deliveryView==='pickup'?'is-active':'')+'">1. Преузимање</button><button type="button" data-delivery-view="routes" aria-pressed="'+(deliveryView==='routes'?'true':'false')+'" class="'+(deliveryView==='routes'?'is-active':'')+'">2. Предаја купцу</button><button type="button" data-delivery-view="vehicle" aria-pressed="'+(deliveryView==='vehicle'?'true':'false')+'" class="'+(deliveryView==='vehicle'?'is-active':'')+'">У возилу</button></nav>';
       if(deliveryView==='pickup')body=pickupHtml;else if(deliveryView==='vehicle')body=pickupAlertHtml+vehicleHtml;
-      body=deliveryTabs+body;
+      body=deliveryTabs+tourFilterHtml+body;
       if(deliveryView==='routes'&&selectedDeliveryPointId!==null&&selectedDeliveryCustomerGroupKey!==null&&(()=>{const ids=selectedWork?.pointOrders.filter(order=>String(order.kupac_id??'unknown-'+order.id)===String(selectedDeliveryCustomerGroupKey).split(':').slice(1).join(':')).map(order=>String(order.id))||[];return state.items.some(item=>ids.includes(String(item.porudzbina_id))&&item.stavka_cekirana!==true&&item.status_stavke!=='upitno'&&!state.deferredDeliveries.some(row=>String(row.originalna_stavka_id)===String(item.id)&&['nova','odlozeno'].includes(String(row.status)))&&(pickupByItem.get(String(item.id))||[]).some(row=>Number(row.quantity)>0));})())body+='<div class="nd-delivery-bottom-bar" data-delivery-bottom-bar role="status" aria-live="polite"><div class="nd-delivery-bottom-inner"><div class="nd-bottom-diff" data-bottom-diff>За проверу: —</div><div class="nd-bottom-stat-group"><div class="nd-bottom-pill is-checked" data-bottom-checked-pill><span class="nd-bottom-pill-label">ЧЕКИРАНО (<span data-bottom-count>0/0</span>)</span><strong class="nd-bottom-pill-value" data-bottom-checked>0 дин.</strong></div><div class="nd-bottom-pill"><span class="nd-bottom-pill-label" data-bottom-customer>НАПЛАТА ЗА ДАТО</span><strong class="nd-bottom-pill-value" data-bottom-total>0 дин.</strong></div></div></div></div>';
       if(deliveryView==='routes'&&selectedDeliveryPointId===null)body+='<button type="button" class="nd-ops-calculator-launch" data-calculator-open>⌗ Калкулатор</button>'+
         '<div class="nd-ops-calculator-overlay" data-calculator-overlay hidden><section class="nd-ops-calculator" role="dialog" aria-modal="true" aria-labelledby="ndCalculatorTitle">'+
@@ -861,6 +878,8 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
       finally{deliveryBusy=false;}
     }));
     shell.querySelectorAll('[data-delivery-view]').forEach(button=>button.addEventListener('click',()=>{deliveryView=['pickup','vehicle'].includes(button.dataset.deliveryView)?button.dataset.deliveryView:'routes';render();}));
+    shell.querySelector('[data-delivery-tour-filter]')?.addEventListener('change',event=>{const y=window.scrollY,value=event.currentTarget.value;if(!value){deliveryFilterProductId=null;deliveryFilterVariantId=null;}else{const parts=value.split('::');deliveryFilterProductId=parts[0];deliveryFilterVariantId=parts.slice(1).join('::');}selectedDeliveryPointId=null;selectedDeliveryCustomerGroupKey=null;render();window.scrollTo({top:y,behavior:'instant'});});
+    shell.querySelector('[data-delivery-filter-clear]')?.addEventListener('click',()=>{if(!hasDeliveryFilter())return;const y=window.scrollY;deliveryFilterProductId=null;deliveryFilterVariantId=null;selectedDeliveryPointId=null;selectedDeliveryCustomerGroupKey=null;render();window.scrollTo({top:y,behavior:'instant'});});
     shell.querySelector('[data-report-back]')?.addEventListener('click',()=>{activeTab=['orders','products','delivery','traceability'].includes(returnFromReport)?returnFromReport:'orders';render();});
     const calcOverlay=shell.querySelector('[data-calculator-overlay]'),calcDisplay=shell.querySelector('[data-calculator-display]'),calcCaption=shell.querySelector('[data-calculator-expression]');
     const updateCalc=()=>{if(calcDisplay)calcDisplay.textContent=calculatorExpression.replace(/\./g,',')||'0';};
