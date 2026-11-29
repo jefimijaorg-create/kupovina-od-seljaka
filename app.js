@@ -106,6 +106,28 @@ function initLandingPickup(points){
     continueButton.disabled=false;
     status.textContent='Изабрано место: '+label(p)+'. Кликни „Погледај понуду“ да наставиш.';
   };
+  // Bridge the homepage map to the existing database-backed pickup selector.
+  window.homeMapChoosePoint=(routePoint,action='products')=>{
+    const match=points.find(p=>String(p.id)===String(routePoint?.id));
+    if(!match){
+      status.textContent='Овај пункт тренутно није у објављеној тури. Изабери активан пункт из списка.';
+      input.focus({preventScroll:true});
+      return false;
+    }
+    choose(match);
+    if(action==='order'){
+      state.point=match;
+      state.delivery='punkt';
+      state.pickupMode='main';
+      state.proposalAddress='';
+      state.homePickupConfirmed=true;
+      save();
+      location.href='korpa.html';
+    }else{
+      continueButton.click();
+    }
+    return true;
+  };
   if(state.point&&points.some(p=>String(p.id)===String(state.point.id))){
     chosen=points.find(p=>String(p.id)===String(state.point.id));
     input.value=label(chosen);
