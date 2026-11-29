@@ -1,6 +1,6 @@
 /*
  * NARUČI DOMAĆE — TOUR OPERATIONS PANEL
- * Version: 1.5.85
+ * Version: 1.5.86
  * Updated: 2026-11-29
  * Delivery: compact tour totals use ordered quantities and weighted recorded purchase cost; defer flow and Supabase saves retained.
  * Description: Reference delivery grid 3 columns/68px, package badge, steppers and live checked-total footer; Supabase persistence preserved.
@@ -61,6 +61,8 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
     }catch(error){showError(error)}
   }
   const load = async () => {
+    /* После поновног учитавања избор цене почиње од првог купца приказаног у пункту. */
+    selectedDeliveryCustomerGroupKey = null;
     const token = ++loadToken;
     shell.querySelector('[data-ops-error]')?.remove();
     shell.querySelector('[data-ops-content]')?.remove();
@@ -491,7 +493,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
             const deficitPackages=Math.max(0,ordered-picked-deferredPackages),deliveryDeficitPackages=deferredFully?0:Math.max(0,ordered-(checked?deliveredPackages:available));
             if(checked&&!unavailable)checkedLines++;if(dataIssue||unavailable)hasIssue=true;if(unavailable)excludedLines++;
             const sale=lineSaleValue(item);if(sale===null)customerOrderedKnown=false;else customerOrdered+=sale;
-            const billablePackages=deferredFully?0:(checked?deliveredPackages:available);
+            const billablePackages=(deferredFully||unavailable)?0:(checked?deliveredPackages:available);
             if(dataIssue&&!deferredFully)customerChargeKnown=false;
             if(billablePackages>0){const price=salePricePerPackage(item);if(price===null||!Number.isFinite(size)||size<=0)customerChargeKnown=false;else customerCharge+=billablePackages*price}
             const partialShortage=partialPickupPairs.has(productPair(item));
@@ -533,7 +535,13 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
           const sortedRows=renderedRows.sort((a,b)=>a.priority-b.priority),activeRows=sortedRows.filter(row=>row.priority===0).map(row=>row.html).join(''),inactiveRows=sortedRows.filter(row=>row.priority>0).map(row=>row.html).join('');
           const rows='<div class="nd-section-caption">Спремно за предају ('+sortedRows.filter(row=>row.priority===0).length+' ставки)</div><div class="nd-ops-delivery-items nd-delivery-active-items">'+activeRows+'</div><div class="nd-section-caption is-secondary">Не предаје се сада ('+sortedRows.filter(row=>row.priority>0).length+' ставки)</div><div class="nd-ops-delivery-items nd-delivery-inactive-items">'+inactiveRows+'</div>';
           /* Наплата приказује целу наручену вредност, не само тренутно спремну количину. */
-          let orderSaleKnown=true;const orderSale=descriptors.reduce((sum,line)=>{const total=lineSaleValue(line.item);if(total===null)orderSaleKnown=false;return sum+(total!==null?Math.max(0,total):0)},0);
+          let orderSaleKnown=true;const orderSale=descriptors.reduce((sum,line)=>{
+            if(line.isUnavailable||line.isDeferred)return sum;
+            const item=line.item,size=Number(line.packageSize)||1,packages=item.stavka_cekirana===true?Math.max(0,Number(item.isporucena_kolicina)||0)/size:Math.max(0,Number(line.availablePackages)||0),price=salePricePerPackage(item);
+            if(line.hasDataIssue&&packages>0){orderSaleKnown=false;return sum}
+            if(price===null||!Number.isFinite(packages)){orderSaleKnown=false;return sum}
+            return sum+packages*price;
+          },0);
           const orderPhone=String(order.telefon||customer?.telefon||''),orderViber=orderPhone?'<button type="button" class="nd-ops-delivery-viber" data-delivery-viber-order="'+esc(order.id)+'">Viber</button>':'';
           const buyerName=customer?.ime_prezime||('Купац #'+(order.kupac_id??'—'));
           return '<section class="nd-ops-delivery-order-card" data-delivery-order-card="'+esc(order.id)+'"><header class="nd-ops-delivery-order-head"><div class="nd-ops-delivery-order-buyer"><strong>'+esc(buyerName)+'</strong><small>#'+esc(order.id)+(orderPhone?' · '+esc(phoneDisplay(orderPhone)):'')+'</small><small>'+orderItems.length+' '+(orderItems.length===1?'ставка':orderItems.length>=2&&orderItems.length<=4?'ставке':'ставки')+'</small></div><div class="nd-ops-delivery-order-head-actions">'+orderViber+'</div></header>'+
