@@ -58,10 +58,27 @@ points.forEach((p,i)=>{
   const marker=L.marker([p.lat,p.lng]).addTo(map).bindPopup(pointPopup(p,i),{maxWidth:310});
   markers.push(marker);
   marker.on('popupopen',()=>{
-    const button=marker.getPopup().getElement()?.querySelector('[data-confirm-point]');
+    const popupElement=marker.getPopup().getElement();
+    if(popupElement&&window.matchMedia('(max-width: 768px)').matches){
+      popupElement.classList.add('route-mobile-sheet');
+      popupElement.style.setProperty('transform','none','important');
+    }
+    const button=popupElement?.querySelector('[data-confirm-point]');
     if(button)button.addEventListener('click',()=>confirmPoint(i,marker),{once:true});
   });
-  marker.on('click',()=>{selected=i;renderList();status.textContent='Отворен је пункт '+(i+1)+' од 18. Прочитај услове и потврди избор у прозору пункта.'});
+  marker.on('popupclose',()=>{
+    const popupElement=marker.getPopup().getElement();
+    if(popupElement){
+      popupElement.classList.remove('route-mobile-sheet');
+      popupElement.style.removeProperty('transform');
+    }
+  });
+  marker.on('click',()=>{
+    selected=i;renderList();
+    // Explicitly open the selected marker's bound details popup on touch devices too.
+    marker.openPopup();
+    status.textContent='Отворен је пункт '+(i+1)+' од 18. Прочитај услове и потврди избор у прозору пункта.';
+  });
 });
 function showAll(){map.fitBounds(routeLine.getBounds().pad(.2));selected=-1;renderList();}
 function nearestTo(location){
