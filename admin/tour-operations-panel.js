@@ -1,6 +1,6 @@
 /*
  * NARUČI DOMAĆE — TOUR OPERATIONS PANEL
- * Version: 1.5.91
+ * Version: 1.5.92
  * Updated: 2026-11-29
  * Delivery: stops, customer drill-down, handover cards and checked-only charging split into focused modules.
  * Description: Delivery views and stock/charge logic split into focused modules; existing Supabase workflow retained.
@@ -473,6 +473,8 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
         '<div><small>Укупна разлика</small><strong>'+money(marginTotal)+'</strong></div>'+
         '</section><div class="nd-ops-delivery-overview"><span>'+activeOrders.length+' активних поруџбина</span><span>'+activeCustomerIds.size+' купаца</span><span>'+completedCount+' завршених</span></div>';
 
+      const vehicleQty=value=>Number(value).toLocaleString('sr-RS',{maximumFractionDigits:3});
+
       const renderCustomerGroup=(pointKey,customerId,orders)=>{
         const customer=customerMap.get(orders[0]?.kupac_id),groupKey=String(pointKey)+':'+String(customerId),descriptors=[];
         let customerOrdered=0,customerOrderedKnown=true,customerCharge=0,customerChargeKnown=true,checkedLines=0,totalLines=0,hasIssue=false,excludedLines=0;
@@ -728,7 +730,6 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
       const vehicleRequested=vehicleList.reduce((sum,g)=>sum+g.requested,0);
       const vehicleDelivered=vehicleList.reduce((sum,g)=>sum+g.delivered,0);
       const vehiclePicked=vehicleList.reduce((sum,g)=>sum+g.picked,0);
-      const vehicleQty=value=>Number(value).toLocaleString('sr-RS',{maximumFractionDigits:3});
       const vehicleProducts=new Map();
       vehicleList.forEach(group=>{
         const productKey=String(group.productId??'');
