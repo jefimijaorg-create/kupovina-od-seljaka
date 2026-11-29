@@ -1,6 +1,6 @@
 /*
  * NARUČI DOMAĆE — TOUR OPERATIONS PANEL
- * Version: 1.5.84
+ * Version: 1.5.85
  * Updated: 2026-11-29
  * Delivery: compact tour totals use ordered quantities and weighted recorded purchase cost; defer flow and Supabase saves retained.
  * Description: Reference delivery grid 3 columns/68px, package badge, steppers and live checked-total footer; Supabase persistence preserved.
@@ -507,7 +507,8 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
           });
           const sortedRows=renderedRows.sort((a,b)=>a.priority-b.priority),activeRows=sortedRows.filter(row=>row.priority===0).map(row=>row.html).join(''),inactiveRows=sortedRows.filter(row=>row.priority>0).map(row=>row.html).join('');
           const rows='<div class="nd-section-caption">Спремно за предају ('+sortedRows.filter(row=>row.priority===0).length+' ставки)</div><div class="nd-ops-delivery-items nd-delivery-active-items">'+activeRows+'</div><div class="nd-section-caption is-secondary">Не предаје се сада ('+sortedRows.filter(row=>row.priority>0).length+' ставки)</div><div class="nd-ops-delivery-items nd-delivery-inactive-items">'+inactiveRows+'</div>';
-          let orderSaleKnown=true;const orderSale=descriptors.reduce((sum,line)=>{const price=salePricePerPackage(line.item),size=Number(line.packageSize),qty=line.isDeferred?0:line.item.stavka_cekirana===true&&Number.isFinite(size)&&size>0?Math.max(0,Number(line.item.isporucena_kolicina)||0)/size:line.availablePackages;if(qty>0&&price===null)orderSaleKnown=false;return sum+(price!==null&&Number.isFinite(qty)?Math.max(0,qty)*price:0)},0);
+          /* Наплата приказује целу наручену вредност, не само тренутно спремну количину. */
+          let orderSaleKnown=true;const orderSale=descriptors.reduce((sum,line)=>{const total=lineSaleValue(line.item);if(total===null)orderSaleKnown=false;return sum+(total!==null?Math.max(0,total):0)},0);
           const orderPhone=String(order.telefon||customer?.telefon||''),orderViber=orderPhone?'<button type="button" class="nd-ops-delivery-viber" data-delivery-viber-order="'+esc(order.id)+'">Viber</button>':'';
           const buyerName=customer?.ime_prezime||('Купац #'+(order.kupac_id??'—'));
           return '<section class="nd-ops-delivery-order-card" data-delivery-order-card="'+esc(order.id)+'"><header class="nd-ops-delivery-order-head"><div class="nd-ops-delivery-order-buyer"><strong>'+esc(buyerName)+'</strong><small>#'+esc(order.id)+(orderPhone?' · '+esc(phoneDisplay(orderPhone)):'')+'</small><small>'+orderItems.length+' '+(orderItems.length===1?'ставка':orderItems.length>=2&&orderItems.length<=4?'ставке':'ставки')+'</small></div><div class="nd-ops-delivery-order-head-actions">'+orderViber+'</div></header>'+
@@ -601,11 +602,10 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
             const orderId=String(orderCard.dataset.deliveryOrderCard),orderLines=group.lines.filter(line=>String(line.order.id)===orderId);
             let orderSum=0,orderKnown=true;
             for(const line of orderLines){
-              if(line.isUnavailable)continue;
-              const input=orderCard.querySelector('[data-delivery-qty="'+line.item.id+'"]'),price=salePricePerPackage(line.item);
-              const packages=line.isDeferred?0:input&&Number.isFinite(Number(input.value))?Number(input.value):line.availablePackages;
-              if(line.hasDataIssue||!Number.isFinite(packages)||packages<0){orderKnown=false;continue;}
-              if(packages>0){if(price===null)orderKnown=false;else orderSum+=packages*price;}
+              /* Мањак преузете робе не сме да сакрије цену наручене ставке. */
+              const lineTotal=lineSaleValue(line.item);
+              if(lineTotal===null){orderKnown=false;continue;}
+              orderSum+=Math.max(0,lineTotal);
             }
             const amount=orderCard.querySelector('[data-order-charge]');
             if(amount)amount.textContent=orderKnown?money(orderSum):'Није доступно';
