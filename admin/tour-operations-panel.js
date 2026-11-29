@@ -609,27 +609,32 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
         for(const card of shell.querySelectorAll('.nd-ops-delivery-customer')){
           const group=deliverySaveGroups.get(card.dataset.deliveryGroup);
           if(!group)continue;
+          const chargePackages=(line,ownerCard)=>{
+            if(line.isUnavailable||line.isDeferred)return 0;
+            const item=line.item,size=Number(line.packageSize)||1;
+            if(item.stavka_cekirana===true)return Math.max(0,Number(item.isporucena_kolicina)||0)/size;
+            const input=ownerCard.querySelector('[data-delivery-qty="'+item.id+'"]');
+            const requested=input&&Number.isFinite(Number(input.value))?Math.max(0,Number(input.value)):Math.max(0,Number(line.availablePackages)||0);
+            return Math.min(requested,Math.max(0,Number(line.availablePackages)||0));
+          };
           let sum=0,customerKnown=true;
           for(const line of group.lines){
             const lineAmountNode=card.querySelector('[data-delivery-line-amount="'+line.item.id+'"]');
-            const orderedTotal=lineSaleValue(line.item);
-            if(lineAmountNode){
-              const input=card.querySelector('[data-delivery-qty="'+line.item.id+'"]'),price=salePricePerPackage(line.item);
-              const packages=input&&Number.isFinite(Number(input.value))?Math.max(0,Number(input.value)):Math.max(0,Number(line.availablePackages)||0);
-              lineAmountNode.textContent=price===null||!Number.isFinite(packages)?'—':money(packages*price);
-            }
-            if(orderedTotal===null||!Number.isFinite(orderedTotal)){customerKnown=false;continue}
-            sum+=Math.max(0,orderedTotal);
+            const price=salePricePerPackage(line.item),packages=chargePackages(line,card);
+            if(lineAmountNode)lineAmountNode.textContent=price===null||!Number.isFinite(packages)?'—':money(packages*price);
+            if(line.hasDataIssue&&packages>0){customerKnown=false;continue}
+            if(price===null||!Number.isFinite(packages)){customerKnown=false;continue}
+            sum+=packages*price;
           }
           const nodes=card.querySelectorAll('[data-customer-charge]');for(const node of nodes)node.textContent=money(customerKnown?sum:null);
           card.querySelectorAll('[data-delivery-order-card]').forEach(orderCard=>{
             const orderId=String(orderCard.dataset.deliveryOrderCard),orderLines=group.lines.filter(line=>String(line.order.id)===orderId);
             let orderSum=0,orderKnown=true;
             for(const line of orderLines){
-              /* Поруџбина приказује пуну наручену цену; мањак мења предају, не цену наруџбине. */
-              const lineTotal=lineSaleValue(line.item);
-              if(lineTotal===null||!Number.isFinite(lineTotal)){orderKnown=false;continue}
-              orderSum+=Math.max(0,lineTotal);
+              const packages=chargePackages(line,orderCard),price=salePricePerPackage(line.item);
+              if(line.hasDataIssue&&packages>0){orderKnown=false;continue}
+              if(price===null||!Number.isFinite(packages)){orderKnown=false;continue}
+              orderSum+=packages*price;
             }
             const amount=orderCard.querySelector('[data-order-charge]');
             if(amount)amount.textContent=orderKnown?money(orderSum):'Није доступно';
@@ -645,21 +650,27 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
           const customerName=customerCard?.dataset.deliveryCustomerName||'Купац није изабран';
           const customerNode=bottom.querySelector('[data-bottom-customer]');
           if(customerNode)customerNode.textContent='ЦЕНА ЗА: '+customerName;
+          const chargePackages=(line)=>{
+            if(line.isUnavailable||line.isDeferred)return 0;
+            const item=line.item,size=Number(line.packageSize)||1;
+            if(item.stavka_cekirana===true)return Math.max(0,Number(item.isporucena_kolicina)||0)/size;
+            const input=customerCard.querySelector('[data-delivery-qty="'+item.id+'"]');
+            const requested=input&&Number.isFinite(Number(input.value))?Math.max(0,Number(input.value)):Math.max(0,Number(line.availablePackages)||0);
+            return Math.min(requested,Math.max(0,Number(line.availablePackages)||0));
+          };
           for(const line of customerLines){
             const item=line.item,row=customerCard.querySelector('[data-delivery-item-card="'+item.id+'"]'),input=customerCard.querySelector('[data-delivery-qty="'+item.id+'"]');
-            if(line.isUnavailable)continue;
-            const orderedAmount=lineSaleValue(item);
-            if(orderedAmount===null||!Number.isFinite(orderedAmount)){known=false;continue}
-            activeTotal+=Math.max(0,orderedAmount);activeCount++;
-            const checked=item.stavka_cekirana===true;
-            if(checked){
+            const packages=chargePackages(line),price=salePricePerPackage(item);
+            if(packages<=0)continue;
+            activeCount++;
+            if(line.hasDataIssue||price===null||!Number.isFinite(packages)){known=false;continue}
+            activeTotal+=packages*price;
+            if(item.stavka_cekirana===true){
               const deliveredPackages=Math.max(0,Number(item.isporucena_kolicina)||0)/(Number(line.packageSize)||1);
-              const price=salePricePerPackage(item);
-              if(price===null||!Number.isFinite(deliveredPackages)){known=false;continue}
               checkedTotal+=deliveredPackages*price;checkedCount++;
             }
             const spec=row?.querySelector('[data-delivery-pack-spec]');
-            if(spec){const size=Number(line.packageSize)||1,unit=item.package_unit||'пак.',packages=input&&Number.isFinite(Number(input.value))?Math.max(0,Number(input.value)):Math.max(0,Number(line.availablePackages)||0),price=salePricePerPackage(item);spec.textContent=packages.toLocaleString('sr-RS')+' пак. ('+packageAmountLabel(packages,size,unit)+') · '+(price!==null?money(price)+'/пак.':'Цена није доступна');}
+            if(spec){const size=Number(line.packageSize)||1,unit=item.package_unit||'пак.';spec.textContent=packages.toLocaleString('sr-RS')+' пак. ('+packageAmountLabel(packages,size,unit)+') · '+money(price)+'/пак.';}
           }
           const totalNode=bottom.querySelector('[data-bottom-total]'),checkedNode=bottom.querySelector('[data-bottom-checked]'),countNode=bottom.querySelector('[data-bottom-count]'),diffNode=bottom.querySelector('[data-bottom-diff]'),pill=bottom.querySelector('[data-bottom-checked-pill]');
           if(totalNode)totalNode.textContent=money(known?activeTotal:null);if(checkedNode)checkedNode.textContent=money(known?checkedTotal:null);if(countNode)countNode.textContent=checkedCount+'/'+activeCount;
