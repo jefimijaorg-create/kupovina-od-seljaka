@@ -345,6 +345,7 @@ import routePoints,{routePointPolicy} from './route-points.js';
  order.addEventListener('click',()=>{if(active&&typeof window.homeMapChoosePoint==='function')window.homeMapChoosePoint(active.point,'order');});
  const saved=JSON.parse(localStorage.getItem('seljaciState')||'{}');
  if(saved.point?.id){const idx=points.findIndex(p=>String(p.id)===String(saved.point.id));if(idx>=0)focusPoint(points[idx],idx,false);}
+ window.addEventListener('homePickupReady',updateOrderButton);
  updateOrderButton();
  setTimeout(()=>map.invalidateSize(),180);
 })();
