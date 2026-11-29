@@ -1,6 +1,6 @@
 /*
  * NARUČI DOMAĆE — TOUR OPERATIONS PANEL
- * Version: 1.5.95
+ * Version: 1.5.96
  * Updated: 2026-11-29
  * Delivery: stops, customer drill-down, handover cards and checked-only charging split into focused modules.
  * Description: Delivery views and stock/charge logic split into focused modules; existing Supabase workflow retained.
@@ -19,9 +19,9 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
   if (!root || !core || core.authenticated !== true || !core.client || !tourId) throw new Error('Недостаје потврђено ADMIN језгро или ID туре.');
   const client = core.client;
   const [deliveryStopsModule, deliveryCustomersModule, deliveryCustomerCardModule, deliveryStockModule] = await Promise.all([
-    import('/admin/delivery-stops.js?v=1.0.1'),
-    import('/admin/delivery-customers.js?v=1.1.0'),
-    import('/admin/delivery-customer-card.js?v=1.1.0'),
+    import('/admin/delivery-stops.js?v=1.0.2'),
+    import('/admin/delivery-customers.js?v=1.1.1'),
+    import('/admin/delivery-customer-card.js?v=1.1.1'),
     import('/admin/delivery-stock-sync.js?v=1.0.2')
   ]);
   const role = core.getState().role;
@@ -67,8 +67,8 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
     }catch(error){showError(error)}
   }
   const load = async () => {
-    /* После поновног учитавања избор цене почиње од првог купца приказаног у пункту. */
-    selectedDeliveryCustomerGroupKey = null;
+    /* Сачувај активни пункт/купца приликом локалног освежавања након уписа. */
+    const preservedDeliveryScroll = activeTab==='delivery' ? window.scrollY : null;
     const token = ++loadToken;
     shell.querySelector('[data-ops-error]')?.remove();
     shell.querySelector('[data-ops-content]')?.remove();
@@ -179,6 +179,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
     }
     if (token !== loadToken || disposed) return;
     render();
+    if(preservedDeliveryScroll!==null) requestAnimationFrame(()=>window.scrollTo({top:preservedDeliveryScroll,behavior:'instant'}));
   };
   /* КАЛКУЛАТОР ДОСТАВЕ — САМОСТАЛАН ОБРАЧУН, БЕЗ УПИСА У БАЗУ */
   function calculateDeliveryExpression(source) {
@@ -501,7 +502,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
             const deficitPackages=Math.max(0,ordered-picked-deferredPackages),deliveryDeficitPackages=deferredFully?0:Math.max(0,ordered-(checked?deliveredPackages:available));
             if(checked&&!unavailable)checkedLines++;if(dataIssue||unavailable)hasIssue=true;if(unavailable)excludedLines++;
             const sale=lineSaleValue(item);if(sale===null)customerOrderedKnown=false;else customerOrdered+=sale;
-            const billablePackages=(deferredFully||unavailable)?0:(checked?deliveredPackages:available);
+            const billablePackages=(deferredFully||unavailable)?0:(checked?deliveredPackages:0);
             if(dataIssue&&!deferredFully)customerChargeKnown=false;
             if(billablePackages>0){const price=salePricePerPackage(item);if(price===null||!Number.isFinite(size)||size<=0)customerChargeKnown=false;else customerCharge+=billablePackages*price}
             const partialShortage=partialPickupPairs.has(productPair(item));
@@ -516,7 +517,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
             const farmLines='';
             const inputValue=deferredFully?0:checked?deliveredPackages:available,editable=canReadProducts&&state.tour.status==='processing'&&!dataIssue&&!unavailable&&!checked&&!deferredFully;
             const deliveryUnitPrice=salePricePerPackage(item);
-            const deliveryLineAmount=deferredFully?0:deliveryUnitPrice!==null&&Number.isFinite(Number(inputValue))?Number(inputValue)*deliveryUnitPrice:null;
+            const deliveryLineAmount=deferredFully||!checked?0:deliveryUnitPrice!==null&&Number.isFinite(Number(deliveredPackages))?Number(deliveredPackages)*deliveryUnitPrice:null;
             const deferButtonHtml=canManageOrders&&!item.deferred_record_id&&!checked&&requestedPackages>0?'<button type="button" class="nd-ops-delivery-defer-btn nd-ops-delivery-quick nd-ops-delivery-defer-inline" data-defer-delivery="'+esc(item.id)+'" aria-label="Одложи ставку" title="Одложи">↷ <span>Одложи</span></button>':'';
             descriptors.push({order,item,availablePackages:available,effectivePackages:requestedPackages,packageSize:size,hasDataIssue:dataIssue,isUnavailable:unavailable,isDeferred:deferredFully});
             const deficitLabel=deficitPackages>0?packageCountLabel(deficitPackages)+' · '+packageAmountLabel(deficitPackages,size,item.package_unit):'Нема мањка';
@@ -591,7 +592,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
         const customers=new Set(pointOrders.map(order=>String(order.kupac_id??'unknown-'+order.id)));
         return {point,pointOrders,remaining,customers,schedule};
       }).filter(Boolean);
-      if(selectedDeliveryPointId!==null&&!pointWork.some(row=>String(row.point.id)===String(selectedDeliveryPointId)&&row.remaining.length)){
+      if(selectedDeliveryPointId!==null&&!pointWork.some(row=>String(row.point.id)===String(selectedDeliveryPointId))){
         selectedDeliveryPointId=null;
       }
       const remainingPoints=pointWork;
@@ -630,8 +631,8 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
             const item=line.item,size=Number(line.packageSize)||1;
             if(item.stavka_cekirana===true)return Math.max(0,Number(item.isporucena_kolicina)||0)/size;
             const input=ownerCard.querySelector('[data-delivery-qty="'+item.id+'"]');
-            const requested=input&&Number.isFinite(Number(input.value))?Math.max(0,Number(input.value)):Math.max(0,Number(line.availablePackages)||0);
-            return Math.min(requested,Math.max(0,Number(line.availablePackages)||0));
+            const requested=input&&Number.isFinite(Number(input.value))?Math.max(0,Number(input.value)):0;
+            return item.stavka_cekirana===true?Math.min(requested||Math.max(0,Number(line.availablePackages)||0),Math.max(0,Number(line.availablePackages)||0)):0;
           };
           let sum=0,customerKnown=true;
           for(const line of group.lines){
@@ -671,8 +672,8 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
             const item=line.item,size=Number(line.packageSize)||1;
             if(item.stavka_cekirana===true)return Math.max(0,Number(item.isporucena_kolicina)||0)/size;
             const input=customerCard.querySelector('[data-delivery-qty="'+item.id+'"]');
-            const requested=input&&Number.isFinite(Number(input.value))?Math.max(0,Number(input.value)):Math.max(0,Number(line.availablePackages)||0);
-            return Math.min(requested,Math.max(0,Number(line.availablePackages)||0));
+            const requested=input&&Number.isFinite(Number(input.value))?Math.max(0,Number(input.value)):0;
+            return item.stavka_cekirana===true?Math.min(requested||Math.max(0,Number(line.availablePackages)||0),Math.max(0,Number(line.availablePackages)||0)):0;
           };
           for(const line of customerLines){
             const item=line.item,row=customerCard.querySelector('[data-delivery-item-card="'+item.id+'"]'),input=customerCard.querySelector('[data-delivery-qty="'+item.id+'"]');
@@ -689,7 +690,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
             if(spec){const size=Number(line.packageSize)||1,unit=item.package_unit||'пак.';spec.textContent=packages.toLocaleString('sr-RS')+' пак. ('+packageAmountLabel(packages,size,unit)+') · '+money(price)+'/пак.';}
           }
           const totalNode=bottom.querySelector('[data-bottom-total]'),checkedNode=bottom.querySelector('[data-bottom-checked]'),countNode=bottom.querySelector('[data-bottom-count]'),diffNode=bottom.querySelector('[data-bottom-diff]'),pill=bottom.querySelector('[data-bottom-checked-pill]');
-          if(totalNode)totalNode.textContent=money(known?activeTotal:null);if(checkedNode)checkedNode.textContent=money(known?checkedTotal:null);if(countNode)countNode.textContent=checkedCount+'/'+activeCount;
+          if(totalNode)totalNode.textContent=money(known?checkedTotal:null);if(checkedNode)checkedNode.textContent=money(known?checkedTotal:null);if(countNode)countNode.textContent=checkedCount+'/'+activeCount;
           const difference=Math.max(0,activeTotal-checkedTotal),complete=known&&activeCount>0&&checkedCount===activeCount&&Math.abs(difference)<0.005;
           if(diffNode){diffNode.textContent=complete?'✓ Купац је у потпуности штиклиран':'Нештиклирано за '+customerName+': '+money(difference);diffNode.classList.toggle('is-ok',complete);}
           if(pill){pill.classList.toggle('is-checked',checkedCount>0);pill.classList.toggle('is-complete',complete);}
@@ -840,7 +841,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
         if(select.value==='gotovina'){const paid=Math.max(0,Number(order.naplaceno)||0);update.naplaceno=Number((paid+amount).toFixed(2));}
         const result=await client.from('porudzbine').update(update).eq('id',order.id).select('id,dostava_obradjena,dostava_obradjena_at,napomena,naplaceno').maybeSingle();
         if(result.error)throw result.error;if(!result.data||result.data.dostava_obradjena!==true||!String(result.data.napomena||'').includes(noteEntry))throw new Error('База није потврдила евиденцију предаје.');
-        Object.assign(order,result.data);feedback.textContent='Предаја купцу је евидентирана · '+modeLabel+' · '+money(amount);await load();
+        Object.assign(order,result.data);feedback.textContent='Потврђено · предаја и наплата сачуване · '+modeLabel+' · '+money(amount);await load();
       }catch(error){feedback.textContent='Није сачувано: '+(error.message||String(error));}
       finally{deliveryBusy=false;if(button.isConnected){button.disabled=order.dostava_obradjena!==true;button.textContent='Евидентирај предају купцу';}}
     }));
