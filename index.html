@@ -72,6 +72,23 @@ body.sheet-active{overflow:hidden}
 .home-bottom-nav a span{font-size:18px;line-height:1.2}.home-bottom-nav a.active{color:#047857}
 @media(min-width:700px){.home-main-actions a{padding:18px}.home-main-actions a strong{font-size:13px}.home-bottom-nav{border-radius:0 0 28px 28px}}
 
+
+/* Почетни избор места преузимања */
+body[data-page="home"] .pickup-start-card{background:#FFFDF9;border:1.5px solid #C7D4C8;border-radius:25px;padding:18px;box-shadow:0 8px 22px rgba(24,34,27,.07)}
+body[data-page="home"] .pickup-start-kicker{display:flex;align-items:center;gap:7px;color:#1B4332;font-size:10px;font-weight:950;letter-spacing:.08em}
+body[data-page="home"] .pickup-start-card h2{margin:10px 0 7px;color:#18221B;font-family:system-ui,Arial,sans-serif;font-size:clamp(19px,5vw,25px);font-weight:950;line-height:1.2}
+body[data-page="home"] .pickup-start-card>p{margin:0;color:#59645c;font-size:12px;line-height:1.55}
+body[data-page="home"] .pickup-start-card label{display:block;margin:15px 0 6px;color:#26352a;font-size:12px;font-weight:850}
+body[data-page="home"] #landingPickupInput{display:block;width:100%;margin:0;padding:13px 14px;border:1.5px solid #D5CEBF;border-radius:14px;background:#fff;font:inherit;font-size:14px;color:#18221B;box-sizing:border-box}
+body[data-page="home"] #landingPickupInput:focus{outline:2px solid #9BB8A2;outline-offset:1px}
+body[data-page="home"] .pickup-start-suggestions{display:grid;gap:6px;margin-top:7px}
+body[data-page="home"] .pickup-start-suggestions button{display:block;width:100%;padding:11px 12px;border:1px solid #D5CEBF;border-radius:12px;background:#fff;text-align:left;color:#18221B}
+body[data-page="home"] .pickup-start-suggestions button strong{display:block;font-size:13px}
+body[data-page="home"] .pickup-start-suggestions button small{display:block;margin-top:3px;color:#626B63;font-size:11px}
+body[data-page="home"] .pickup-start-status{min-height:17px;margin:8px 0 10px!important;color:#59645c;font-size:11px!important}
+body[data-page="home"] #landingPickupContinue{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:14px;border:0;border-radius:14px;background:#1B4332;color:#fff;font-size:14px;font-weight:950;cursor:pointer}
+body[data-page="home"] #landingPickupContinue:disabled{opacity:.45;cursor:not-allowed}
+body[data-page="home"] .pickup-start-card>small{display:block;margin-top:10px;color:#626B63;font-size:10px;line-height:1.45}
 </style>
 </head>
 <body data-page="home" class="h-full">
@@ -92,6 +109,18 @@ body.sheet-active{overflow:hidden}
     <div class="home-kicker">🌿 НАРУЧИ ДОМАЋЕ · ИЗ ВЕЛИКЕ ПЛАНЕ</div>
     <h1>Домаће од произвођача до тебе.</h1>
     <p>Произвођачи припремају своје производе, а ми организујемо преузимање и доставу.</p>
+  </section>
+
+  <section class="pickup-start-card" id="pickup-selection" aria-labelledby="pickupStartTitle">
+    <div class="pickup-start-kicker"><i class="fa-solid fa-location-dot"></i> ПРВО ИЗАБЕРИ МЕСТО</div>
+    <h2 id="pickupStartTitle">Где желиш да преузмеш поруџбину?</h2>
+    <p>Упиши град, насеље или назив пункта. Понудићемо ти места за преузимање из актуелне туре.</p>
+    <label for="landingPickupInput">Место преузимања</label>
+    <input id="landingPickupInput" type="text" autocomplete="off" maxlength="120" placeholder="Нпр. Нови Београд, Панчево..." aria-autocomplete="list" aria-controls="landingPickupSuggestions">
+    <div id="landingPickupSuggestions" class="pickup-start-suggestions hidden" role="listbox"></div>
+    <p id="landingPickupStatus" class="pickup-start-status" role="status" aria-live="polite">Учитавање места преузимања из базе…</p>
+    <button id="landingPickupContinue" type="button" disabled>Погледај понуду <i class="fa-solid fa-arrow-right"></i></button>
+    <small>Избор места ће бити сачуван и приказан уз понуду и поруџбину.</small>
   </section>
 
   <section class="app-card home-tour" id="nextDelivery">
