@@ -133,7 +133,13 @@ function initLandingPickup(points){
       save();
       location.href='korpa.html';
     }else{
-      continueButton.click();
+      state.point=match;
+      state.delivery='punkt';
+      state.pickupMode='main';
+      state.proposalAddress='';
+      state.homePickupConfirmed=true;
+      save();
+      showHomePanel('products');
     }
     return true;
   };
