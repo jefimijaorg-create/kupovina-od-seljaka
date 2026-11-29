@@ -49,7 +49,7 @@ let active=[];
 const api=async path=>{const r=await fetch(URL+'/rest/v1/'+path,{headers,cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
 const state=()=>{try{return JSON.parse(localStorage.getItem('seljaciState')||'{}')}catch{return {}}};
 function continueWith(point,proposal=''){
- const s=state();s.point=point||null;s.delivery='punkt';s.pickupMode=proposal?'proposal':'main';s.proposalAddress=proposal;localStorage.setItem('seljaciState',JSON.stringify(s));location.href='index.html?open=products';
+ const s=state();s.point=point||null;s.delivery='punkt';s.pickupMode=proposal?'proposal':'main';s.proposalAddress=proposal;s.selectedRoutePoint=null;s.routePointConfirmed=false;localStorage.setItem('seljaciState',JSON.stringify(s));location.href='index.html?open=products';
 }
 function card(p,dist){return '<article class="point"><div class="point-main"><b>'+esc(p.name||'Пункт')+'</b><small>'+esc([p.address,p.city].filter(Boolean).join(', ')||'Оквирна дестинација')+(dist!=null?' · '+dist.toFixed(1)+' км':'')+'</small></div><button type="button" data-select="'+esc(p.id)+'">Изабери</button></article>'}
 async function load(){
