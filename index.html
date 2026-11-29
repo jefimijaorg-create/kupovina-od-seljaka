@@ -325,7 +325,7 @@ import routePoints from './route-points.js';
    markers.push({point:p,marker});
  });
  const search=document.getElementById('homeMapSearch'),results=document.getElementById('homeMapSearchResults'),clear=document.getElementById('homeMapSearchClear');
- const norm=v=>String(v||'').toLocaleLowerCase('sr').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim();
+ const norm=v=>String(v||'').toLocaleLowerCase('sr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
  const renderSearch=()=>{
    const q=norm(search?.value);
    if(!results)return;
