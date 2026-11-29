@@ -1,6 +1,6 @@
 /* =========================================================
    НАРУЧИ ДОМАЋЕ ADMIN — НОВИ ВИЗУЕЛНИ СИСТЕМ
- * Version: 5.4.30
+ * Version: 5.4.31
    Верзија: 5.4.13
    Обим: Улаз у туре + приказ поруџбина унутар туре
    Пословна логика, HTML и Supabase остају непромењени.
@@ -8,7 +8,7 @@
 
 /* ОСНОВА И СВЕТЛА ПАЛЕТА */
 :root{
-  --nd-css-version:"5.4.26";
+  --nd-css-version:"5.4.31";
   --nd-bg:#F3F5F2;
   --nd-card:#FFFFFF;
   --nd-green:#285B3C;
@@ -3359,3 +3359,17 @@ body.nd-workspace select:focus-visible{
 .nd-ops-delivery-panel .nd-delivery-customer-card{display:block;padding:0;border:1px solid #d8ddd4;border-radius:14px;background:#fff;overflow:hidden}
 .nd-ops-delivery-panel .nd-delivery-customer-open{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:64px;padding:10px 12px;border:0;background:transparent;text-align:left;touch-action:manipulation}
 .nd-ops-delivery-panel .nd-delivery-customer-actions{padding:0 12px 10px}
+
+/* DELIVERY FLOW FIX · isolated mobile stop/customer/card views · v5.4.31 */
+.nd-ops-delivery-panel .nd-delivery-stop-card{grid-template-columns:76px minmax(0,1fr) auto auto 20px;gap:12px;min-height:76px;padding:12px 14px;text-decoration:none}
+.nd-ops-delivery-panel .nd-delivery-stop-time{display:flex;align-items:center;justify-content:center;min-height:42px;padding:6px;border-radius:10px;background:#edf5ed;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nd-ops-delivery-panel .nd-delivery-stop-main{gap:6px}.nd-ops-delivery-panel .nd-delivery-stop-meta{display:flex;flex-wrap:wrap;gap:5px 8px}
+.nd-ops-delivery-panel .nd-delivery-stop-count{display:inline-flex;align-items:center;min-height:22px;padding:2px 7px;border-radius:6px;background:#f2f4ef;color:#4d594b;font-size:12px;font-weight:700;white-space:nowrap}
+.nd-ops-delivery-panel .nd-delivery-stop-progress{display:grid;gap:2px;text-align:center;white-space:nowrap}.nd-ops-delivery-panel .nd-delivery-stop-progress strong{font-size:13px;font-variant-numeric:tabular-nums}
+.nd-ops-delivery-panel .nd-delivery-stop-progress small,.nd-ops-delivery-panel .nd-delivery-stop-charge small{font-size:11px;color:#687267}.nd-ops-delivery-panel .nd-delivery-stop-charge{display:flex;gap:4px;align-items:baseline;font-size:15px;font-variant-numeric:tabular-nums}.nd-ops-delivery-panel .nd-delivery-stop-arrow{color:#637260;font-size:22px}
+.nd-ops-delivery-panel .nd-delivery-unassigned{margin-top:14px;padding:12px;border:1px solid #e6c8a5;border-radius:14px;background:#fff9f1}.nd-ops-delivery-panel .nd-delivery-unassigned>header{display:grid;gap:4px;margin-bottom:8px}.nd-ops-delivery-panel .nd-delivery-unassigned>header small{color:#8a5b2a;font-size:12px}
+.nd-ops-delivery-panel .nd-delivery-customers-head{flex-wrap:wrap;min-height:58px;border-radius:12px}.nd-ops-delivery-panel .nd-delivery-customers-head>div{display:grid;gap:3px;min-width:0}.nd-ops-delivery-panel .nd-delivery-customers-head>div strong{font-size:16px}.nd-ops-delivery-panel .nd-delivery-customers-head>div small{font-size:12px;color:#687267}
+.nd-ops-delivery-panel .nd-delivery-customer-meta{display:flex;flex-wrap:wrap;gap:5px 10px}.nd-ops-delivery-panel .nd-delivery-customer-status{font-size:12px;font-weight:700}
+.nd-ops-delivery-panel .nd-delivery-customer-detail{display:grid;gap:10px;max-width:960px;margin:0 auto}.nd-ops-delivery-panel .nd-delivery-customer-detail>[data-delivery-back]{width:max-content;max-width:100%;min-height:44px;padding:10px 14px;border:1px solid #d3d9ce;border-radius:11px;background:#fff;font-weight:800;touch-action:manipulation}.nd-ops-delivery-panel .nd-delivery-customer-detail .nd-ops-delivery-customer{margin:0}.nd-ops-delivery-panel .nd-delivery-customer-detail .nd-ops-delivery-check-all{width:100%;min-height:46px;margin-top:8px;border-radius:11px}
+@media(max-width:960px){.nd-ops-delivery-panel .nd-delivery-stop-card{min-height:72px;grid-template-columns:68px minmax(0,1fr) auto auto 18px;gap:9px}.nd-ops-delivery-panel .nd-delivery-stop-main strong{white-space:normal;line-height:1.25}}
+@media(max-width:420px){.nd-ops-delivery-panel .nd-delivery-stop-card{grid-template-columns:56px minmax(0,1fr) auto;gap:7px;padding:9px}.nd-ops-delivery-panel .nd-delivery-stop-progress,.nd-ops-delivery-panel .nd-delivery-stop-arrow{display:none}.nd-ops-delivery-panel .nd-delivery-stop-charge{font-size:13px}.nd-ops-delivery-panel .nd-delivery-stop-count{font-size:11px;padding:2px 5px}.nd-ops-delivery-panel .nd-delivery-customers-head{align-items:flex-start}}
