@@ -1,0 +1,31 @@
+:root{--cream:#eae5d9;--green:#1b4332;--amber:#d97706;--ink:#18251d;--muted:#58645b;--line:#d5cebf}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.site-header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(18px,calc((100% - 980px)/2));background:#fff;border-bottom:1px solid var(--line)}
+.brand,.back-link{color:var(--green);font-weight:850;text-decoration:none}
+.back-link{font-size:13px}
+.page{width:min(100% - 28px,900px);margin:0 auto;padding:24px 0 44px}
+.eyebrow{margin:0;color:var(--green);font-size:11px;font-weight:900;letter-spacing:.1em}
+h1{margin:9px 0 12px;font-family:Georgia,"Times New Roman",serif;font-size:clamp(30px,6vw,48px);line-height:1.08}
+.lead{margin:0 0 20px;color:var(--muted);font-size:16px;line-height:1.55}
+.search-card,.map-card,.points-card{margin:14px 0;background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 5px 18px #1b43320a}
+.search-card label{display:block;margin-bottom:10px;font-size:15px;font-weight:850}
+.search-row{display:flex;gap:9px}
+input{width:100%;min-width:0;padding:13px 14px;border:1.5px solid var(--line);border-radius:13px;font:inherit;font-size:14px;color:var(--ink);background:#fff}
+input:focus{outline:3px solid #d8e4d9;border-color:var(--green)}
+button{min-height:44px;border:0;border-radius:13px;padding:11px 15px;background:var(--green);color:#fff;font:inherit;font-size:13px;font-weight:850;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+button.secondary{background:#f7f4ed;color:var(--green);border:1px solid var(--line);white-space:nowrap}
+#searchStatus{margin:10px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+.map-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h2{margin:0;font-size:20px;font-weight:900}
+.map-help{margin:8px 0 13px;color:var(--muted);font-size:13px;line-height:1.5}
+#routeMap{height:clamp(320px,58vh,540px);width:100%;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#e8e4db}
+.point-list{display:grid;gap:8px;margin-top:14px}
+.point-button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+.point-button.active{border-color:var(--green);background:#edf4ee;box-shadow:0 0 0 2px #1b433214}
+.point-number{display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:var(--green);color:#fff;font-size:12px;font-weight:900}
+.point-copy{min-width:0;flex:1}.point-copy strong{display:block;font-size:14px}.point-copy small{display:block;margin-top:3px;color:var(--muted);font-size:11px}
+.route-note{margin:15px 0 0;padding:12px;border-radius:12px;background:#fff8ed;border:1px solid #f4d6ad;color:#6c4a1b;font-size:12px;line-height:1.55}
+.leaflet-popup-content-wrapper{border-radius:13px}.leaflet-popup-content{font-family:system-ui,Arial,sans-serif;font-size:13px}
+@media(max-width:560px){.site-header{padding:12px 15px}.page{padding-top:18px}.search-card,.map-card,.points-card{padding:14px;border-radius:18px}.search-row{display:grid;grid-template-columns:1fr}.map-heading{align-items:flex-start;flex-direction:column}.map-heading button{width:100%}#routeMap{height:55vh;min-height:330px}.point-button{padding:12px}}
