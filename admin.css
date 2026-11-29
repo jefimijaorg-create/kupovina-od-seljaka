@@ -3212,3 +3212,14 @@ body.nd-workspace select:focus-visible{
 .nd-ops-delivery-panel .nd-ops-delivery-order-payment>span{font-size:11px;font-weight:800;letter-spacing:.04em;color:#5c635a}
 .nd-ops-delivery-panel .nd-ops-delivery-order-payment .nd-ops-delivery-total-value{font-size:22px;font-weight:800;color:#2d4a2b;white-space:nowrap}
 .nd-ops-delivery-panel .nd-ops-delivery-item.is-deferred .nd-ops-col-actions{justify-content:flex-end}
+/* ADMIN CALCULATOR — quick arithmetic, no database writes */
+.nd-workspace .nd-calculator{display:grid;gap:12px;padding:3px 0 5px}
+.nd-workspace .nd-calculator-screen{display:flex;min-height:76px;align-items:center;justify-content:flex-end;overflow:hidden;padding:14px 16px;border-radius:12px;background:#17231b;color:#fff;font-size:clamp(28px,8vw,42px);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nd-workspace .nd-calculator-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.nd-workspace .nd-calculator-keys button{min-height:54px;border:1px solid var(--nd-line);border-radius:10px;background:#f5f7f5;color:var(--nd-ink);font-size:20px;font-weight:800;cursor:pointer;touch-action:manipulation}
+.nd-workspace .nd-calculator-keys button:active{transform:scale(.97);background:#e7eee7}
+.nd-workspace .nd-calculator-keys .nd-calc-clear{background:#e8eee8;color:var(--nd-green)}
+.nd-workspace .nd-calculator-keys button[data-calc="operator"]{background:#e4eee5;color:var(--nd-green)}
+.nd-workspace .nd-calculator-keys .nd-calc-equals{background:var(--nd-green);color:#fff;border-color:var(--nd-green)}
+.nd-workspace .nd-calculator-hint{margin:0;color:var(--nd-muted);font-size:11px;text-align:center}
+@media(max-width:380px){.nd-workspace .nd-calculator-keys{gap:6px}.nd-workspace .nd-calculator-keys button{min-height:48px}}
