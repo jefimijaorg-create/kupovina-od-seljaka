@@ -42,6 +42,7 @@
  <section class="intro"><div><h2>Тренутна понуда</h2><p>Подаци и цене се учитавају директно из базе.</p></div></section>
  <div id="filters" class="filters" aria-label="Категорије"></div>
  <div id="status" class="status" role="status" aria-live="polite">Учитавање понуде из базе…</div>
+ <div id="loadErrorDetail" class="status" role="status" style="font-size:11px;color:#8b3a2b;overflow-wrap:anywhere"></div>
  <div id="products" class="grid"></div>
 </main>
 <div class="basketbar">
@@ -51,7 +52,8 @@
 <script>
 const URL='https://kszkehxrcuagymlfowqj.supabase.co';
 const KEY='sb_publishable_TRZp6skXsdIUsE4Vl65_2Q_QskFb532';
-const headers={apikey:KEY,Authorization:'Bearer '+KEY};
+// Supabase publishable key ide u apikey; ne slati je kao Bearer JWT.
+const headers={apikey:KEY};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>new Intl.NumberFormat('sr-RS',{maximumFractionDigits:2}).format(Number(n)||0)+' дин.';
 const api=async path=>{const r=await fetch(URL+'/rest/v1/'+path,{headers,cache:'no-store'});if(!r.ok){const t=await r.text();throw Error('HTTP '+r.status+': '+t.slice(0,180))}return r.json()};
@@ -175,7 +177,9 @@ async function load(){
  }catch(e){
   document.getElementById('status').textContent='Понуду тренутно није могуће учитати из базе.';
   document.getElementById('products').innerHTML='<div class="empty">Грешка при учитавању понуде. Покушај поново касније.</div>';
-  console.error(e);
+  console.error('Supabase offer loading failed:',e);
+  const detail=document.getElementById('loadErrorDetail');
+  if(detail)detail.textContent='Техничка грешка: '+String(e?.message||e);
  }
 }
 renderPickupNotice();load();updateBasket();
