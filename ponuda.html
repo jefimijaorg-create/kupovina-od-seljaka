@@ -91,7 +91,7 @@ function updateBasket(){
  document.getElementById('basketTotal').textContent=money(total);
  document.getElementById('headCount').textContent=fmtQty(count);
  const ready=count>0&&hasConfirmedPickup();
- document.getElementById('basketLink').setAttribute('aria-disabled',ready?'false':'true');
+ document.getElementById('basketLink').setAttribute('aria-disabled',count>0?'false':'true');
  document.getElementById('basketLink').textContent=hasConfirmedPickup()?'Прегледај поруџбину →':'Изабери место пре наручивања →';
  document.getElementById('basketLink').href=hasConfirmedPickup()?'korpa.html':'index.html?open=delivery';
 }
