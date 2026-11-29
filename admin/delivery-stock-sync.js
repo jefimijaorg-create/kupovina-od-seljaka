@@ -1,4 +1,4 @@
-/* NARUČI DOMAĆE · Delivery charge & stock sync · v1.0.0 */
+/* NARUČI DOMAĆE · Delivery charge & stock sync · v1.0.1 */
 const EPS=0.000001;
 export function packagesFromQuantity(quantity,size){const q=Number(quantity),s=Number(size);return Number.isFinite(q)&&Number.isFinite(s)&&s>0?Math.max(0,q/s):0;}
 export function checkedCharge({items=[],pricePerPackage=()=>null}={}){
