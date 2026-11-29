@@ -1,14 +1,14 @@
 /* =========================================================
    НАРУЧИ ДОМАЋЕ ADMIN — НОВИ ВИЗУЕЛНИ СИСТЕМ
- * Version: 5.4.37
-   Верзија: 5.4.37
+ * Version: 5.4.38
+   Верзија: 5.4.38
    Обим: Улаз у туре + приказ поруџбина унутар туре
    Пословна логика, HTML и Supabase остају непромењени.
    ========================================================= */
 
 /* ОСНОВА И СВЕТЛА ПАЛЕТА */
 :root{
-  --nd-css-version:"5.4.37";
+  --nd-css-version:"5.4.38";
   --nd-bg:#F3F5F2;
   --nd-card:#FFFFFF;
   --nd-green:#285B3C;
@@ -3690,3 +3690,18 @@ body.nd-workspace select:focus-visible{
 @media(max-width:960px){.nd-delivery-stop-card{grid-template-columns:60px minmax(0,1fr) minmax(48px,auto) minmax(58px,auto)!important;min-height:56px!important;gap:6px!important;padding:7px 8px!important}.nd-delivery-stop-card .nd-delivery-stop-time{font-size:12px!important;min-height:32px!important}.nd-ops-stats{gap:4px 7px!important}.nd-ops-stats>span{font-size:11px!important}}
 @media(max-width:600px){.nd-delivery-stop-card{grid-template-columns:52px minmax(0,1fr) auto!important;min-height:52px!important;gap:6px!important;padding:7px!important}.nd-delivery-stop-card .nd-delivery-stop-time{grid-column:1!important;font-size:11px!important}.nd-delivery-stop-card .nd-delivery-stop-main{grid-column:2!important}.nd-delivery-stop-card .nd-delivery-stop-progress{display:none!important}.nd-delivery-stop-card .nd-delivery-stop-charge{grid-column:3!important}}
 @media(max-width:420px){.nd-delivery-stop-card{grid-template-columns:48px minmax(0,1fr) auto!important;gap:5px!important}.nd-delivery-stop-card .nd-delivery-stop-time{font-size:10.5px!important;padding:3px 1px!important}.nd-ops-stats>span{white-space:normal!important;font-size:10px!important}}
+
+/* DELIVERY · compact whole-tour product/packaging filter */
+.nd-ops-delivery-panel .nd-delivery-tour-filter{display:grid;gap:6px;margin:8px 0 10px;padding:8px 10px;border:1px solid var(--nd-line);border-radius:11px;background:#fff}
+.nd-ops-delivery-panel .nd-delivery-tour-filter-controls{display:flex;align-items:center;gap:8px;min-width:0}
+.nd-ops-delivery-panel .nd-delivery-tour-filter-controls label{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.nd-ops-delivery-panel .nd-delivery-tour-filter-controls label>span{font-size:11px;font-weight:800;color:var(--nd-muted);white-space:nowrap}
+.nd-ops-delivery-panel .nd-delivery-tour-filter-controls select{flex:1;min-width:0;height:34px;padding:4px 9px;border:1px solid var(--nd-line);border-radius:8px;background:#f8faf7;color:var(--nd-ink);font-size:12px;font-weight:700}
+.nd-ops-delivery-panel .nd-delivery-tour-filter-controls button{height:34px;min-height:34px;padding:0 11px;border:1px solid var(--nd-line);border-radius:8px;background:#f4f7f3;font-size:12px;font-weight:800;white-space:nowrap}
+.nd-ops-delivery-panel .nd-delivery-tour-filter-controls button:disabled{opacity:.45}
+.nd-ops-delivery-panel .nd-delivery-tour-filter>small{font-size:11px;color:var(--nd-muted)}
+.nd-ops-delivery-panel .nd-delivery-tour-filter-summary{display:flex;flex-wrap:wrap;gap:4px 12px;padding-top:5px;border-top:1px solid #edf1eb;font-size:11px;color:var(--nd-muted);line-height:1.35}
+.nd-ops-delivery-panel .nd-delivery-tour-filter-summary strong{width:100%;font-size:12px;color:var(--nd-green)}
+.nd-ops-delivery-panel .nd-delivery-tour-filter-summary b{color:var(--nd-ink);font-variant-numeric:tabular-nums}
+@media(min-width:768px) and (max-width:1024px){.nd-ops-delivery-panel .nd-delivery-tour-filter{margin:7px 0;padding:8px 10px}.nd-ops-delivery-panel .nd-delivery-tour-filter-summary{gap:4px 14px}}
+@media(max-width:420px){.nd-ops-delivery-panel .nd-delivery-tour-filter{padding:7px 8px;gap:5px}.nd-ops-delivery-panel .nd-delivery-tour-filter-controls{gap:5px}.nd-ops-delivery-panel .nd-delivery-tour-filter-controls label{display:grid;gap:3px}.nd-ops-delivery-panel .nd-delivery-tour-filter-controls label>span{font-size:10px}.nd-ops-delivery-panel .nd-delivery-tour-filter-controls select{height:33px;font-size:11px}.nd-ops-delivery-panel .nd-delivery-tour-filter-controls button{height:33px;min-height:33px;padding:0 8px;font-size:11px}.nd-ops-delivery-panel .nd-delivery-tour-filter-summary{font-size:10px;gap:3px 8px}}
