@@ -106,7 +106,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
     const productIds = uniq(state.items.map(x=>x.product_id));
     const variantIds = uniq(state.items.map(x=>x.variant_id));
     const farmIds = uniq(state.items.map(x=>x.gazdinstvo_id));
-    const ordersResult = orderIds.length ? await client.from('porudzbine').select('id,kupac_id,status,procurement_status,telefon,punkt_id,adresa_dostave,dostava_obradjena,dostava_obradjena_at,ukupna_cena,naplaceno,dostavljac').in('id',orderIds) : {data:[],error:null};
+    const ordersResult = orderIds.length ? await client.from('porudzbine').select('id,kupac_id,status,procurement_status,telefon,punkt_id,adresa_dostave,dostava_obradjena,dostava_obradjena_at,ukupna_cena,naplaceno,napomena,dostavljac').in('id',orderIds) : {data:[],error:null};
     state.orders = fail(ordersResult, 'Поруџбине');
     // Поруџбене ставке су извор истине за продајни износ; заглавље може остати
     // застарело после измене ставке (нпр. додавања/промене козјег млека).
