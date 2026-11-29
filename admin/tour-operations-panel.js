@@ -21,7 +21,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
   const role = core.getState().role;
   const canReadProducts = ['admin','super_admin'].includes(role);
   const canManageOrders = ['admin','super_admin','operator'].includes(role);
-  let activeTab = ['orders','products','delivery','traceability'].includes(initialTab) ? initialTab : 'orders', returnFromReport='orders', disposed = false, loadToken = 0, groupedOrdersView = null, statusBusy = false, deliveryBusy = false, selectedDeliveryPointId = null;
+  let activeTab = ['orders','products','delivery','traceability'].includes(initialTab) ? initialTab : 'orders', returnFromReport='orders', disposed = false, loadToken = 0, groupedOrdersView = null, statusBusy = false, deliveryBusy = false, selectedDeliveryPointId = null, selectedDeliveryCustomerGroupKey = null;
   let deliveryView = 'routes';
   let calculatorExpression='0', calculatorJustEvaluated=false;
   const state = { tour:null, items:[], orders:[], customers:[], products:[], variants:[], productOffers:[], farms:[], itemAllocations:[], procurementAllocations:[], tourStops:[], points:[], deferredDeliveries:[], availableTours:[] };
@@ -548,7 +548,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
         const customerHasActiveDeferred=state.deferredDeliveries.some(row=>customerOrderIds.has(String(row.porudzbina_id))&&['nova','odlozeno'].includes(String(row.status)));
         const customerHasShortage=orders.some(order=>state.items.some(item=>String(item.porudzbina_id)===String(order.id)&&requestedPackagesFor(item)+0.000001<Math.max(0,Number(item.package_count)||0)));
         const viberAction=(customerHasActiveDeferred||customerHasShortage)&&phone?'<button type="button" class="nd-ops-delivery-viber" data-delivery-viber-order="'+esc(orders[0].id)+'">Viber</button>':'';
-        return '<article class="nd-ops-delivery-customer" data-delivery-group="'+esc(groupKey)+'">'+orderHtml+
+        return '<article class="nd-ops-delivery-customer" data-delivery-group="'+esc(groupKey)+'" data-delivery-customer-name="'+esc(customer?.ime_prezime||('Купац #'+customerId))+'">'+orderHtml+
           (canReadProducts&&state.tour.status==='processing'?'<small class="nd-ops-delivery-feedback" data-delivery-feedback aria-live="polite">Потврда предате количине чува се по ставци.</small>':'')+
           '</article>';
       };
@@ -644,9 +644,27 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
           });
         }
         const bottom=shell.querySelector('[data-delivery-bottom-bar]');
-        if(bottom){let activeTotal=0,checkedTotal=0,activeCount=0,checkedCount=0,known=true;
-          shell.querySelectorAll('.nd-ops-delivery-item.is-active').forEach(row=>{activeCount++;const id=String(row.dataset.deliveryItemCard||''),input=row.querySelector('[data-delivery-qty]'),line=[...deliverySaveGroups.values()].flatMap(group=>group.lines).find(entry=>String(entry.item.id)===id),quantity=input&&Number.isFinite(Number(input.value))?Math.max(0,Number(input.value)):0,price=line?salePricePerPackage(line.item):null,amount=price!==null?quantity*price:0;if(quantity>0&&price===null)known=false;activeTotal+=amount;const spec=row.querySelector('[data-delivery-pack-spec]');if(spec&&line){const size=Number(line.packageSize)||1,unit=line.item.package_unit||'пак.';spec.textContent=quantity.toLocaleString('sr-RS')+' пак. ('+packageAmountLabel(quantity,size,unit)+') · '+(price!==null?money(price)+'/пак.':'Цена није доступна');}if(row.classList.contains('is-confirmed')){checkedCount++;checkedTotal+=amount;}});
-          const totalNode=bottom.querySelector('[data-bottom-total]'),checkedNode=bottom.querySelector('[data-bottom-checked]'),countNode=bottom.querySelector('[data-bottom-count]'),diffNode=bottom.querySelector('[data-bottom-diff]'),pill=bottom.querySelector('[data-bottom-checked-pill]');if(totalNode)totalNode.textContent=money(known?activeTotal:null);if(checkedNode)checkedNode.textContent=money(known?checkedTotal:null);if(countNode)countNode.textContent=checkedCount+'/'+activeCount;const difference=Math.max(0,activeTotal-checkedTotal),complete=known&&activeCount>0&&checkedCount===activeCount&&Math.abs(difference)<0.005;if(diffNode){diffNode.textContent=complete?'✓ Све штиклирано — поклапа се у динар!':'Нештиклирано: '+money(difference);diffNode.classList.toggle('is-ok',complete);}if(pill){pill.classList.toggle('is-checked',checkedCount>0);pill.classList.toggle('is-complete',complete);}}
+        if(bottom){
+          let customerCard=selectedDeliveryCustomerGroupKey===null?null:shell.querySelector('.nd-ops-delivery-customer[data-delivery-group="'+CSS.escape(selectedDeliveryCustomerGroupKey)+'"]');
+          if(!customerCard)customerCard=shell.querySelector('.nd-ops-delivery-customer');
+          if(customerCard)selectedDeliveryCustomerGroupKey=customerCard.dataset.deliveryGroup||null;
+          let activeTotal=0,checkedTotal=0,activeCount=0,checkedCount=0,known=true;
+          const customerLines=customerCard?deliverySaveGroups.get(customerCard.dataset.deliveryGroup)?.lines||[]:[];
+          const customerName=customerCard?.dataset.deliveryCustomerName||'Купац није изабран';
+          const customerNode=bottom.querySelector('[data-bottom-customer]');
+          if(customerNode)customerNode.textContent='ЦЕНА ЗА: '+customerName;
+          (customerCard?customerCard.querySelectorAll('.nd-ops-delivery-item.is-active'):[]).forEach(row=>{
+            activeCount++;const id=String(row.dataset.deliveryItemCard||''),input=row.querySelector('[data-delivery-qty]'),line=customerLines.find(entry=>String(entry.item.id)===id),quantity=input&&Number.isFinite(Number(input.value))?Math.max(0,Number(input.value)):0,price=line?salePricePerPackage(line.item):null,amount=price!==null?quantity*price:0;
+            if(quantity>0&&price===null)known=false;activeTotal+=amount;
+            const spec=row.querySelector('[data-delivery-pack-spec]');if(spec&&line){const size=Number(line.packageSize)||1,unit=line.item.package_unit||'пак.';spec.textContent=quantity.toLocaleString('sr-RS')+' пак. ('+packageAmountLabel(quantity,size,unit)+') · '+(price!==null?money(price)+'/пак.':'Цена није доступна');}
+            if(row.classList.contains('is-confirmed')){checkedCount++;checkedTotal+=amount;}
+          });
+          const totalNode=bottom.querySelector('[data-bottom-total]'),checkedNode=bottom.querySelector('[data-bottom-checked]'),countNode=bottom.querySelector('[data-bottom-count]'),diffNode=bottom.querySelector('[data-bottom-diff]'),pill=bottom.querySelector('[data-bottom-checked-pill]');
+          if(totalNode)totalNode.textContent=money(known?activeTotal:null);if(checkedNode)checkedNode.textContent=money(known?checkedTotal:null);if(countNode)countNode.textContent=checkedCount+'/'+activeCount;
+          const difference=Math.max(0,activeTotal-checkedTotal),complete=known&&activeCount>0&&checkedCount===activeCount&&Math.abs(difference)<0.005;
+          if(diffNode){diffNode.textContent=complete?'✓ Купац је у потпуности штиклиран':'Нештиклирано за '+customerName+': '+money(difference);diffNode.classList.toggle('is-ok',complete);}
+          if(pill){pill.classList.toggle('is-checked',checkedCount>0);pill.classList.toggle('is-complete',complete);}
+        }
       };
 
       body=pickupAlertHtml+summary+'<div class="nd-ops-delivery-overview"><strong>'+remainingPoints.length+' преосталих пунктова</strong><span>'+pointWork.filter(row=>row.remaining.length===0).length+' завршених</span></div>'+(pointSections||'')+(unassignedSection||'')+
@@ -723,7 +741,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
       const deliveryTabs='<nav class="nd-ops-delivery-tabs" aria-label="Приказ доставе"><button type="button" data-delivery-view="routes" aria-pressed="'+(deliveryView==='routes'?'true':'false')+'" class="'+(deliveryView==='routes'?'is-active':'')+'">Пунктови и испорука</button><button type="button" data-delivery-view="vehicle" aria-pressed="'+(deliveryView==='vehicle'?'true':'false')+'" class="'+(deliveryView==='vehicle'?'is-active':'')+'">У возилу</button></nav>';
       if(deliveryView==='vehicle')body=pickupAlertHtml+vehicleHtml;
       body=deliveryTabs+body;
-      if(deliveryView!=='vehicle')body+='<div class="nd-delivery-bottom-bar" data-delivery-bottom-bar role="status" aria-live="polite"><div class="nd-delivery-bottom-inner"><div class="nd-bottom-diff" data-bottom-diff>Нештиклирано: —</div><div class="nd-bottom-stat-group"><div class="nd-bottom-pill is-checked" data-bottom-checked-pill><span class="nd-bottom-pill-label">ШТИКЛИРАНО (<span data-bottom-count>0/0</span>)</span><strong class="nd-bottom-pill-value" data-bottom-checked>0 дин.</strong></div><div class="nd-bottom-pill"><span class="nd-bottom-pill-label">УКУПНА ЦЕНА</span><strong class="nd-bottom-pill-value" data-bottom-total>0 дин.</strong></div></div></div></div>';
+      if(deliveryView!=='vehicle')body+='<div class="nd-delivery-bottom-bar" data-delivery-bottom-bar role="status" aria-live="polite"><div class="nd-delivery-bottom-inner"><div class="nd-bottom-diff" data-bottom-diff>Нештиклирано: —</div><div class="nd-bottom-stat-group"><div class="nd-bottom-pill is-checked" data-bottom-checked-pill><span class="nd-bottom-pill-label">ШТИКЛИРАНО (<span data-bottom-count>0/0</span>)</span><strong class="nd-bottom-pill-value" data-bottom-checked>0 дин.</strong></div><div class="nd-bottom-pill"><span class="nd-bottom-pill-label" data-bottom-customer>ЦЕНА ЗА КУПЦА</span><strong class="nd-bottom-pill-value" data-bottom-total>0 дин.</strong></div></div></div></div>';
       if(deliveryView!=='vehicle')body+='<button type="button" class="nd-ops-calculator-launch" data-calculator-open>⌗ Калкулатор</button>'+
         '<div class="nd-ops-calculator-overlay" data-calculator-overlay hidden><section class="nd-ops-calculator" role="dialog" aria-modal="true" aria-labelledby="ndCalculatorTitle">'+
         '<header><strong id="ndCalculatorTitle">Калкулатор</strong><button type="button" data-calculator-close aria-label="Затвори">×</button></header>'+
@@ -837,6 +855,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
           button.classList.add('is-filled');
         });
       });
+      shell.querySelectorAll('.nd-ops-delivery-customer').forEach(card=>card.addEventListener('click',()=>{selectedDeliveryCustomerGroupKey=card.dataset.deliveryGroup||null;updateDeliveryAmounts();}));
       updateDeliveryAmounts();
     }
     shell.querySelectorAll('[data-delivery-step]').forEach(button=>button.addEventListener('click',()=>{if(deliveryBusy||button.disabled)return;const id=String(button.dataset.deliveryStep),input=shell.querySelector('[data-delivery-qty="'+id+'"]');if(!input||input.disabled)return;const max=Number(input.max),current=Number(input.value)||0,delta=Number(button.dataset.stepDelta)||0;input.value=Math.max(0,Math.min(Number.isFinite(max)?max:current+delta,current+delta));input.dispatchEvent(new Event('input',{bubbles:true}));}));
