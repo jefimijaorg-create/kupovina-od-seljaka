@@ -563,7 +563,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
         const customerHasShortage=orders.some(order=>state.items.some(item=>String(item.porudzbina_id)===String(order.id)&&requestedPackagesFor(item)+0.000001<Math.max(0,Number(item.package_count)||0)));
         const viberAction=(customerHasActiveDeferred||customerHasShortage)&&phone?'<button type="button" class="nd-ops-delivery-viber" data-delivery-viber-order="'+esc(orders[0].id)+'">Viber</button>':'';
         return '<article class="nd-ops-delivery-customer" data-delivery-group="'+esc(groupKey)+'" data-delivery-customer-name="'+esc(customer?.ime_prezime||('Купац #'+customerId))+'">'+orderHtml+
-          (canReadProducts&&state.tour.status==='processing'?'<small class="nd-ops-delivery-feedback" data-delivery-feedback aria-live="polite">Потврда предате количине чува се по ставци.</small>':'')+
+          (canReadProducts&&state.tour.status==='processing'?'<button type="button" class="nd-ops-delivery-check-all" data-delivery-check-all="'+esc(groupKey)+'">Штиклирај све спремне ставке</button><small class="nd-ops-delivery-feedback" data-delivery-feedback aria-live="polite">Потврда предате количине чува се по ставци.</small>':'')+
           '</article>';
       };
 
@@ -772,7 +772,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
       const deliveryTabs='<nav class="nd-ops-delivery-tabs" aria-label="Ток доставе"><button type="button" data-delivery-view="pickup" aria-pressed="'+(deliveryView==='pickup'?'true':'false')+'" class="'+(deliveryView==='pickup'?'is-active':'')+'">1. Преузимање</button><button type="button" data-delivery-view="routes" aria-pressed="'+(deliveryView==='routes'?'true':'false')+'" class="'+(deliveryView==='routes'?'is-active':'')+'">2. Предаја купцу</button><button type="button" data-delivery-view="vehicle" aria-pressed="'+(deliveryView==='vehicle'?'true':'false')+'" class="'+(deliveryView==='vehicle'?'is-active':'')+'">У возилу</button></nav>';
       if(deliveryView==='pickup')body=pickupHtml;else if(deliveryView==='vehicle')body=pickupAlertHtml+vehicleHtml;
       body=deliveryTabs+body;
-      if(deliveryView==='routes')body+='<div class="nd-delivery-bottom-bar" data-delivery-bottom-bar role="status" aria-live="polite"><div class="nd-delivery-bottom-inner"><div class="nd-bottom-diff" data-bottom-diff>Нештиклирано: —</div><div class="nd-bottom-stat-group"><div class="nd-bottom-pill is-checked" data-bottom-checked-pill><span class="nd-bottom-pill-label">ШТИКЛИРАНО (<span data-bottom-count>0/0</span>)</span><strong class="nd-bottom-pill-value" data-bottom-checked>0 дин.</strong></div><div class="nd-bottom-pill"><span class="nd-bottom-pill-label" data-bottom-customer>ЦЕНА ЗА КУПЦА</span><strong class="nd-bottom-pill-value" data-bottom-total>0 дин.</strong></div></div></div></div>';
+      if(deliveryView==='routes')body+='<div class="nd-delivery-bottom-bar" data-delivery-bottom-bar role="status" aria-live="polite"><div class="nd-delivery-bottom-inner"><div class="nd-bottom-diff" data-bottom-diff>Нештиклирано: —</div><div class="nd-bottom-stat-group"><div class="nd-bottom-pill is-checked" data-bottom-checked-pill><span class="nd-bottom-pill-label">ШТИКЛИРАНО (<span data-bottom-count>0/0</span>)</span><strong class="nd-bottom-pill-value" data-bottom-checked>0 дин.</strong></div><div class="nd-bottom-pill"><span class="nd-bottom-pill-label" data-bottom-customer>УКУПНО</span><strong class="nd-bottom-pill-value" data-bottom-total>0 дин.</strong></div></div></div></div>';
       if(deliveryView==='routes')body+='<button type="button" class="nd-ops-calculator-launch" data-calculator-open>⌗ Калкулатор</button>'+
         '<div class="nd-ops-calculator-overlay" data-calculator-overlay hidden><section class="nd-ops-calculator" role="dialog" aria-modal="true" aria-labelledby="ndCalculatorTitle">'+
         '<header><strong id="ndCalculatorTitle">Калкулатор</strong><button type="button" data-calculator-close aria-label="Затвори">×</button></header>'+
@@ -795,6 +795,33 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
     compactOpsHead?.querySelector('[data-back]')?.addEventListener('click',onBack);
     compactOpsHead?.querySelector('[data-open-report]')?.addEventListener('click',()=>{if(activeTab==='report')return;returnFromReport=activeTab;activeTab='report';render();});
     shell.querySelector('[data-report-print]')?.addEventListener('click',()=>window.print());
+    shell.querySelectorAll('[data-delivery-check-all]').forEach(button=>button.addEventListener('click',async()=>{
+      if(deliveryBusy||button.disabled||state.tour.status!=='processing')return;
+      const group=deliverySaveGroups.get(String(button.dataset.deliveryCheckAll)),card=button.closest('.nd-ops-delivery-customer'),feedback=card?.querySelector('[data-delivery-feedback]');
+      if(!group||!feedback)return;
+      const pending=group.lines.filter(line=>!line.item.stavka_cekirana&&line.item.status_stavke!=='upitno'&&!line.item.deferred_record_id&&!line.isUnavailable&&!line.hasDataIssue&&line.availablePackages>0);
+      if(!pending.length){feedback.textContent='Нема нових спремних ставки за штиклирање.';return;}
+      deliveryBusy=true;button.disabled=true;button.textContent='ЧУВАМ СТАВКЕ…';let saved=0;
+      try{
+        for(const line of pending){
+          const input=card.querySelector('[data-delivery-qty="'+line.item.id+'"]'),packages=Number(input?.value),size=Number(line.packageSize);
+          if(!input||!Number.isFinite(packages)||packages<0||packages>line.availablePackages+0.000001||!Number.isFinite(size)||size<=0)continue;
+          const pair=productPairKey(line.item),pool=state.procurementAllocations.filter(row=>productPairKey(row)===pair).reduce((sum,row)=>sum+Math.max(0,Number(row.preuzeto_pakovanja)||0),0),already=state.items.filter(row=>productPairKey(row)===pair).reduce((sum,row)=>sum+Math.max(0,Number(row.isporucena_kolicina)||0)/(Number(row.package_size)||Number(variantMap.get(row.variant_id)?.package_value)||1),0);
+          if(already+packages>pool+0.000001)throw new Error('Недовољно физички преузете робе за '+(productMap.get(line.item.product_id)?.name||'ставку')+'.');
+          const quantity=Number((packages*size).toFixed(6)),status=packages+0.000001>=line.effectivePackages?'izdato':'delimicno_izdato';
+          const result=await client.from('stavke_porudzbine').update({isporucena_kolicina:quantity,stavka_cekirana:true,status_izdavanja:status}).eq('id',line.item.id).eq('tura_id',tourId).select('id,isporucena_kolicina,stavka_cekirana,status_izdavanja').maybeSingle();
+          if(result.error)throw result.error;if(!result.data||result.data.stavka_cekirana!==true||Math.abs(Number(result.data.isporucena_kolicina)-quantity)>0.000001)throw new Error('База није потврдила ставку #'+line.item.id+'.');
+          Object.assign(line.item,result.data);saved++;
+        }
+        feedback.textContent='Сачувано штиклирање: '+saved+' ставки. Проверавам завршетак поруџбине…';
+        for(const order of group.orders){
+          const orderLines=state.items.filter(item=>String(item.porudzbina_id)===String(order.id)),resolved=orderLines.length&&orderLines.every(item=>item.stavka_cekirana===true||item.status_stavke==='upitno'||(Number(item.kolicina_za_isporuku)<=0&&Number(item.isporucena_kolicina)<=0)||Boolean(item.deferred_record_id));
+          if(resolved&&order.dostava_obradjena!==true){const update=await client.from('porudzbine').update({dostava_obradjena:true,dostava_obradjena_at:new Date().toISOString()}).eq('id',order.id).eq('dostava_obradjena',false).select('id,dostava_obradjena,dostava_obradjena_at').maybeSingle();if(update.error)throw update.error;if(update.data)Object.assign(order,update.data);}
+        }
+        await load();
+      }catch(error){feedback.textContent='Делимично сачувано ('+saved+'). '+(error.message||String(error));}
+      finally{deliveryBusy=false;if(button.isConnected){button.disabled=false;button.textContent='Штиклирај све спремне ставке';}}
+    }));
     shell.querySelectorAll('[data-delivery-record-handover]').forEach(button=>button.addEventListener('click',async()=>{
       if(deliveryBusy||button.disabled||state.tour.status!=='processing')return;
       const orderId=String(button.dataset.deliveryRecordHandover),order=state.orders.find(row=>String(row.id)===orderId),section=button.closest('[data-delivery-handover]'),select=section?.querySelector('[data-delivery-payment-method]'),feedback=section?.querySelector('[data-handover-feedback]');
