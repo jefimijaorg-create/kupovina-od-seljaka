@@ -638,7 +638,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
           for(const line of group.lines){
             const lineAmountNode=card.querySelector('[data-delivery-line-amount="'+line.item.id+'"]');
             const price=salePricePerPackage(line.item),packages=chargePackages(line,card);
-            if(lineAmountNode)lineAmountNode.textContent=price===null||!Number.isFinite(packages)?'—':money(packages*price);
+            if(lineAmountNode)lineAmountNode.textContent=item.stavka_cekirana!==true?'0 дин.':price===null||!Number.isFinite(packages)?'—':money(packages*price);
             if(line.hasDataIssue&&packages>0){customerKnown=false;continue}
             if(price===null||!Number.isFinite(packages)){customerKnown=false;continue}
             sum+=packages*price;
@@ -678,13 +678,14 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
           for(const line of customerLines){
             const item=line.item,row=customerCard.querySelector('[data-delivery-item-card="'+item.id+'"]'),input=customerCard.querySelector('[data-delivery-qty="'+item.id+'"]');
             const packages=chargePackages(line),price=salePricePerPackage(item);
-            if(packages<=0)continue;
             activeCount++;
+            if(item.stavka_cekirana===true)checkedCount++;
+            if(packages<=0)continue;
             if(line.hasDataIssue||price===null||!Number.isFinite(packages)){known=false;continue}
             activeTotal+=packages*price;
             if(item.stavka_cekirana===true){
               const deliveredPackages=Math.max(0,Number(item.isporucena_kolicina)||0)/(Number(line.packageSize)||1);
-              checkedTotal+=deliveredPackages*price;checkedCount++;
+              checkedTotal+=deliveredPackages*price;
             }
             const spec=row?.querySelector('[data-delivery-pack-spec]');
             if(spec){const size=Number(line.packageSize)||1,unit=item.package_unit||'пак.';spec.textContent=packages.toLocaleString('sr-RS')+' пак. ('+packageAmountLabel(packages,size,unit)+') · '+money(price)+'/пак.';}
@@ -692,7 +693,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
           const totalNode=bottom.querySelector('[data-bottom-total]'),checkedNode=bottom.querySelector('[data-bottom-checked]'),countNode=bottom.querySelector('[data-bottom-count]'),diffNode=bottom.querySelector('[data-bottom-diff]'),pill=bottom.querySelector('[data-bottom-checked-pill]');
           if(totalNode)totalNode.textContent=money(known?checkedTotal:null);if(checkedNode)checkedNode.textContent=money(known?checkedTotal:null);if(countNode)countNode.textContent=checkedCount+'/'+activeCount;
           const difference=Math.max(0,activeTotal-checkedTotal),complete=known&&activeCount>0&&checkedCount===activeCount&&Math.abs(difference)<0.005;
-          if(diffNode){diffNode.textContent=complete?'✓ Купац је у потпуности штиклиран':'Нештиклирано за '+customerName+': '+money(difference);diffNode.classList.toggle('is-ok',complete);}
+          if(diffNode){diffNode.textContent=complete?'✓ Купац је у потпуности штиклиран':'Означено '+checkedCount+' од '+activeCount+' ставки';diffNode.classList.toggle('is-ok',complete);}
           if(pill){pill.classList.toggle('is-checked',checkedCount>0);pill.classList.toggle('is-complete',complete);}
         }
       };
@@ -843,7 +844,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
         if(result.error)throw result.error;if(!result.data||result.data.dostava_obradjena!==true||!String(result.data.napomena||'').includes(noteEntry))throw new Error('База није потврдила евиденцију предаје.');
         Object.assign(order,result.data);feedback.textContent='Потврђено · предаја и наплата сачуване · '+modeLabel+' · '+money(amount);await load();
       }catch(error){feedback.textContent='Није сачувано: '+(error.message||String(error));}
-      finally{deliveryBusy=false;if(button.isConnected){button.disabled=order.dostava_obradjena!==true;button.textContent='Евидентирај предају купцу';}}
+      finally{deliveryBusy=false;if(button.isConnected){button.disabled=order.dostava_obradjena!==true;button.textContent=order.dostava_obradjena===true?'✓ Потврђено':'✓ Потврди предају и наплату';}}
     }));
     shell.querySelectorAll('[data-pickup-save]').forEach(button=>button.addEventListener('click',async()=>{
       if(deliveryBusy||button.disabled||state.tour.status!=='processing')return;
@@ -944,7 +945,25 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
     if(updateDeliveryAmounts){
       shell.querySelectorAll('[data-delivery-qty]').forEach(input=>{
         input.addEventListener('input',updateDeliveryAmounts);
-        input.addEventListener('change',updateDeliveryAmounts);
+        input.addEventListener('change',async()=>{
+          updateDeliveryAmounts();
+          if(deliveryBusy||input.disabled||state.tour.status!=='processing')return;
+          const line=[...deliverySaveGroups.values()].flatMap(group=>group.lines).find(row=>String(row.item.id)===String(input.dataset.deliveryQty));
+          if(!line||line.item.stavka_cekirana===true||line.item.deferred_record_id)return;
+          const packages=Number(input.value),size=Number(line.packageSize);
+          if(input.value===''||!Number.isFinite(packages)||packages<0||packages>line.availablePackages+0.000001||!Number.isFinite(size)||size<=0)return;
+          const quantity=Number((packages*size).toFixed(6));
+          deliveryBusy=true;input.disabled=true;
+          try{
+            const saved=await client.from('stavke_porudzbine').update({kolicina_za_isporuku:quantity}).eq('id',line.item.id).eq('tura_id',tourId).select('id,kolicina_za_isporuku').maybeSingle();
+            if(saved.error)throw saved.error;
+            if(!saved.data||saved.data.kolicina_za_isporuku===null||Math.abs(Number(saved.data.kolicina_za_isporuku)-quantity)>0.000001)throw new Error('Количина није потврђена у бази.');
+            Object.assign(line.item,saved.data);
+            const status=cardFeedback(input,'Количина је сачувана.');
+            if(status)status.textContent='Количина је сачувана.';
+          }catch(error){const status=cardFeedback(input,'');if(status)status.textContent='Количина није сачувана: '+(error.message||String(error));}
+          finally{deliveryBusy=false;input.disabled=false;}
+        });
       });
       shell.querySelectorAll('[data-fill-delivery]').forEach(button=>{
         button.addEventListener('click',()=>{
@@ -960,7 +979,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
       shell.querySelectorAll('.nd-ops-delivery-customer').forEach(card=>card.addEventListener('click',()=>{selectedDeliveryCustomerGroupKey=card.dataset.deliveryGroup||null;updateDeliveryAmounts();}));
       updateDeliveryAmounts();
     }
-    shell.querySelectorAll('[data-delivery-step]').forEach(button=>button.addEventListener('click',()=>{if(deliveryBusy||button.disabled)return;const id=String(button.dataset.deliveryStep),input=shell.querySelector('[data-delivery-qty="'+id+'"]');if(!input||input.disabled)return;const max=Number(input.max),current=Number(input.value)||0,delta=Number(button.dataset.stepDelta)||0;input.value=deliveryStockModule.clampDeliveryPackages(current+delta,Number.isFinite(max)?max:current+delta);input.dispatchEvent(new Event('input',{bubbles:true}));}));
+    shell.querySelectorAll('[data-delivery-step]').forEach(button=>button.addEventListener('click',()=>{if(deliveryBusy||button.disabled)return;const id=String(button.dataset.deliveryStep),input=shell.querySelector('[data-delivery-qty="'+id+'"]');if(!input||input.disabled)return;const max=Number(input.max),current=Number(input.value)||0,delta=Number(button.dataset.stepDelta)||0;input.value=deliveryStockModule.clampDeliveryPackages(current+delta,Number.isFinite(max)?max:current+delta);input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));}));
     shell.querySelectorAll('[data-defer-delivery]').forEach(button=>{
       button.addEventListener('click',()=>{
         if(deliveryBusy||button.disabled)return;
