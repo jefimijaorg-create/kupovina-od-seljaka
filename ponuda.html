@@ -109,6 +109,7 @@ function getFarmLabel(p,v){
  const ids=[...new Set(rows.map(x=>String(x.gazdinstvo_id)))];
  const names=ids.map(id=>farmsById[id]?.name).filter(Boolean);
  if(!names.length&&p.gazdinstvo_id&&farmsById[String(p.gazdinstvo_id)])names.push(farmsById[String(p.gazdinstvo_id)].name);
+ if(!names.length&&p.producer_name)names.push(p.producer_name);
  return [...new Set(names)].join(', ');
 }
 function render(){
@@ -142,12 +143,20 @@ function render(){
 }
 async function load(){
  try{
-  const [ps,vs,os,fs]=await Promise.all([
+  const [ps,vs,fs]=await Promise.all([
    api('products?select=id,name,description,category,price,currency,unit,image_url,producer_name,is_active,gazdinstvo_id,has_variants,package_info,icon,order_step&is_active=eq.true&order=name.asc&limit=200'),
    api('product_variants?select=id,product_id,name,size_label,unit,package_info,price,order_step,min_qty,is_active,sort_order,package_value,package_unit&is_active=eq.true&order=sort_order.asc&limit=500'),
-   api('product_offers?select=id,product_id,variant_id,gazdinstvo_id,sale_price,is_active&is_active=eq.true&limit=500'),
    api('gazdinstva?select=id,name,city,is_active&is_active=eq.true&limit=200')
   ]);
+  // Понуде газдинстава су заштићене административном RLS политиком.
+  // Ако јавни SELECT није дозвољен, и даље приказуј активне производе и њихов јавни ценовник.
+  let os=[],offersAvailable=true;
+  try{
+   os=await api('product_offers?select=id,product_id,variant_id,gazdinstvo_id,sale_price,is_active&is_active=eq.true&limit=500');
+  }catch(offerError){
+   offersAvailable=false;
+   console.warn('Јавне понуде газдинстава нису доступне; приказују се цене из производа и паковања.',offerError);
+  }
   products=ps;
   const activeIds=new Set(ps.map(p=>String(p.id)));
   vs.filter(v=>activeIds.has(String(v.product_id))).forEach(v=>(variantsByProduct[v.product_id]??=[]).push(v));
@@ -161,7 +170,7 @@ async function load(){
   document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{
    filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));render();
   }));
-  document.getElementById('status').textContent=products.length+' активних производа у понуди.';
+  document.getElementById('status').textContent=products.length+' активних производа у понуди.'+(offersAvailable?'':' Цене и газдинства из посебних понуда тренутно нису доступни; приказан је основни ценовник производа и паковања.');
   render();
  }catch(e){
   document.getElementById('status').textContent='Понуду тренутно није могуће учитати из базе.';
