@@ -29,6 +29,11 @@ function cartCount(){
   updateHomeContinue();
 }
 function add(p,variant=null){
+  if(!(state.point?.id&&state.homePickupConfirmed)){
+    alert('Пре наручивања прво изабери и потврди место преузимања.');
+    location.href='index.html?open=delivery';
+    return;
+  }
   const cartId=variant?String(p.id)+'::'+String(variant.id):String(p.id);
   const x=state.cart.find(i=>String(i.cartId||i.id)===cartId);
   if(x)x.qty++;
@@ -368,6 +373,7 @@ async function renderProducts(){
 
 function renderProductGroups(ps,variantsByProduct,filter='all'){
   const box=document.getElementById('products');
+  const canOrder=!!(state.point?.id&&state.homePickupConfirmed);
   const groups={};
   ps.filter(p=>filter==='all'||String(p.category||'Остало')===filter).forEach(p=>{
     const cat=String(p.category||'Остало').trim()||'Остало';
@@ -388,13 +394,13 @@ function renderProductGroups(ps,variantsByProduct,filter='all'){
                 return '<div class="variant-row">'+
                   '<div class="variant-info"><strong>'+esc(v.name)+'</strong><span>'+money(v.price)+'</span></div>'+
                   '<div class="variant-qty" aria-label="Количина '+esc(v.name)+'">'+
-                    '<button type="button" class="variant-minus" data-variant-dec="'+esc(p.id)+'" data-variant-id="'+esc(v.id)+'" aria-label="Смањи">−</button>'+
+                    '<button type="button" class="variant-minus" '+(!canOrder?'disabled':'')+' data-variant-dec="'+esc(p.id)+'" data-variant-id="'+esc(v.id)+'" aria-label="Смањи">−</button>'+
                     '<b data-variant-qty="'+esc(cartId)+'">'+qty+'</b>'+
-                    '<button type="button" class="variant-plus" data-variant-inc="'+esc(p.id)+'" data-variant-id="'+esc(v.id)+'" aria-label="Повећај">+</button>'+
+                    '<button type="button" class="variant-plus" '+(!canOrder?'disabled':'')+' data-variant-inc="'+esc(p.id)+'" data-variant-id="'+esc(v.id)+'" aria-label="Повећај">+</button>'+
                   '</div>'+
                 '</div>';
               }).join('')+'</div>'
-            : '<div class="product-bottom"><div><div class="price">'+money(p.price)+'</div><div class="unit">'+esc(p.unit||'ком')+'</div></div><button class="btn primary add-btn" data-add="'+esc(p.id)+'" type="button">Додај</button></div>';
+            : '<div class="product-bottom"><div><div class="price">'+money(p.price)+'</div><div class="unit">'+esc(p.unit||'ком')+'</div></div><button class="btn primary add-btn" '+(!canOrder?'disabled':'')+' data-add="'+esc(p.id)+'" type="button">'+(canOrder?'Додај':'Изабери пункт')+'</button></div>';
           return `
           <article class="product">
             ${p.image_url?'<img src="'+esc(p.image_url)+'" alt="" loading="lazy">':''}
@@ -407,6 +413,7 @@ function renderProductGroups(ps,variantsByProduct,filter='all'){
     </section>`).join('');
 
   const changeVariantQty=(productId,variantId,delta)=>{
+    if(!(state.point?.id&&state.homePickupConfirmed)){location.href='index.html?open=delivery';return;}
     const p=ps.find(x=>String(x.id)===String(productId));
     if(!p)return;
     const variants=variantsByProduct[p.id]||[];
