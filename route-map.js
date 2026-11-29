@@ -13,7 +13,7 @@ const points=[
 {name:'Лидо',lat:44.8433,lng:20.4272},
 {name:'Котеж',lat:44.8542,lng:20.4836}
 ];
-const map=L.map('routeMap',{scrollWheelZoom:false}).setView([44.814,20.465],12);
+const map=L.map('routeMap',{scrollWheelZoom:true,zoomControl:true}).setView([44.814,20.465],12);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
 const line=L.polyline(points.map(p=>[p.lat,p.lng]),{color:'#1b4332',weight:4,opacity:.8}).addTo(map);
 const markers=[],list=document.getElementById('pointList'),status=document.getElementById('searchStatus');
@@ -33,8 +33,8 @@ points.forEach((p,i)=>{
  const marker=L.marker([p.lat,p.lng]).addTo(map).bindPopup('<strong>'+esc(p.name)+'</strong><br><small>Пункт '+(i+1)+' на рути</small>');
  markers.push(marker);marker.on('click',()=>{chosen=i;render()});
 });
-function showAll(){map.fitBounds(line.getBounds().pad(.12));chosen=-1;render()}
-document.getElementById('showAll').addEventListener('click',showAll);
+function showAll(){map.fitBounds(line.getBounds().pad(.22));chosen=-1;render()}
+document.getElementById('showAll').addEventListener('click',showAll);\ndocument.getElementById('togglePoints').addEventListener('click',()=>{const panel=document.getElementById('pointsPanel'),btn=document.getElementById('togglePoints'),collapsed=panel.classList.toggle('collapsed');btn.setAttribute('aria-expanded',String(!collapsed));btn.textContent=collapsed?'Пунктови ☰':'Сакриј пунктове ×'});
 document.getElementById('searchButton').addEventListener('click',async()=>{
  const query=document.getElementById('routeSearch').value.trim(),button=document.getElementById('searchButton');
  if(query.length<2){status.textContent='Упиши бар два слова — насеље, улицу или пункт.';return}
@@ -58,5 +58,5 @@ document.getElementById('searchButton').addEventListener('click',async()=>{
  finally{button.disabled=false}
 });
 document.getElementById('routeSearch').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('searchButton').click()});
-render();showAll();
+render();showAll();\nsetTimeout(()=>map.invalidateSize(),150);
 })();
