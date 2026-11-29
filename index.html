@@ -317,7 +317,8 @@ import routePoints,{routePointPolicy} from './route-points.js';
  const time=document.getElementById('homeMapPointTime'),rules=document.getElementById('homeMapPointRules'),choose=document.getElementById('homeMapChoosePoint'),order=document.getElementById('homeMapOrderPoint');
  let active=null;
  const cartHasItems=()=>Number(document.getElementById('cartCount')?.textContent||0)>0;
- const canChoose=()=>!!(active&&typeof window.homeMapCanChoosePoint==='function'&&window.homeMapCanChoosePoint(active.point.id));\n const updateOrderButton=()=>{order.hidden=!cartHasItems();choose.disabled=!canChoose();order.disabled=!canChoose();};
+ const canChoose=()=>!!(active&&typeof window.homeMapCanChoosePoint==='function'&&window.homeMapCanChoosePoint(active.point.id));
+ const updateOrderButton=()=>{order.hidden=!cartHasItems();choose.disabled=!canChoose();order.disabled=!canChoose();};
  function focusPoint(p,i,openPopup=true){
    active={point:p,index:i};
    markers.forEach((m,j)=>m.setIcon(icon(j===i,j+1)));
