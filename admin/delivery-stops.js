@@ -1,7 +1,8 @@
 /* NARUČI DOMAĆЕ · Delivery stops · v1.0.2 */
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=value=>Number(value||0).toLocaleString('sr-RS',{maximumFractionDigits:2});
-const cleanSchedule=value=>String(value||'').replace(/^(?:Време:\s*)+/i,'').trim();\nexport function sortStopsBySchedule(stops=[]){const minutes=v=>{const m=cleanSchedule(v).match(/^(\d{1,2}):(\d{2})/);return m?Number(m[1])*60+Number(m[2]):Number.MAX_SAFE_INTEGER};return [...stops].sort((a,b)=>minutes(a.schedule)-minutes(b.schedule)||String(a.name||'').localeCompare(String(b.name||''),'sr'))}
+const cleanSchedule=value=>String(value||'').replace(/^(?:Време:\s*)+/i,'').trim();
+export function sortStopsBySchedule(stops=[]){const minutes=v=>{const m=cleanSchedule(v).match(/^(\d{1,2}):(\d{2})/);return m?Number(m[1])*60+Number(m[2]):Number.MAX_SAFE_INTEGER};return [...stops].sort((a,b)=>minutes(a.schedule)-minutes(b.schedule)||String(a.name||'').localeCompare(String(b.name||''),'sr'))}
 /* Version: 1.0.4 */
 export function renderDeliveryStops(stops=[],onSelectStop=()=>{}){
  const ordered=sortStopsBySchedule(stops);
