@@ -251,7 +251,7 @@ function showHomePanel(name){
   requestAnimationFrame(()=>layer.classList.add('visible'));
   if(name==='cart'&&typeof renderCart==='function')renderCart();
   if(name==='products'){
-    const confirmed=!!(window.state?.point?.id&&window.state?.homePickupConfirmed);
+    const confirmed=typeof window.homePickupIsConfirmed==='function'&&window.homePickupIsConfirmed();
     document.getElementById('productsPickupLock')?.classList.toggle('hidden',confirmed);
     const count=document.getElementById('homeProductsCartCount');
     if(count&&typeof cartQty==='function')count.textContent='Корпа: '+cartQty();
