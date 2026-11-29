@@ -1,4 +1,4 @@
-/* NARUČI DOMAĆE · Delivery charge & stock sync · v1.0.1 */
+/* NARUČI DOMAĆE · Delivery charge & stock sync · v1.0.2 */
 const EPS=0.000001;
 export function packagesFromQuantity(quantity,size){const q=Number(quantity),s=Number(size);return Number.isFinite(q)&&Number.isFinite(s)&&s>0?Math.max(0,q/s):0;}
 export function checkedCharge({items=[],pricePerPackage=()=>null}={}){
@@ -19,3 +19,5 @@ export function reconcilePackageStock({procurement=[],items=[]}={}){
  return [...map.values()];
 }
 export function clampDeliveryPackages(value,available){const n=Number(value),max=Number(available);return Number.isFinite(n)&&Number.isFinite(max)?Math.max(0,Math.min(max,n)):0;}
+
+export function summarizePointPackages(lines=[]){const groups=new Map();for(const line of lines){const key=String(line.productId??'')+'::'+String(line.variantId??'');if(!groups.has(key))groups.set(key,{key,name:line.name||'Производ није доступан',variant:line.variant||'Паковање није наведено',ordered:0,picked:0,deferred:0});const g=groups.get(key);g.ordered+=Math.max(0,Number(line.ordered)||0);g.picked+=Math.max(0,Number(line.picked)||0);g.deferred+=Math.max(0,Number(line.deferred)||0);}return [...groups.values()].map(g=>({...g,ready:Math.max(0,Math.min(g.ordered,g.picked)-g.deferred),shortage:Math.max(0,g.ordered-g.picked)})).sort((a,b)=>(a.name+' '+a.variant).localeCompare(b.name+' '+b.variant,'sr'));}
