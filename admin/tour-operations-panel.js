@@ -1,6 +1,6 @@
 /*
  * NARUČI DOMAĆE — TOUR OPERATIONS PANEL
- * Version: 1.5.90
+ * Version: 1.5.91
  * Updated: 2026-11-29
  * Delivery: stops, customer drill-down, handover cards and checked-only charging split into focused modules.
  * Description: Delivery views and stock/charge logic split into focused modules; existing Supabase workflow retained.
@@ -593,12 +593,12 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
       if(selectedDeliveryPointId!==null&&!pointWork.some(row=>String(row.point.id)===String(selectedDeliveryPointId)&&row.remaining.length)){
         selectedDeliveryPointId=null;
       }
-      const remainingPoints=pointWork.filter(row=>row.remaining.length>0);
+      const remainingPoints=pointWork;
       const selectedWork=selectedDeliveryPointId===null?null:remainingPoints.find(row=>String(row.point.id)===String(selectedDeliveryPointId));
       const pointSections=selectedWork
         ? (selectedDeliveryCustomerGroupKey!==null
-          ? '<div class="nd-ops-delivery-point-detail"><button type="button" class="nd-ops-delivery-back" data-delivery-back>← Купци на пункту</button>'+renderPointSection(selectedWork.point.id,selectedWork.point.name||('Пункт #'+selectedWork.point.id),[selectedWork.schedule,selectedWork.point.city,selectedWork.point.address].filter(Boolean).join(' · '),selectedWork.remaining)+'</div>'
-          : '<div class="nd-ops-delivery-point-detail"><button type="button" class="nd-ops-delivery-back" data-delivery-back>← Сви пунктови</button>'+deliveryCustomersModule.renderDeliveryCustomers({stopName:selectedWork.point.name||('Пункт #'+selectedWork.point.id),schedule:selectedWork.schedule,customers:[...new Map(selectedWork.remaining.map(order=>[String(order.kupac_id??order.id),order])).values()].map(order=>{const customer=customerMap.get(order.kupac_id)||{},groupOrders=selectedWork.remaining.filter(row=>String(row.kupac_id??row.id)===String(order.kupac_id??order.id)),groupKey=String(selectedWork.point.id)+':'+String(order.kupac_id??'unknown-'+order.id),lines=groupOrders.flatMap(row=>state.items.filter(item=>String(item.porudzbina_id)===String(row.id))),charged=deliveryStockModule.checkedCharge({items:lines,pricePerPackage:salePricePerPackage});return {orderId:groupKey,name:customer.ime_prezime||('Купац #'+(order.kupac_id??order.id)),activeItems:lines.filter(item=>item.status_stavke!=='upitno'&&!item.deferred_record_id).length,status:groupOrders.every(row=>row.dostava_obradjena===true)?'Предато':lines.some(item=>item.stavka_cekirana===true)?'Делимично дато':'Чека предају',chargeText:charged.known?money(charged.amount):'Провери цену',phone:customer.telefon||order.telefon||'',viber:!!(customer.telefon||order.telefon)};} )})+'</div>')
+          ? '<div class="nd-ops-delivery-point-detail"><button type="button" class="nd-ops-delivery-back" data-delivery-back>← Купци на пункту</button>'+renderPointSection(selectedWork.point.id,selectedWork.point.name||('Пункт #'+selectedWork.point.id),[selectedWork.schedule,selectedWork.point.city,selectedWork.point.address].filter(Boolean).join(' · '),selectedWork.pointOrders)+'</div>'
+          : '<div class="nd-ops-delivery-point-detail"><button type="button" class="nd-ops-delivery-back" data-delivery-back>← Сви пунктови</button>'+deliveryCustomersModule.renderDeliveryCustomers({stopName:selectedWork.point.name||('Пункт #'+selectedWork.point.id),schedule:selectedWork.schedule,customers:[...new Map(selectedWork.pointOrders.map(order=>[String(order.kupac_id??order.id),order])).values()].map(order=>{const customer=customerMap.get(order.kupac_id)||{},groupOrders=selectedWork.pointOrders.filter(row=>String(row.kupac_id??row.id)===String(order.kupac_id??order.id)),groupKey=String(selectedWork.point.id)+':'+String(order.kupac_id??'unknown-'+order.id),lines=groupOrders.flatMap(row=>state.items.filter(item=>String(item.porudzbina_id)===String(row.id))),charged=deliveryStockModule.checkedCharge({items:lines,pricePerPackage:salePricePerPackage});return {orderId:groupKey,name:customer.ime_prezime||('Купац #'+(order.kupac_id??order.id)),activeItems:lines.filter(item=>item.status_stavke!=='upitno'&&!item.deferred_record_id).length,status:groupOrders.every(row=>row.dostava_obradjena===true)?'Предато':lines.some(item=>item.stavka_cekirana===true)?'Делимично дато':'Чека предају',chargeText:charged.known?money(charged.amount):'Провери цену',phone:customer.telefon||order.telefon||'',viber:!!(customer.telefon||order.telefon)};} )})+'</div>')
         : deliveryStopsModule.renderDeliveryStops(remainingPoints.map(row=>{const lines=row.remaining.flatMap(order=>state.items.filter(item=>String(item.porudzbina_id)===String(order.id))),checked=deliveryStockModule.checkedCharge({items:lines,pricePerPackage:salePricePerPackage});return {id:row.point.id,name:row.point.name,schedule:String(row.schedule||'').replace(/^Време:\s*/,''),customerCount:row.customers.size,orderCount:row.pointOrders.length,completed:row.pointOrders.length-row.remaining.length,checkedAmount:checked.known?checked.amount:0};}));
       const assignedPointIds=new Set(state.points.map(point=>String(point.id)));
       const unassignedOrders=activeOrders.filter(order=>!order.punkt_id||!assignedPointIds.has(String(order.punkt_id)));
@@ -695,7 +695,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
         }
       };
 
-      body=pickupAlertHtml+summary+'<div class="nd-ops-delivery-overview"><strong>'+remainingPoints.length+' преосталих пунктова</strong><span>'+pointWork.filter(row=>row.remaining.length===0).length+' завршених</span></div>'+(pointSections||'')+(unassignedSection||'')+
+      body=pickupAlertHtml+summary+'<div class="nd-ops-delivery-overview"><strong>'+remainingPoints.length+' пунктова на тури</strong><span>'+pointWork.filter(row=>row.remaining.length===0).length+' завршених</span></div>'+(pointSections||'')+(unassignedSection||'')+
         (activeOrders.length===0?'<div class="nd-ops-empty">Све поруџбине су завршене. Нема активних испорука.</div>':'');
       /* У ВОЗИЛУ — целокупно стање по активној тури, производу и амбалажи */
       const vehicleGroups=new Map();
@@ -721,6 +721,8 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
         group.delivered+=allocation.naruceno===true?confirmed:0;
         group.picked+=Math.max(0,Number(allocation.preuzeto_pakovanja)||0);
       }
+      const stockSyncSnapshot=deliveryStockModule.reconcilePackageStock({procurement:state.procurementAllocations,items:state.items.map(item=>({...item,package_size:Number(item.package_size)||Number(variantMap.get(item.variant_id)?.package_value)||1}))});
+      for(const sync of stockSyncSnapshot){const group=vehicleGroups.get(String(sync.product_id??'')+'::'+String(sync.variant_id??''));if(group){group.picked=sync.picked;group.delivered=sync.delivered;group.remaining=sync.remaining;group.shortage=sync.shortage;}}
       const vehicleList=[...vehicleGroups.values()].sort((a,b)=>(a.name+' '+a.variant).localeCompare(b.name+' '+b.variant,'sr'));
       const vehicleOrdered=vehicleList.reduce((sum,g)=>sum+g.ordered,0);
       const vehicleRequested=vehicleList.reduce((sum,g)=>sum+g.requested,0);
@@ -958,7 +960,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
       shell.querySelectorAll('.nd-ops-delivery-customer').forEach(card=>card.addEventListener('click',()=>{selectedDeliveryCustomerGroupKey=card.dataset.deliveryGroup||null;updateDeliveryAmounts();}));
       updateDeliveryAmounts();
     }
-    shell.querySelectorAll('[data-delivery-step]').forEach(button=>button.addEventListener('click',()=>{if(deliveryBusy||button.disabled)return;const id=String(button.dataset.deliveryStep),input=shell.querySelector('[data-delivery-qty="'+id+'"]');if(!input||input.disabled)return;const max=Number(input.max),current=Number(input.value)||0,delta=Number(button.dataset.stepDelta)||0;input.value=Math.max(0,Math.min(Number.isFinite(max)?max:current+delta,current+delta));input.dispatchEvent(new Event('input',{bubbles:true}));}));
+    shell.querySelectorAll('[data-delivery-step]').forEach(button=>button.addEventListener('click',()=>{if(deliveryBusy||button.disabled)return;const id=String(button.dataset.deliveryStep),input=shell.querySelector('[data-delivery-qty="'+id+'"]');if(!input||input.disabled)return;const max=Number(input.max),current=Number(input.value)||0,delta=Number(button.dataset.stepDelta)||0;input.value=deliveryStockModule.clampDeliveryPackages(current+delta,Number.isFinite(max)?max:current+delta);input.dispatchEvent(new Event('input',{bubbles:true}));}));
     shell.querySelectorAll('[data-defer-delivery]').forEach(button=>{
       button.addEventListener('click',()=>{
         if(deliveryBusy||button.disabled)return;
