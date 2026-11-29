@@ -9,6 +9,7 @@ state.point=state.point||null;
 state.proposalAddress=state.proposalAddress||'';
 
 const save=()=>localStorage.setItem('seljaciState',JSON.stringify(state));
+window.homePickupIsConfirmed=()=>!!(state.point?.id&&state.homePickupConfirmed);
 window.homeMapPreviewPoint=point=>{state.mapPreviewPoint=point;save();};
 const money=n=>new Intl.NumberFormat('sr-RS',{minimumFractionDigits:0,maximumFractionDigits:2}).format(Number(n)||0)+' RSD';
 const api=async(path)=>{const r=await fetch(SUPABASE_URL+'/rest/v1/'+path,{headers,cache:'no-store'});if(!r.ok)throw new Error(await r.text());return r.json()};
@@ -21,6 +22,8 @@ function cartCount(){
   if(homeCount)homeCount.textContent=qty;
   const e=document.getElementById('cartCount');
   if(e)e.textContent=qty;
+  const drawerCount=document.getElementById('homeProductsCartCount');
+  if(drawerCount)drawerCount.textContent='Корпа: '+qty;
   const link=document.getElementById('cartLink');
   if(link){
     link.classList.toggle('cart-empty',qty===0);
