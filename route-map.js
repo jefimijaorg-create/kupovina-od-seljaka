@@ -75,9 +75,7 @@ points.forEach((p,i)=>{
   });
   marker.on('click',()=>{
     selected=i;renderList();
-    // Explicitly open the selected marker's bound details popup on touch devices too.
-    marker.openPopup();
-    status.textContent='Отворен је пункт '+(i+1)+' од 18. Прочитај услове и потврди избор у прозору пункта.';
+    confirmPoint(i,marker);
   });
 });
 function showAll(){map.fitBounds(routeLine.getBounds().pad(.2));selected=-1;renderList();}
