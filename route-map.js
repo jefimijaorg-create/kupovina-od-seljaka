@@ -1,27 +1,7 @@
 (() => {
 'use strict';
 
-// Тачке и редослед доставне руте — изричито задати координатама.
-const points = [
-  {name:'Мали Мокри Луг',lat:44.7606,lng:20.5317},
-  {name:'Лермонтова',lat:44.7822,lng:20.4835},
-  {name:'Бањица – тржни центар',lat:44.7568,lng:20.4748},
-  {name:'Спортски центар',lat:44.7625,lng:20.4776},
-  {name:'Стадион Црвене звезде',lat:44.7834,lng:20.4648},
-  {name:'Аутокоманда',lat:44.7894,lng:20.4664},
-  {name:'Правни факултет',lat:44.8074,lng:20.4728},
-  {name:'Цвијићева',lat:44.8125,lng:20.4742},
-  {name:'Владе Дивљана',lat:44.8089,lng:20.4751},
-  {name:'Богословија – по избору, или круг код Владе Дивљана',lat:44.8128,lng:20.4825,optional:true},
-  {name:'Вуков споменик',lat:44.8055,lng:20.4773},
-  {name:'Зелени венац',lat:44.8147,lng:20.4575},
-  {name:'Бранков мост',lat:44.8153,lng:20.4508},
-  {name:'Ушће',lat:44.8194,lng:20.4436},
-  {name:'Тошин бунар',lat:44.8185,lng:20.4152},
-  {name:'Стадион Радничког',lat:44.8158,lng:20.4055},
-  {name:'Лидл код кружног тока „Милош Велики“',lat:44.7988,lng:20.3885},
-  {name:'Скрећемо десно за Сурчин',lat:44.7945,lng:20.3760}
-];
+// Jedini izvor podataka je namenski route-points.js modul.\nconst points = [...routePoints].sort((a,b)=>a.order-b.order);
 
 const map=L.map('routeMap',{scrollWheelZoom:true,zoomControl:true}).setView([44.807,20.456],12);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
@@ -45,7 +25,7 @@ function pointPopup(p,i,confirmed=false){
   return '<div class="route-point-popup"><span class="route-point-kicker">ПУНКТ '+(i+1)+' ОД 18</span><strong>'+esc(p.name)+'</strong><div class="route-point-coords">Координате: '+p.lat.toFixed(4)+', '+p.lng.toFixed(4)+'</div><p class="route-point-viber">Тачно време доставе објављује се у Viber заједници тек када се прикупе све поруџбине и одреди где се иде и којим редоследом, односно рутом. До тада тачна сатница није позната.</p><p class="route-point-rules">Преузимање је на пункту у Београду. Нема доставе на кућну адресу нити уласка у зграде или станове.</p>'+saved+(confirmed?'<div class="route-point-next"><a href="ponuda.html">Погледај понуду</a><a href="korpa.html">Отвори корпу</a><a href="mesta-preuzimanja.html">Потврди пункт за поруџбину</a></div>':'')+'</div>';
 }
 function confirmPoint(i,marker){
-  const p=points[i],choice={id:'route-map-'+String(i+1).padStart(2,'0'),name:p.name,lat:p.lat,lng:p.lng,order:i+1};
+  const p=points[i],choice={id:p.id,slug:p.slug,name:p.name,lat:p.lat,lng:p.lng,order:p.order};
   try{
     const state=JSON.parse(localStorage.getItem('seljaciState')||'{}');
     state.selectedRoutePoint=choice;
