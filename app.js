@@ -94,7 +94,7 @@ function initLandingPickup(points){
   const status=document.getElementById('landingPickupStatus');
   const continueButton=document.getElementById('landingPickupContinue');
   if(!input||!suggestions||!status||!continueButton)return;
-  const normalize=value=>String(value||'').toLocaleLowerCase('sr').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim();
+  const normalize=value=>String(value||'').toLocaleLowerCase('sr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
   let chosen=null;
   const label=p=>p.name||p.address||'Пункт';
   const detail=p=>[p.address,p.city].filter(Boolean).join(', ')||p.description||'Место преузимања у актуелној тури';
