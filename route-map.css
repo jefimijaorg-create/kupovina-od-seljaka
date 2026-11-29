@@ -166,3 +166,18 @@ button:disabled{opacity:.55;cursor:wait}
   .map-tools button{font-size:9px;padding:6px 8px}
   .leaflet-top.leaflet-left,.leaflet-top.leaflet-right{top:calc(var(--map-safe-top) + 270px)}
 }
+
+
+/* Point details and explicit selection confirmation inside Leaflet popups. */
+.route-point-popup{max-width:280px;color:var(--map-ink);font-size:12px;line-height:1.45}
+.route-point-kicker{display:block;margin-bottom:4px;color:var(--map-amber);font-size:9px;font-weight:900;letter-spacing:.08em}
+.route-point-popup>strong{display:block;font-size:15px;line-height:1.25}
+.route-point-coords{margin-top:5px;color:var(--map-muted);font-size:10px;font-variant-numeric:tabular-nums}
+.route-point-viber,.route-point-rules{margin:9px 0 0;font-size:11px;line-height:1.45}
+.route-point-viber{padding:8px;border-radius:9px;background:#f4f0e8;color:#51412d}
+.route-point-rules{color:var(--map-muted)}
+.route-point-confirm{width:100%;margin-top:10px;background:var(--map-green);color:#fff;font-size:12px}
+.route-point-confirmed{margin-top:10px;padding:9px;border-radius:9px;background:#edf4e9;color:var(--map-green);font-weight:800;font-size:11px}
+.route-point-next{display:grid;gap:6px;margin-top:9px}
+.route-point-next a{display:block;padding:8px 10px;border:1px solid var(--map-stone);border-radius:9px;background:#fff;color:var(--map-green);text-decoration:none;font-size:11px;font-weight:800;text-align:center}
+@media(max-width:600px){.route-point-popup{max-width:min(260px,70vw)}.leaflet-popup-content{margin:11px 12px}}
