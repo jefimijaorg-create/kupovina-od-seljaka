@@ -647,15 +647,19 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
           if(customerNode)customerNode.textContent='ЦЕНА ЗА: '+customerName;
           for(const line of customerLines){
             const item=line.item,row=customerCard.querySelector('[data-delivery-item-card="'+item.id+'"]'),input=customerCard.querySelector('[data-delivery-qty="'+item.id+'"]');
-            const checked=item.stavka_cekirana===true,quantity=line.isDeferred?0:checked?Math.max(0,Number(item.isporucena_kolicina)||0)/(Number(line.packageSize)||1):input&&Number.isFinite(Number(input.value))?Math.max(0,Number(input.value)):Math.max(0,Number(line.availablePackages)||0);
-            const price=salePricePerPackage(item);
             if(line.isUnavailable)continue;
-            activeCount++;
-            if(line.hasDataIssue||price===null||!Number.isFinite(quantity)){known=false;continue;}
-            const amount=quantity*price;activeTotal+=amount;
-            if(checked){checkedCount++;checkedTotal+=amount;}
+            const orderedAmount=lineSaleValue(item);
+            if(orderedAmount===null||!Number.isFinite(orderedAmount)){known=false;continue}
+            activeTotal+=Math.max(0,orderedAmount);activeCount++;
+            const checked=item.stavka_cekirana===true;
+            if(checked){
+              const deliveredPackages=Math.max(0,Number(item.isporucena_kolicina)||0)/(Number(line.packageSize)||1);
+              const price=salePricePerPackage(item);
+              if(price===null||!Number.isFinite(deliveredPackages)){known=false;continue}
+              checkedTotal+=deliveredPackages*price;checkedCount++;
+            }
             const spec=row?.querySelector('[data-delivery-pack-spec]');
-            if(spec){const size=Number(line.packageSize)||1,unit=item.package_unit||'пак.';spec.textContent=quantity.toLocaleString('sr-RS')+' пак. ('+packageAmountLabel(quantity,size,unit)+') · '+money(price)+'/пак.';}
+            if(spec){const size=Number(line.packageSize)||1,unit=item.package_unit||'пак.',packages=input&&Number.isFinite(Number(input.value))?Math.max(0,Number(input.value)):Math.max(0,Number(line.availablePackages)||0),price=salePricePerPackage(item);spec.textContent=packages.toLocaleString('sr-RS')+' пак. ('+packageAmountLabel(packages,size,unit)+') · '+(price!==null?money(price)+'/пак.':'Цена није доступна');}
           }
           const totalNode=bottom.querySelector('[data-bottom-total]'),checkedNode=bottom.querySelector('[data-bottom-checked]'),countNode=bottom.querySelector('[data-bottom-count]'),diffNode=bottom.querySelector('[data-bottom-diff]'),pill=bottom.querySelector('[data-bottom-checked-pill]');
           if(totalNode)totalNode.textContent=money(known?activeTotal:null);if(checkedNode)checkedNode.textContent=money(known?checkedTotal:null);if(countNode)countNode.textContent=checkedCount+'/'+activeCount;
