@@ -6,7 +6,7 @@
 <meta name="description" content="Актуелна понуда домаћих производа из Велике Плане и околине. Изаберите паковање и количину и припремите поруџбину.">
 <meta name="theme-color" content="#174a32">
 <title>Наручи домаће из Велике Плане — понуда</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261129-14">
 <style>
 :root{--green:#174a32;--green2:#236b46;--mint:#edf5ed;--ink:#1c2a21;--muted:#657268;--line:#e0e8df;--paper:#f5f7f2}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
@@ -19,6 +19,10 @@
 @media(max-width:390px){.product{grid-template-columns:92px minmax(0,1fr);gap:10px;padding:10px}.photo,.photo-fallback{width:92px;height:104px}.product h3{font-size:14px}.hero{padding:18px 16px}.hero p{font-size:13px}}
 
 .pickup-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;padding:13px 15px;border:1.5px solid #c7d4c8;border-radius:16px;background:#fffdf9}.pickup-notice strong{display:block;color:var(--green);font-size:13px}.pickup-notice p{margin:4px 0 0;color:var(--muted);font-size:11px;line-height:1.4}.pickup-notice a{flex-shrink:0;padding:9px 12px;border-radius:10px;background:var(--green);color:#fff;text-decoration:none;font-size:11px;font-weight:900}
+.pickup-notice.is-unselected{position:sticky;top:0;z-index:15;border-color:#d97706;background:#fff8e8;box-shadow:0 5px 16px #17231b12}
+.pickup-notice.is-unselected strong{color:#92400e}.pickup-notice.is-unselected p{color:#78350f}
+.pickup-notice.is-selected{border-color:#86b99a;background:#effaf1}.qty button:disabled{opacity:.35;cursor:not-allowed}
+.order-lock-message{grid-column:1/-1;padding:10px 12px;border:1px dashed #d97706;border-radius:12px;background:#fff8e8;color:#92400e;font-size:11px;font-weight:800;line-height:1.45}
 </style>
 </head>
 <body>
@@ -35,10 +39,10 @@
   <p>Село производи. Ви наручујете. Ми достављамо!</p>
   <span class="hero-note">Изаберите производе, паковања и количине.</span>
  </section>
- <section class="pickup-notice" id="pickupNotice" aria-live="polite">
-  <div><strong id="pickupNoticeTitle">Место преузимања</strong><p id="pickupNoticeDetail">Пре куповине изабери место преузимања из активних пунктова.</p></div>
-  <a href="index.html#pickup-selection" id="pickupNoticeChange">Изабери место</a>
- </section>
+ <section class="pickup-notice is-unselected" id="pickupNotice" aria-live="polite">
+<div><strong id="pickupNoticeTitle">Прво изабери место преузимања</strong><p id="pickupNoticeDetail">Понуду можеш да разгледаш, али наручивање је доступно тек после потврде пункта.</p></div>
+<a href="index.html?open=delivery" id="pickupNoticeChange">Изабери место</a>
+</section>
  <section class="intro"><div><h2>Тренутна понуда</h2><p>Подаци и цене се учитавају директно из базе.</p></div></section>
  <div id="filters" class="filters" aria-label="Категорије"></div>
  <div id="status" class="status" role="status" aria-live="polite">Учитавање понуде из базе…</div>
@@ -47,7 +51,7 @@
 </main>
 <div class="basketbar">
  <div class="basket-info"><small>ТВОЈА КОРПА</small><strong id="basketCount">0 производа</strong><span id="basketTotal">0 дин.</span></div>
- <a id="basketLink" class="btn" href="index.html?open=cart" aria-disabled="true">Прегледај поруџбину →</a>
+ <a id="basketLink" class="btn" href="index.html?open=delivery" aria-disabled="true">Прегледај поруџбину →</a>
 </div>
 <script>
 const URL='https://kszkehxrcuagymlfowqj.supabase.co';
@@ -59,12 +63,14 @@ const money=n=>new Intl.NumberFormat('sr-RS',{maximumFractionDigits:2}).format(N
 const api=async path=>{const r=await fetch(URL+'/rest/v1/'+path,{headers,cache:'no-store'});if(!r.ok){const t=await r.text();throw Error('HTTP '+r.status+': '+t.slice(0,180))}return r.json()};
 function readState(){try{return JSON.parse(localStorage.getItem('seljaciState')||'{}')}catch{return {}}}
 function writeState(s){localStorage.setItem('seljaciState',JSON.stringify(s))}
+function hasConfirmedPickup(state=readState()){return !!(state.point&&state.point.id&&state.homePickupConfirmed);}
 function renderPickupNotice(){
- const state=readState(),title=document.getElementById('pickupNoticeTitle'),detail=document.getElementById('pickupNoticeDetail'),link=document.getElementById('pickupNoticeChange');
- const point=state.point;
+ const state=readState(),title=document.getElementById('pickupNoticeTitle'),detail=document.getElementById('pickupNoticeDetail'),link=document.getElementById('pickupNoticeChange'),notice=document.getElementById('pickupNotice');
+ const point=hasConfirmedPickup(state)?state.point:null;
+ notice?.classList.toggle('is-unselected',!point);notice?.classList.toggle('is-selected',!!point);
  if(point&&point.id){
   title.textContent='Место преузимања: '+(point.name||point.address||'Изабран пункт');
-  detail.textContent=[point.address,point.city].filter(Boolean).join(', ')||'Место је сачувано за твоју поруџбину.';
+  detail.textContent='Изабрано место је потврђено. Можеш да разгледаш понуду и припремиш поруџбину.';
   link.textContent='Промени место';
  }else{
   title.textContent='Пре него што наручиш, изабери место';
@@ -84,10 +90,15 @@ function updateBasket(){
  document.getElementById('basketCount').textContent=fmtQty(count)+' '+(count===1?'ставка':'ставки');
  document.getElementById('basketTotal').textContent=money(total);
  document.getElementById('headCount').textContent=fmtQty(count);
- document.getElementById('basketLink').setAttribute('aria-disabled',count>0?'false':'true');
+ const ready=count>0&&hasConfirmedPickup();
+ document.getElementById('basketLink').setAttribute('aria-disabled',ready?'false':'true');
+ document.getElementById('basketLink').textContent=hasConfirmedPickup()?'Прегледај поруџбину →':'Изабери место пре наручивања →';
+ document.getElementById('basketLink').href=hasConfirmedPickup()?'korpa.html':'index.html?open=delivery';
 }
 function changeQty(p,v,delta){
- const s=readState();s.cart=Array.isArray(s.cart)?s.cart:[];
+ const s=readState();
+ if(!hasConfirmedPickup(s)){alert('Пре наручивања прво изабери и потврди место преузимања.');location.href='index.html?open=delivery';return;}
+ s.cart=Array.isArray(s.cart)?s.cart:[];
  const id=cartId(p,v),step=v?1:Math.max(Number(p.order_step)||1,.001);
  const row=s.cart.find(x=>String(x.cartId||x.id)===id);
  if(delta>0){
@@ -111,6 +122,7 @@ function getFarmLabel(p,v){
  return '';
 }
 function render(){
+ const orderEnabled=hasConfirmedPickup();
  const visible=products.filter(p=>filter==='all'||categoryOf(p)===filter);
  document.getElementById('products').innerHTML=visible.map(p=>{
   const vs=variantsByProduct[p.id]||[];
@@ -129,9 +141,11 @@ function render(){
    const price=getOfferPrice(p,null),id=cartId(p,null);
    controls='<div class="base-buy"><div class="base-price">'+money(price)+' <small>/ '+esc(p.unit||'ком')+'</small></div><div class="qty"><button type="button" data-dec="'+esc(p.id)+'" aria-label="Смањи">−</button><b>'+fmtQty(quantity(id))+'</b><button type="button" data-inc="'+esc(p.id)+'" aria-label="Повећај">+</button></div></div>';
   }
-  return '<article class="product">'+image+'<div class="product-main"><h3>'+esc(p.name)+'</h3>'+desc+farm+'</div>'+controls+'</article>';
+  if(!orderEnabled)controls=controls.replace(/<button type="button" data-(inc|dec)=/g,'<button type="button" disabled data-$1=');
+  return '<article class="product">'+image+'<div class="product-main"><h3>'+esc(p.name)+'</h3>'+desc+farm+'</div>'+controls+(!orderEnabled?'<div class="order-lock-message">Погледај производ, али прво потврди место преузимања да би додао количину.</div>':'')+'</article>';
  }).join('')||'<div class="empty">У овој категорији тренутно нема активних производа.</div>';
  document.querySelectorAll('[data-inc],[data-dec]').forEach(btn=>btn.addEventListener('click',()=>{
+  if(!hasConfirmedPickup()){location.href='index.html?open=delivery';return;}
   const p=products.find(x=>String(x.id)===btn.dataset.inc||String(x.id)===btn.dataset.dec);
   if(!p)return;
   const v=(variantsByProduct[p.id]||[]).find(x=>String(x.id)===String(btn.dataset.v))||null;
@@ -177,6 +191,10 @@ async function load(){
  }
 }
 renderPickupNotice();load();updateBasket();
+</script>
+<script>
+window.addEventListener('pageshow',()=>{renderPickupNotice();updateBasket();render();});
+window.addEventListener('storage',()=>{renderPickupNotice();updateBasket();render();});
 </script>
 </body>
 </html>
