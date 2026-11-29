@@ -13,10 +13,10 @@
 <div class="search-card">
 <label for="routeSearch">Пронађи пункт у близини</label>
 <div class="search-row"><input id="routeSearch" type="search" placeholder="Упишите део града или адресу" autocomplete="off"><button id="searchButton" type="button" aria-label="Пронађи најближи пункт">⌕</button></div>
-<p id="searchStatus" role="status" aria-live="polite">Унеси локацију или изабери маркер на мапи.</p>
+<div class="location-actions"><button id="useMyLocation" type="button">◎ Користи моју локацију</button><span>Приближно растојање до најближег пункта</span></div>\n<p id="searchStatus" role="status" aria-live="polite">Унеси локацију или дозволи приступ тренутној локацији.</p>
 </div>
 </header>
 <div class="map-tools"><button id="showAll" type="button">↗ Прикажи целу руту</button><button id="togglePoints" type="button" aria-expanded="true">Пунктови ☰</button></div>
-<aside class="points-panel" id="pointsPanel"><div class="panel-head"><strong>Пунктови на рути</strong><span>11 места</span></div><div id="pointList" class="point-list"></div><p class="route-note">Приказан је редослед пунктова према координатама. Време и датум доставе потврђују се посебно.</p></aside>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="route-map.js"></script>
+<aside class="points-panel" id="pointsPanel"><div class="panel-head"><strong>Пунктови на рути</strong><span>18 тачака</span></div><div id="pointList" class="point-list"></div><p class="route-note">Редослед 18 пунктова је повезан правим сегментима између координата. Преузимање у Београду је на заједничким пунктовима у заказаној тури, 08:00–13:00. Нема доставе на кућну адресу нити уласка у зграде/станове. Нови пункт отварамо када има више заинтересованих.</p></aside>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="route-map.js?v=20261129-18"></script>
 </body></html>
