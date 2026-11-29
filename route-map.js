@@ -1,7 +1,10 @@
+import routePoints, { routePointPolicy } from './route-points.js';
+
 (() => {
 'use strict';
 
-// Jedini izvor podataka je namenski route-points.js modul.\nconst points = [...routePoints].sort((a,b)=>a.order-b.order);
+// Jedini izvor podataka je namenski route-points.js modul.
+const points = [...routePoints].sort((a,b)=>a.order-b.order);
 
 const map=L.map('routeMap',{scrollWheelZoom:true,zoomControl:true}).setView([44.807,20.456],12);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
