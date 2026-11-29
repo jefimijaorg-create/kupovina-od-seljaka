@@ -3355,3 +3355,7 @@ body.nd-workspace select:focus-visible{
  .nd-ops-delivery-panel .nd-stepper input{width:25px;height:38px;font-size:12px}
  .nd-ops-delivery-panel .nd-ops-delivery-item-title{max-width:100%}
 }
+
+.nd-ops-delivery-panel .nd-delivery-customer-card{display:block;padding:0;border:1px solid #d8ddd4;border-radius:14px;background:#fff;overflow:hidden}
+.nd-ops-delivery-panel .nd-delivery-customer-open{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:64px;padding:10px 12px;border:0;background:transparent;text-align:left;touch-action:manipulation}
+.nd-ops-delivery-panel .nd-delivery-customer-actions{padding:0 12px 10px}
