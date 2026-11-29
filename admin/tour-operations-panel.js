@@ -976,7 +976,18 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
             Object.assign(line.item,result.data);
           }
           const orderItems=state.items.filter(item=>String(item.porudzbina_id)===String(line.order.id));
-          if(orderItems.length&&orderItems.every(item=>item.stavka_cekirana===true)){
+          /* Завршетак купца: све стварно предате ставке су потврђене, а ставке
+             са нулом за ову туру (мањак/није преузето) не држе купца отвореним. */
+          const orderResolved=orderItems.length&&orderItems.every(item=>{
+            if(item.stavka_cekirana===true)return true;
+            if(item.status_stavke==='upitno')return true;
+            const deliveryQty=item.kolicina_za_isporuku;
+            const noDeliveryForTour=deliveryQty!==null&&deliveryQty!==undefined&&deliveryQty!==''&&Number.isFinite(Number(deliveryQty))&&Number(deliveryQty)<=0;
+            const deliveredQty=Math.max(0,Number(item.isporucena_kolicina)||0);
+            const deferredDone=Boolean(item.deferred_record_id);
+            return (noDeliveryForTour&&deliveredQty<=0.000001)||deferredDone;
+          });
+          if(orderResolved){
             const savedOrder=await client.from('porudzbine').update({
               dostava_obradjena:true,dostava_obradjena_at:new Date().toISOString()
             }).eq('id',line.order.id).eq('dostava_obradjena',false)
@@ -996,8 +1007,8 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
           button.disabled=true;
           input.disabled=true;
           card.querySelector('[data-delivery-item-card="'+itemId+'"]')?.classList.add('is-confirmed');
-          if(feedback)feedback.textContent='Предата количина је сачувана и потврђена.';
-          updateDeliveryAmounts();
+          if(feedback)feedback.textContent='Предата количина је сачувана. Купац је закључен за ову туру и неће се поново појавити као незавршен.';
+          await load();
         }catch(error){
           if(feedback)feedback.textContent='Потврда није завршена: '+(error.message||String(error));
           else showError(error);
