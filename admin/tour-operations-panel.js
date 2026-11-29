@@ -611,33 +611,25 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
           if(!group)continue;
           let sum=0,customerKnown=true;
           for(const line of group.lines){
-            if(line.isUnavailable)continue;
-            const input=card.querySelector('[data-delivery-qty="'+line.item.id+'"]');
             const lineAmountNode=card.querySelector('[data-delivery-line-amount="'+line.item.id+'"]');
-            const linePrice=salePricePerPackage(line.item);
-            const linePackages=input&&Number.isFinite(Number(input.value))?Number(input.value):line.availablePackages;
-            if(lineAmountNode)lineAmountNode.textContent=line.isUnavailable||linePrice===null||!Number.isFinite(linePackages)||linePackages<0?'—':money(linePackages*linePrice);
-            const size=Number(line.item.package_size||state.variants.find(variant=>String(variant.id)===String(line.item.variant_id))?.package_value);
-            const packages=line.isDeferred?0:linePackages;
-            if(line.hasDataIssue||!Number.isFinite(packages)||packages<0){if(line.hasDataIssue&&!line.isDeferred)customerKnown=false;continue}
-            if(packages>0){const price=salePricePerPackage(line.item);if(price===null)customerKnown=false;else sum+=packages*price}
+            const orderedTotal=lineSaleValue(line.item);
+            if(lineAmountNode){
+              const input=card.querySelector('[data-delivery-qty="'+line.item.id+'"]'),price=salePricePerPackage(line.item);
+              const packages=input&&Number.isFinite(Number(input.value))?Math.max(0,Number(input.value)):Math.max(0,Number(line.availablePackages)||0);
+              lineAmountNode.textContent=price===null||!Number.isFinite(packages)?'—':money(packages*price);
+            }
+            if(orderedTotal===null||!Number.isFinite(orderedTotal)){customerKnown=false;continue}
+            sum+=Math.max(0,orderedTotal);
           }
-          const nodes=card.querySelectorAll('[data-customer-charge]');for(const node of nodes)node.textContent=group.lines.length>0&&group.lines.every(line=>line.isUnavailable)?'НЕ ОБРАЧУНАВА СЕ':money(customerKnown?sum:null);
+          const nodes=card.querySelectorAll('[data-customer-charge]');for(const node of nodes)node.textContent=money(customerKnown?sum:null);
           card.querySelectorAll('[data-delivery-order-card]').forEach(orderCard=>{
             const orderId=String(orderCard.dataset.deliveryOrderCard),orderLines=group.lines.filter(line=>String(line.order.id)===orderId);
             let orderSum=0,orderKnown=true;
             for(const line of orderLines){
-              /* Наплата у достави прати количину која је тренутно предвиђена за предају,
-                 а не целу наручену вредност ставки које су означене као мањак. */
-              if(line.isUnavailable){orderKnown=false;continue;}
-              const input=orderCard.querySelector('[data-delivery-qty="'+line.item.id+'"]');
-              const packages=input&&Number.isFinite(Number(input.value))?Math.max(0,Number(input.value)):Math.max(0,Number(line.availablePackages)||0);
-              const deliverablePackages=line.isDeferred?0:packages;
-              if(line.hasDataIssue||!Number.isFinite(deliverablePackages)){orderKnown=false;continue;}
-              if(deliverablePackages<=0)continue;
-              const price=salePricePerPackage(line.item);
-              if(price===null){orderKnown=false;continue;}
-              orderSum+=deliverablePackages*price;
+              /* Поруџбина приказује пуну наручену цену; мањак мења предају, не цену наруџбине. */
+              const lineTotal=lineSaleValue(line.item);
+              if(lineTotal===null||!Number.isFinite(lineTotal)){orderKnown=false;continue}
+              orderSum+=Math.max(0,lineTotal);
             }
             const amount=orderCard.querySelector('[data-order-charge]');
             if(amount)amount.textContent=orderKnown?money(orderSum):'Није доступно';
@@ -927,6 +919,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
         if(!line||!input)return;
         if(line.item.status_stavke==='upitno'){if(feedback)feedback.textContent='Ова ставка је означена као УПИТНО и не може да се потврди у достави.';return;}
         const packages=Number(input.value);
+        let confirmationSaved=false;
         try{
           if(line.hasDataIssue)throw new Error('Постоји неусаглашеност у расподели. Ставка није потврђена.');
           if(!Number.isFinite(packages)||packages<0||packages>line.availablePackages+0.000001)
@@ -974,14 +967,20 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
               Object.assign(line.order,verify.data);
             }
           }
-          if(feedback)feedback.textContent='База је потврдила предату количину. Освежавам биланс…';
-          await load();
+          confirmationSaved=true;
+          button.classList.add('is-done');
+          button.textContent='✓';
+          button.disabled=true;
+          input.disabled=true;
+          card.querySelector('[data-delivery-item-card="'+itemId+'"]')?.classList.add('is-confirmed');
+          if(feedback)feedback.textContent='Предата количина је сачувана и потврђена.';
+          updateDeliveryAmounts();
         }catch(error){
           if(feedback)feedback.textContent='Потврда није завршена: '+(error.message||String(error));
           else showError(error);
         }finally{
           deliveryBusy=false;
-          if(button.isConnected){button.disabled=false;button.textContent='Понови потврду';}
+          if(button.isConnected){button.disabled=confirmationSaved;button.textContent=confirmationSaved?'✓':'Понови потврду';}
         }
       });
     });
