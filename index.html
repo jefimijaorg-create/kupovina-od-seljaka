@@ -147,6 +147,10 @@ body[data-page="home"] .pickup-start-card>small{display:block;margin-top:10px;co
 .home-map-point-drawer{padding:18px 16px 24px!important}.home-map-point-drawer .home-panel-head{align-items:flex-start}.home-map-point-info{padding:12px;border:1px solid #e2e8df;border-radius:15px;background:#fff}.home-map-point-info p{margin:7px 0;color:#536158;font-size:12px;line-height:1.55}.home-map-point-rules{display:grid;gap:7px;margin:12px 0;padding:12px;border-radius:13px;background:#edf7e9;color:#1b4332;font-size:12px}.home-map-point-rules strong{font-size:13px}.home-map-point-milk{padding-top:9px;border-top:1px solid #e5e7eb}.home-map-point-drawer .home-panel-next{margin-top:12px}
 @media(max-width:699px){.home-map-search{top:8px;left:10px;right:10px}.home-map-search-box{min-height:46px}.home-map-point-drawer{max-height:78dvh;overflow-y:auto}}
 @media(min-width:700px){.home-map-search{top:16px;left:18px;right:auto;width:min(440px,42vw)}#homeBottomSheet:has(.home-map-point-drawer){left:0;right:0;bottom:0;top:auto;width:100%;max-height:70dvh;border-radius:24px 24px 0 0;transform:translateY(105%)}#homeSheetLayer.visible #homeBottomSheet:has(.home-map-point-drawer){transform:translateY(0)}}
+
+/* Keep Leaflet zoom controls clear of the search field */
+#homePickupMap .leaflet-top.leaflet-left{top:62px}
+@media(min-width:700px){#homePickupMap .leaflet-top.leaflet-left{top:72px}}
 </style>
 <style>
 html,body{height:100%;margin:0}
