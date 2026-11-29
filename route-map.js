@@ -12,7 +12,7 @@ const points = [
   {name:'Правни факултет',lat:44.8074,lng:20.4728},
   {name:'Цвијићева',lat:44.8125,lng:20.4742},
   {name:'Владе Дивљана',lat:44.8089,lng:20.4751},
-  {name:'Богословија – по избору / круг код Владе Дивљана',lat:44.8128,lng:20.4825,optional:true},
+  {name:'Богословија – по избору, или круг код Владе Дивљана',lat:44.8128,lng:20.4825,optional:true},
   {name:'Вуков споменик',lat:44.8055,lng:20.4773},
   {name:'Зелени венац',lat:44.8147,lng:20.4575},
   {name:'Бранков мост',lat:44.8153,lng:20.4508},
@@ -40,6 +40,26 @@ const distanceKm=(a,b)=>{
   const x=Math.sin(dLat/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dLng/2)**2;
   return 2*R*Math.asin(Math.sqrt(x));
 };
+function pointPopup(p,i,confirmed=false){
+  const saved=confirmed?'<div class="route-point-confirmed">✓ Избор овог пункта је запамћен на овом уређају.</div>':'<button type="button" class="route-point-confirm" data-confirm-point="'+i+'">Потврди избор пункта</button>';
+  return '<div class="route-point-popup"><span class="route-point-kicker">ПУНКТ '+(i+1)+' ОД 18</span><strong>'+esc(p.name)+'</strong><div class="route-point-coords">Координате: '+p.lat.toFixed(4)+', '+p.lng.toFixed(4)+'</div><p class="route-point-viber">Тачно време доставе објављује се у Viber заједници тек када се прикупе све поруџбине и одреди где се иде и којим редоследом, односно рутом. До тада тачна сатница није позната.</p><p class="route-point-rules">Преузимање је на пункту у Београду. Нема доставе на кућну адресу нити уласка у зграде или станове.</p>'+saved+(confirmed?'<div class="route-point-next"><a href="ponuda.html">Погледај понуду</a><a href="korpa.html">Отвори корпу</a><a href="mesta-preuzimanja.html">Потврди пункт за поруџбину</a></div>':'')+'</div>';
+}
+function confirmPoint(i,marker){
+  const p=points[i],choice={id:'route-map-'+String(i+1).padStart(2,'0'),name:p.name,lat:p.lat,lng:p.lng,order:i+1};
+  try{
+    const state=JSON.parse(localStorage.getItem('seljaciState')||'{}');
+    state.selectedRoutePoint=choice;
+    state.routePointConfirmed=true;
+    localStorage.setItem('seljaciState',JSON.stringify(state));
+    marker.setPopupContent(pointPopup(p,i,true));
+    marker.openPopup();
+    status.textContent='Избор пункта '+(i+1)+': '+p.name+' је запамћен. За поруџбину потврди доступан пункт у кораку преузимања.';
+  }catch(error){
+    status.textContent='Избор је приказан, али прегледач није дозволио локално памћење. Настави ка избору пункта за поруџбину.';
+    marker.setPopupContent(pointPopup(p,i,true));
+    marker.openPopup();
+  }
+}
 function selectPoint(i,zoom=true){
   selected=i;
   const p=points[i];
@@ -52,9 +72,13 @@ function renderList(){
   list.querySelectorAll('[data-point]').forEach(b=>b.addEventListener('click',()=>selectPoint(Number(b.dataset.point))));
 }
 points.forEach((p,i)=>{
-  const marker=L.marker([p.lat,p.lng]).addTo(map).bindPopup('<strong>'+esc(p.name)+'</strong><br><small>Пункт '+(i+1)+' од 18'+(p.optional?' · опциони пункт':'')+'</small>');
+  const marker=L.marker([p.lat,p.lng]).addTo(map).bindPopup(pointPopup(p,i),{maxWidth:310});
   markers.push(marker);
-  marker.on('click',()=>{selected=i;renderList()});
+  marker.on('popupopen',()=>{
+    const button=marker.getPopup().getElement()?.querySelector('[data-confirm-point]');
+    if(button)button.addEventListener('click',()=>confirmPoint(i,marker),{once:true});
+  });
+  marker.on('click',()=>{selected=i;renderList();status.textContent='Отворен је пункт '+(i+1)+' од 18. Прочитај услове и потврди избор у прозору пункта.'});
 });
 function showAll(){map.fitBounds(routeLine.getBounds().pad(.2));selected=-1;renderList();}
 function nearestTo(location){
