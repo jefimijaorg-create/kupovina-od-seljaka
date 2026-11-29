@@ -544,9 +544,15 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
           },0);
           const orderPhone=String(order.telefon||customer?.telefon||''),orderViber=orderPhone?'<button type="button" class="nd-ops-delivery-viber" data-delivery-viber-order="'+esc(order.id)+'">Viber</button>':'';
           const buyerName=customer?.ime_prezime||('Купац #'+(order.kupac_id??'—'));
+          const orderAllocations=state.procurementAllocations.filter(a=>orderItems.some(item=>productPairKey(item)===productPairKey(a)));
+          const orderPicked=orderAllocations.reduce((sum,a)=>sum+Math.max(0,Number(a.preuzeto_pakovanja)||0),0),orderConfirmed=orderAllocations.reduce((sum,a)=>sum+Math.max(0,Number(a.potvrdjeno_pakovanja)||0),0);
+          const orderReady=orderItems.filter(item=>Number(item.isporucena_kolicina)>0||item.stavka_cekirana===true).length;
+          const orderStageHtml='<div class="nd-ops-delivery-flow" aria-label="Ток поруџбине"><div class="nd-ops-delivery-flow-step '+(orderPicked>0?'is-done':'')+'"><b>1</b><span>Преузимање</span><small>'+vehicleQty(orderPicked)+' / '+vehicleQty(orderConfirmed)+' пак.</small></div><div class="nd-ops-delivery-flow-step '+(orderReady>0?'is-done':'')+'"><b>2</b><span>Паковање</span><small>'+orderItems.length+' ставки</small></div><div class="nd-ops-delivery-flow-step '+(orderReady===orderItems.length&&orderItems.length>0?'is-done':'')+'"><b>3</b><span>Предаја</span><small>'+orderReady+'/'+orderItems.length+'</small></div><div class="nd-ops-delivery-flow-step '+(order.dostava_obradjena===true?'is-done':'')+'"><b>4</b><span>Евиденција</span><small>'+(order.dostava_obradjena===true?'Сачувано':'У току')+'</small></div></div>';
           return '<section class="nd-ops-delivery-order-card" data-delivery-order-card="'+esc(order.id)+'"><header class="nd-ops-delivery-order-head"><div class="nd-ops-delivery-order-buyer"><strong>'+esc(buyerName)+'</strong><small>#'+esc(order.id)+(orderPhone?' · '+esc(phoneDisplay(orderPhone)):'')+'</small><small>'+orderItems.length+' '+(orderItems.length===1?'ставка':orderItems.length>=2&&orderItems.length<=4?'ставке':'ставки')+'</small></div><div class="nd-ops-delivery-order-head-actions">'+orderViber+'</div></header>'+
+            orderStageHtml+
             (order.adresa_dostave?'<small class="nd-ops-delivery-order-address">Адреса: '+esc(order.adresa_dostave)+'</small>':'')+
-            '<div class="nd-ops-delivery-items">'+(rows||'<small>Нема ставки у поруџбини.</small>')+'</div><footer class="nd-ops-delivery-order-payment"><span>УКУПНО ЗА НАПЛАТУ</span><strong class="nd-ops-delivery-total-value nd-ops-delivery-order-charge" data-order-charge="'+esc(order.id)+'">'+money(orderSaleKnown?orderSale:null)+'</strong></footer></section>';
+            '<div class="nd-ops-delivery-items">'+(rows||'<small>Нема ставки у поруџбини.</small>')+'</div><footer class="nd-ops-delivery-order-payment"><span>УКУПНО ЗА НАПЛАТУ</span><strong class="nd-ops-delivery-total-value nd-ops-delivery-order-charge" data-order-charge="'+esc(order.id)+'">'+money(orderSaleKnown?orderSale:null)+'</strong></footer>'+
+            '<section class="nd-ops-delivery-handover" data-delivery-handover="'+esc(order.id)+'"><label>Начин наплате<select data-delivery-payment-method="'+esc(order.id)+'"><option value="gotovina">Готовина</option><option value="uplata_racun">Уплата / Рачун</option></select></label><button type="button" data-delivery-record-handover="'+esc(order.id)+'" '+(order.dostava_obradjena===true?'':'disabled')+'>'+(order.dostava_obradjena===true?'Евидентирај предају купцу':'Потврди све ставке пре евидентирања')+'</button><small data-handover-feedback role="status">'+(order.dostava_obradjena===true?'Предаја ставки је сачувана. Изабери начин наплате и евидентирај купца.':'Предаја се евидентира након потврде ставки.')+'</small></section></section>';
         }).join('');
         deliverySaveGroups.set(groupKey,{orders,lines:descriptors});
         const status=hasIssue?'Провери податке':checkedLines===0?'Чека потврду':checkedLines===totalLines?'Све ставке потврђене':'Делимично потврђено';
@@ -789,6 +795,26 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
     compactOpsHead?.querySelector('[data-back]')?.addEventListener('click',onBack);
     compactOpsHead?.querySelector('[data-open-report]')?.addEventListener('click',()=>{if(activeTab==='report')return;returnFromReport=activeTab;activeTab='report';render();});
     shell.querySelector('[data-report-print]')?.addEventListener('click',()=>window.print());
+    shell.querySelectorAll('[data-delivery-record-handover]').forEach(button=>button.addEventListener('click',async()=>{
+      if(deliveryBusy||button.disabled||state.tour.status!=='processing')return;
+      const orderId=String(button.dataset.deliveryRecordHandover),order=state.orders.find(row=>String(row.id)===orderId),section=button.closest('[data-delivery-handover]'),select=section?.querySelector('[data-delivery-payment-method]'),feedback=section?.querySelector('[data-handover-feedback]');
+      if(!order||!select||!feedback)return;
+      const lines=state.items.filter(item=>String(item.porudzbina_id)===orderId),unresolved=lines.filter(item=>item.stavka_cekirana!==true&&item.status_stavke!=='upitno'&&!(Number(item.kolicina_za_isporuku)<=0&&Number(item.isporucena_kolicina)<=0)&&!item.deferred_record_id);
+      if(unresolved.length){feedback.textContent='Још '+unresolved.length+' ставки није потврђено. Прво евидентирај предају сваке ставке.';return;}
+      if(!['gotovina','uplata_racun'].includes(select.value)){feedback.textContent='Изабери начин наплате.';return;}
+      const modeLabel=select.value==='gotovina'?'Готовина':'Уплата / Рачун',already=String(order.napomena||''),stamp=new Date().toLocaleString('sr-RS'),noteEntry='[Предаја евидентирана · '+stamp+' · '+modeLabel+']';
+      if(already.includes('[Предаја евидентирана ·')){feedback.textContent='Предаја и начин наплате већ су евидентирани у напомени поруџбине.';return;}
+      const amount=lines.reduce((sum,item)=>{if(item.status_stavke==='upitno'||item.deferred_record_id)return sum;const size=Number(item.package_size)||Number(variantMap.get(item.variant_id)?.package_value)||1,packs=Math.max(0,Number(item.isporucena_kolicina)||0)/size,price=salePricePerPackage(item);return price!==null&&Number.isFinite(packs)?sum+packs*price:sum;},0);
+      deliveryBusy=true;button.disabled=true;button.textContent='ЧУВАМ…';feedback.textContent='Чувам евиденцију предаје и начина наплате…';
+      try{
+        const update={dostava_obradjena:true,dostava_obradjena_at:new Date().toISOString(),napomena:(already?already+'\n':'')+noteEntry};
+        if(select.value==='gotovina'){const paid=Math.max(0,Number(order.naplaceno)||0);update.naplaceno=Number((paid+amount).toFixed(2));}
+        const result=await client.from('porudzbine').update(update).eq('id',order.id).select('id,dostava_obradjena,dostava_obradjena_at,napomena,naplaceno').maybeSingle();
+        if(result.error)throw result.error;if(!result.data||result.data.dostava_obradjena!==true||!String(result.data.napomena||'').includes(noteEntry))throw new Error('База није потврдила евиденцију предаје.');
+        Object.assign(order,result.data);feedback.textContent='Предаја купцу је евидентирана · '+modeLabel+' · '+money(amount);await load();
+      }catch(error){feedback.textContent='Није сачувано: '+(error.message||String(error));}
+      finally{deliveryBusy=false;if(button.isConnected){button.disabled=order.dostava_obradjena!==true;button.textContent='Евидентирај предају купцу';}}
+    }));
     shell.querySelectorAll('[data-pickup-save]').forEach(button=>button.addEventListener('click',async()=>{
       if(deliveryBusy||button.disabled||state.tour.status!=='processing')return;
       const id=String(button.dataset.pickupSave),allocation=state.procurementAllocations.find(row=>String(row.id)===id),input=shell.querySelector('[data-pickup-qty="'+id+'"]'),feedback=button.closest('[data-pickup-allocation]')?.querySelector('[data-pickup-feedback]');
