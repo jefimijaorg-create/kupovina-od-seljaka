@@ -653,12 +653,18 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
           const customerName=customerCard?.dataset.deliveryCustomerName||'Купац није изабран';
           const customerNode=bottom.querySelector('[data-bottom-customer]');
           if(customerNode)customerNode.textContent='ЦЕНА ЗА: '+customerName;
-          (customerCard?customerCard.querySelectorAll('.nd-ops-delivery-item.is-active'):[]).forEach(row=>{
-            activeCount++;const id=String(row.dataset.deliveryItemCard||''),input=row.querySelector('[data-delivery-qty]'),line=customerLines.find(entry=>String(entry.item.id)===id),quantity=input&&Number.isFinite(Number(input.value))?Math.max(0,Number(input.value)):0,price=line?salePricePerPackage(line.item):null,amount=price!==null?quantity*price:0;
-            if(quantity>0&&price===null)known=false;activeTotal+=amount;
-            const spec=row.querySelector('[data-delivery-pack-spec]');if(spec&&line){const size=Number(line.packageSize)||1,unit=line.item.package_unit||'пак.';spec.textContent=quantity.toLocaleString('sr-RS')+' пак. ('+packageAmountLabel(quantity,size,unit)+') · '+(price!==null?money(price)+'/пак.':'Цена није доступна');}
-            if(row.classList.contains('is-confirmed')){checkedCount++;checkedTotal+=amount;}
-          });
+          for(const line of customerLines){
+            const item=line.item,row=customerCard.querySelector('[data-delivery-item-card="'+item.id+'"]'),input=customerCard.querySelector('[data-delivery-qty="'+item.id+'"]');
+            const checked=item.stavka_cekirana===true,quantity=line.isDeferred?0:checked?Math.max(0,Number(item.isporucena_kolicina)||0)/(Number(line.packageSize)||1):input&&Number.isFinite(Number(input.value))?Math.max(0,Number(input.value)):Math.max(0,Number(line.availablePackages)||0);
+            const price=salePricePerPackage(item);
+            if(line.isUnavailable)continue;
+            activeCount++;
+            if(line.hasDataIssue||price===null||!Number.isFinite(quantity)){known=false;continue;}
+            const amount=quantity*price;activeTotal+=amount;
+            if(checked){checkedCount++;checkedTotal+=amount;}
+            const spec=row?.querySelector('[data-delivery-pack-spec]');
+            if(spec){const size=Number(line.packageSize)||1,unit=item.package_unit||'пак.';spec.textContent=quantity.toLocaleString('sr-RS')+' пак. ('+packageAmountLabel(quantity,size,unit)+') · '+money(price)+'/пак.';}
+          }
           const totalNode=bottom.querySelector('[data-bottom-total]'),checkedNode=bottom.querySelector('[data-bottom-checked]'),countNode=bottom.querySelector('[data-bottom-count]'),diffNode=bottom.querySelector('[data-bottom-diff]'),pill=bottom.querySelector('[data-bottom-checked-pill]');
           if(totalNode)totalNode.textContent=money(known?activeTotal:null);if(checkedNode)checkedNode.textContent=money(known?checkedTotal:null);if(countNode)countNode.textContent=checkedCount+'/'+activeCount;
           const difference=Math.max(0,activeTotal-checkedTotal),complete=known&&activeCount>0&&checkedCount===activeCount&&Math.abs(difference)<0.005;
