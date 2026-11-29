@@ -302,7 +302,7 @@ function saveHomeProposal(){
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeHomePanel();});
 </script>
-<script src="app.js?v=20261129-11"></script>
+<script src="app.js?v=20261129-12"></script>
 <script>const openPanel=new URLSearchParams(location.search).get("open");if(["delivery","products","cart"].includes(openPanel))showHomePanel(openPanel);</script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script type="module">
@@ -321,6 +321,7 @@ import routePoints,{routePointPolicy} from './route-points.js';
  const updateOrderButton=()=>{order.hidden=!cartHasItems();choose.disabled=!canChoose();order.disabled=!canChoose();};
  function focusPoint(p,i,openPopup=true){
    active={point:p,index:i};
+   if(typeof window.homeMapPreviewPoint==='function')window.homeMapPreviewPoint({id:p.id,slug:p.slug,name:p.name,lat:p.lat,lng:p.lng,order:p.order});
    markers.forEach((m,j)=>m.setIcon(icon(j===i,j+1)));
    kicker.textContent='ПРЕГЛЕД ПУНКТА · '+(i+1)+' / '+points.length;
    name.textContent=p.name;
@@ -344,7 +345,7 @@ import routePoints,{routePointPolicy} from './route-points.js';
  choose.addEventListener('click',()=>{if(active&&typeof window.homeMapChoosePoint==='function')window.homeMapChoosePoint(active.point,'products');});
  order.addEventListener('click',()=>{if(active&&typeof window.homeMapChoosePoint==='function')window.homeMapChoosePoint(active.point,'order');});
  const saved=JSON.parse(localStorage.getItem('seljaciState')||'{}');
- if(saved.point?.id){const idx=points.findIndex(p=>String(p.id)===String(saved.point.id));if(idx>=0)focusPoint(points[idx],idx,false);}
+ if(saved.point?.id){const previewId=saved.mapPreviewPoint?.id||saved.point?.id;const idx=points.findIndex(p=>String(p.id)===String(previewId));if(idx>=0)focusPoint(points[idx],idx,false);}
  window.addEventListener('homePickupReady',updateOrderButton);
  updateOrderButton();
  setTimeout(()=>map.invalidateSize(),180);
