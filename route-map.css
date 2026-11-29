@@ -141,3 +141,28 @@ button:disabled{opacity:.55;cursor:wait}
   .point-list{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:reduce){.points-panel{transition:none}}
+
+
+/* Mobile corrective layout: keep controls in separate, readable zones. */
+@media(max-width:600px){
+  .map-top{right:10px;left:10px;width:auto;max-width:none}
+  .search-card{width:100%;overflow:visible}
+  .location-actions{display:flex;flex-wrap:wrap;align-items:center}
+  .location-actions span{display:none!important}
+  #searchStatus{display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  .map-tools{
+    top:calc(var(--map-safe-top) + 208px);left:10px;right:10px;
+    flex-direction:row;justify-content:flex-end;align-items:center;
+    flex-wrap:wrap;pointer-events:none
+  }
+  .map-tools button{pointer-events:auto;white-space:nowrap}
+  .points-panel{max-height:25vh}
+  .points-panel.collapsed{display:none}
+  .leaflet-top.leaflet-left{top:calc(var(--map-safe-top) + 260px);left:10px}
+  .leaflet-top.leaflet-right{top:calc(var(--map-safe-top) + 260px);right:10px}
+}
+@media(max-width:370px){
+  .map-tools{top:calc(var(--map-safe-top) + 220px)}
+  .map-tools button{font-size:9px;padding:6px 8px}
+  .leaflet-top.leaflet-left,.leaflet-top.leaflet-right{top:calc(var(--map-safe-top) + 270px)}
+}
