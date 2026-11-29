@@ -317,12 +317,19 @@ import routePoints from './route-points.js';
    window.homeMapPreviewPoint?.(p);
    const title=document.getElementById('homeMapPointTitle');
    const tour=document.getElementById('homeMapPointTour');
+   const canSelect=()=>typeof window.homeMapCanChoosePoint==='function'&&window.homeMapCanChoosePoint(p.id);
    if(title)title.textContent='Пункт '+p.order+' · '+p.name;
-   if(tour)tour.textContent='Оквирна дестинација у рути. Тачан термин објављује се у Viber заједници.';
+   if(tour)tour.textContent=canSelect()?'Тачан термин преузимања објављује се у Viber заједници након прикупљања поруџбина и одређивања тока руте.':'Ова локација је приказана на рути, али тренутно није у пунктовима објављене туре.';
    const confirm=document.getElementById('homeMapConfirmPoint');
-   if(confirm){confirm.disabled=false;confirm.textContent='Потврди пункт → Погледај производе';confirm.onclick=()=>{
-     const ok=window.homeMapChoosePoint?.(p,'products');
-     if(!ok){confirm.disabled=true;confirm.textContent='Пункт није у објављеној тури';}
+   const updateAvailability=()=>{
+     if(!confirm)return;
+     const available=canSelect();
+     confirm.disabled=!available;
+     confirm.textContent=available?'Потврди пункт → Погледај производе':'Пункт није у објављеној тури';
+   };
+   if(confirm){updateAvailability();window.addEventListener('homePickupReady',updateAvailability,{once:true});confirm.onclick=()=>{
+     if(!canSelect()){updateAvailability();return;}
+     window.homeMapChoosePoint(p,'products');
    };}
    showHomePanel('point');
  };
