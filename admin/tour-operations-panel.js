@@ -1,6 +1,6 @@
 /*
  * NARUČI DOMAĆE — TOUR OPERATIONS PANEL
- * Version: 1.5.93
+ * Version: 1.5.94
  * Updated: 2026-11-29
  * Delivery: stops, customer drill-down, handover cards and checked-only charging split into focused modules.
  * Description: Delivery views and stock/charge logic split into focused modules; existing Supabase workflow retained.
@@ -20,9 +20,9 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
   const client = core.client;
   const [deliveryStopsModule, deliveryCustomersModule, deliveryCustomerCardModule, deliveryStockModule] = await Promise.all([
     import('/admin/delivery-stops.js?v=1.0.1'),
-    import('/admin/delivery-customers.js?v=1.0.1'),
+    import('/admin/delivery-customers.js?v=1.0.2'),
     import('/admin/delivery-customer-card.js?v=1.0.1'),
-    import('/admin/delivery-stock-sync.js?v=1.0.1')
+    import('/admin/delivery-stock-sync.js?v=1.0.2')
   ]);
   const role = core.getState().role;
   const canReadProducts = ['admin','super_admin'].includes(role);
@@ -775,7 +775,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
       const deliveryTabs='<nav class="nd-ops-delivery-tabs" aria-label="Ток доставе"><button type="button" data-delivery-view="pickup" aria-pressed="'+(deliveryView==='pickup'?'true':'false')+'" class="'+(deliveryView==='pickup'?'is-active':'')+'">1. Преузимање</button><button type="button" data-delivery-view="routes" aria-pressed="'+(deliveryView==='routes'?'true':'false')+'" class="'+(deliveryView==='routes'?'is-active':'')+'">2. Предаја купцу</button><button type="button" data-delivery-view="vehicle" aria-pressed="'+(deliveryView==='vehicle'?'true':'false')+'" class="'+(deliveryView==='vehicle'?'is-active':'')+'">У возилу</button></nav>';
       if(deliveryView==='pickup')body=pickupHtml;else if(deliveryView==='vehicle')body=pickupAlertHtml+vehicleHtml;
       body=deliveryTabs+body;
-      if(deliveryView==='routes'&&selectedDeliveryPointId!==null&&selectedDeliveryCustomerGroupKey!==null)body+='<div class="nd-delivery-bottom-bar" data-delivery-bottom-bar role="status" aria-live="polite"><div class="nd-delivery-bottom-inner"><div class="nd-bottom-diff" data-bottom-diff>Нештиклирано: —</div><div class="nd-bottom-stat-group"><div class="nd-bottom-pill is-checked" data-bottom-checked-pill><span class="nd-bottom-pill-label">ШТИКЛИРАНО (<span data-bottom-count>0/0</span>)</span><strong class="nd-bottom-pill-value" data-bottom-checked>0 дин.</strong></div><div class="nd-bottom-pill"><span class="nd-bottom-pill-label" data-bottom-customer>УКУПНО</span><strong class="nd-bottom-pill-value" data-bottom-total>0 дин.</strong></div></div></div></div>';
+      if(deliveryView==='routes'&&selectedDeliveryPointId!==null&&selectedDeliveryCustomerGroupKey!==null&&(()=>{const ids=selectedWork?.pointOrders.filter(order=>String(order.kupac_id??'unknown-'+order.id)===String(selectedDeliveryCustomerGroupKey).split(':').slice(1).join(':')).map(order=>String(order.id))||[];return state.items.some(item=>ids.includes(String(item.porudzbina_id))&&item.stavka_cekirana!==true&&item.status_stavke!=='upitno'&&!state.deferredDeliveries.some(row=>String(row.originalna_stavka_id)===String(item.id)&&['nova','odlozeno'].includes(String(row.status)))&&(pickupByItem.get(String(item.id))||[]).some(row=>Number(row.quantity)>0));})())body+='<div class="nd-delivery-bottom-bar" data-delivery-bottom-bar role="status" aria-live="polite"><div class="nd-delivery-bottom-inner"><div class="nd-bottom-diff" data-bottom-diff>Нештиклирано: —</div><div class="nd-bottom-stat-group"><div class="nd-bottom-pill is-checked" data-bottom-checked-pill><span class="nd-bottom-pill-label">ШТИКЛИРАНО (<span data-bottom-count>0/0</span>)</span><strong class="nd-bottom-pill-value" data-bottom-checked>0 дин.</strong></div><div class="nd-bottom-pill"><span class="nd-bottom-pill-label" data-bottom-customer>УКУПНО</span><strong class="nd-bottom-pill-value" data-bottom-total>0 дин.</strong></div></div></div></div>';
       if(deliveryView==='routes'&&selectedDeliveryPointId===null)body+='<button type="button" class="nd-ops-calculator-launch" data-calculator-open>⌗ Калкулатор</button>'+
         '<div class="nd-ops-calculator-overlay" data-calculator-overlay hidden><section class="nd-ops-calculator" role="dialog" aria-modal="true" aria-labelledby="ndCalculatorTitle">'+
         '<header><strong id="ndCalculatorTitle">Калкулатор</strong><button type="button" data-calculator-close aria-label="Затвори">×</button></header>'+
