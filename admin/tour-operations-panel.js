@@ -179,7 +179,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
     }
     if (token !== loadToken || disposed) return;
     render();
-    if(preservedDeliveryScroll!==null) requestAnimationFrame(()=>window.scrollTo({top:preservedDeliveryScroll,behavior:'instant'}));
+    if(preservedDeliveryScroll!==null) requestAnimationFrame(()=>window.scrollTo({top:preservedDeliveryScroll,behavior:'auto'}));
   };
   /* КАЛКУЛАТОР ДОСТАВЕ — САМОСТАЛАН ОБРАЧУН, БЕЗ УПИСА У БАЗУ */
   function calculateDeliveryExpression(source) {
@@ -959,9 +959,9 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
             if(saved.error)throw saved.error;
             if(!saved.data||saved.data.kolicina_za_isporuku===null||Math.abs(Number(saved.data.kolicina_za_isporuku)-quantity)>0.000001)throw new Error('Количина није потврђена у бази.');
             Object.assign(line.item,saved.data);
-            const status=cardFeedback(input,'Количина је сачувана.');
+            const status=input.closest('.nd-ops-delivery-customer')?.querySelector('[data-delivery-feedback]');
             if(status)status.textContent='Количина је сачувана.';
-          }catch(error){const status=cardFeedback(input,'');if(status)status.textContent='Количина није сачувана: '+(error.message||String(error));}
+          }catch(error){const status=input.closest('.nd-ops-delivery-customer')?.querySelector('[data-delivery-feedback]');if(status)status.textContent='Количина није сачувана: '+(error.message||String(error));}
           finally{deliveryBusy=false;input.disabled=false;}
         });
       });
