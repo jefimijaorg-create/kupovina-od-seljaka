@@ -128,6 +128,8 @@ function initLandingPickup(points){
     }
     return true;
   };
+  window.homeMapCanChoosePoint=id=>points.some(p=>String(p.id)===String(id));
+  window.dispatchEvent(new Event('homePickupReady'));
   if(state.point&&points.some(p=>String(p.id)===String(state.point.id))){
     chosen=points.find(p=>String(p.id)===String(state.point.id));
     input.value=label(chosen);
