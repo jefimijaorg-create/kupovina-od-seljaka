@@ -598,7 +598,7 @@ function renderCart(){
         save();
         location.href='potvrdi.html';
       }else{
-        location.href='mapa.html';
+        location.href='index.html?open=delivery';
       }
     };
   }
@@ -634,6 +634,10 @@ function initConfirm(){
     return;
   }
 
+  if(!state.point?.id){
+    location.replace('index.html?open=delivery');
+    return;
+  }
   const summary=document.getElementById('deliverySummary');
   if(summary){
     if(state.delivery==='punkt'){
