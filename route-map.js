@@ -24,7 +24,7 @@ const distanceKm=(a,b)=>{
   return 2*R*Math.asin(Math.sqrt(x));
 };
 function pointPopup(p,i,confirmed=false){
-  const saved=confirmed?'<div class="route-point-confirmed">✓ Избор овог пункта је запамћен на овом уређају.</div>':'<button type="button" class="route-point-confirm" data-confirm-point="'+i+'">Потврди избор пункта</button>';
+  const saved=confirmed?'<div class="route-point-confirmed">✓ Избор овог пункта је запамћен на овом уређају.</div>':'<button type="button" class="route-point-confirm" data-confirm-point="'+i+'">ИЗАБЕРИ ОВАЈ ПУНКТ</button>';
   return '<div class="route-point-popup"><span class="route-point-kicker">ПУНКТ '+(i+1)+' ОД 18</span><strong>'+esc(p.name)+'</strong><div class="route-point-coords">Координате: '+p.lat.toFixed(4)+', '+p.lng.toFixed(4)+'</div><p class="route-point-viber">'+esc(routePointPolicy.exactTimeNotice)+' До тада тачна сатница није позната.</p><p class="route-point-rules">'+esc(routePointPolicy.pickupRules)+'</p>'+saved+(confirmed?'<div class="route-point-next"><a href="ponuda.html">Погледај понуду</a><a href="korpa.html">Отвори корпу</a><a href="mesta-preuzimanja.html">Потврди пункт за поруџбину</a></div>':'')+'</div>';
 }
 function confirmPoint(i,marker){
@@ -46,9 +46,9 @@ function confirmPoint(i,marker){
 function selectPoint(i,zoom=true){
   selected=i;
   const p=points[i];
-  markers[i].openPopup();
   if(zoom)map.setView([p.lat,p.lng],15,{animate:true});
   renderList();
+  confirmPoint(i,markers[i]);
 }
 function renderList(){
   list.innerHTML=points.map((p,i)=>'<button type="button" class="point-button '+(i===selected?'active':'')+'" data-point="'+i+'"><span class="point-number">'+(i+1)+'</span><span class="point-copy"><strong>'+esc(p.name)+'</strong><small>'+p.lat.toFixed(4)+', '+p.lng.toFixed(4)+'</small></span></button>').join('');
