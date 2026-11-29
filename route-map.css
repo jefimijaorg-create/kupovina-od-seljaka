@@ -237,3 +237,27 @@ button:disabled{opacity:.55;cursor:wait}
   .leaflet-popup-content-wrapper{max-height:calc(100dvh - 235px)}
   .leaflet-popup-content{max-height:calc(100dvh - 255px)}
 }
+
+/* Keep the Leaflet popup anchored by JS, then dock only its open mobile element. */
+@media(max-width:768px){
+  .leaflet-popup.route-mobile-sheet{
+    position:fixed!important;
+    left:8px!important;right:8px!important;top:auto!important;
+    bottom:calc(var(--map-safe-bottom) + 10px)!important;
+    width:auto!important;max-width:none!important;
+    margin:0!important;
+    transform:none!important;
+    z-index:1200!important;
+  }
+  .leaflet-popup.route-mobile-sheet .leaflet-popup-content-wrapper{
+    width:100%;max-width:none;max-height:min(45dvh,390px);
+    overflow:hidden;border-radius:17px;
+  }
+  .leaflet-popup.route-mobile-sheet .leaflet-popup-content{
+    width:auto!important;max-width:none!important;
+    max-height:calc(min(45dvh,390px) - 20px);
+    overflow-y:auto;overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    overflow-wrap:anywhere;
+  }
+}
