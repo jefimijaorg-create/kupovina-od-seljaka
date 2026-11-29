@@ -109,6 +109,13 @@ body[data-page="home"] .pickup-start-card>small{display:block;margin-top:10px;co
 .home-route-marker.active{background:#d97706;width:35px;height:35px;z-index:999!important}
 @media(min-width:520px){.home-map-point-actions{grid-template-columns:1fr 1fr}}
 </style>
+<style>
+html,body{height:100%;margin:0}
+body[data-page="home"] .app-shell{width:100%;max-width:none;height:100vh;height:100dvh;margin:0;border:0;border-radius:0}
+body[data-page="home"] .app-main.home-map-only{padding:0!important;margin:0;overflow:hidden;flex:1;min-height:0;background:#e7eee5}
+body[data-page="home"] #homePickupMap{width:100%;height:100%;min-height:0;border:0;border-radius:0;background:#e7eee5;z-index:0}
+@media(min-width:700px){body[data-page="home"] .app-shell{height:100vh;height:100dvh;border:0;border-radius:0}body[data-page="home"] .home-bottom-nav{border-radius:0}}
+</style>
 </head>
 <body data-page="home" class="h-full">
 <div class="app-shell">
@@ -122,69 +129,8 @@ body[data-page="home"] .pickup-start-card>small{display:block;margin-top:10px;co
 </header>
 <nav class="site-tabs" aria-label="Главна навигација"><a class="active" href="index.html">Почетна</a><a href="mesta-preuzimanja.html">Пунктови</a><a href="ruta-dostave.html">Рута доставе</a><a href="ponuda.html">Производи</a><a href="dostava-kupci.html">Достава</a><a href="o-projektu.html">О пројекту</a></nav>
 
-<main class="app-main" id="homeMain">
-<div class="p-4 space-y-4">
-  <section class="home-intro home-hero">
-    <div class="home-kicker">🌿 НАРУЧИ ДОМАЋЕ · ИЗ ВЕЛИКЕ ПЛАНЕ</div>
-    <h1>Домаће од произвођача до тебе.</h1>
-    <p>Произвођачи припремају своје производе, а ми организујемо преузимање и доставу.</p>
-  </section>
-
-  <section class="pickup-start-card" id="pickup-selection" aria-labelledby="pickupStartTitle">
-    <div class="pickup-start-kicker"><i class="fa-solid fa-location-dot"></i> ПРВО ИЗАБЕРИ МЕСТО</div>
-    <h2 id="pickupStartTitle">Где желиш да преузмеш поруџбину?</h2>
-    <p>Упиши град, насеље или назив пункта. Понудићемо ти места за преузимање из актуелне туре.</p>
-    <label for="landingPickupInput">Место преузимања</label>
-    <input id="landingPickupInput" type="text" autocomplete="off" maxlength="120" placeholder="Нпр. Нови Београд, Панчево..." aria-autocomplete="list" aria-controls="landingPickupSuggestions">
-    <div id="landingPickupSuggestions" class="pickup-start-suggestions hidden" role="listbox"></div>
-    <p id="landingPickupStatus" class="pickup-start-status" role="status" aria-live="polite">Учитавање места преузимања из базе…</p>
-    <button id="landingPickupContinue" type="button" disabled>Погледај понуду <i class="fa-solid fa-arrow-right"></i></button>
-    <small>Избор места ће бити сачуван и приказан уз понуду и поруџбину.</small>
-    <div class="home-route-map-wrap">
-      <div class="home-route-map-label"><span>📍 ПУНКТОВИ НА МАПИ</span><span>Додирни маркер</span></div>
-      <div id="homePickupMap" role="application" aria-label="Мапа са маркерима пунктова за преузимање"></div>
-      <p class="home-route-map-note">Клик на маркер отвара преглед пункта. Пункт се не потврђује аутоматски — ти одлучујеш када ћеш га изабрати.</p>
-      <section id="homeMapPointCard" class="home-map-point-card" aria-live="polite">
-        <div class="map-point-kicker" id="homeMapPointKicker">ИЗАБЕРИ МАРКЕР НА МАПИ</div>
-        <h3 id="homeMapPointName">Преглед пункта</h3>
-        <p id="homeMapPointNumber">Изабери један од означених пунктова да видиш детаље.</p>
-        <p id="homeMapPointTime">Тачно време туре објављује се у Viber заједници након прикупљања поруџбина и утврђивања редоследа руте.</p>
-        <p id="homeMapPointRules">Преузимање је на пункту. Нема доставе на кућну адресу нити уласка у зграде или станове.</p>
-        <div class="home-map-point-actions">
-          <button id="homeMapChoosePoint" type="button" disabled>Потврди пункт → Понуда</button>
-          <button id="homeMapOrderPoint" type="button" hidden>Изабери пункт → Настави поруџбину</button>
-        </div>
-      </section>
-      <a class="home-map-products-link" href="ponuda.html">🧺 Погледај производе — понуда је доступна и без избора пункта</a>
-    </div>
-  </section>
-
-  <section class="app-card home-tour" id="nextDelivery">
-    <div class="flex items-center gap-3">
-      <div class="w-11 h-11 rounded-2xl bg-white flex items-center justify-center text-xl">🚚</div>
-      <div class="min-w-0">
-        <div class="home-tour-label text-[10px] font-black uppercase tracking-wider">СЛЕДЕЋА ДОСТАВА</div>
-        <div id="deliveryTitle" class="home-tour-title text-base font-black">Учитавање туре…</div>
-        <p id="deliveryInfo" class="home-tour-info text-[11px] mt-1"></p>
-      </div>
-    </div>
-  </section>
-
-  <nav class="home-main-actions" aria-label="Брзе пречице">
-    <a href="ponuda.html"><span>🧺</span><strong>ПОГЛЕДАЈ ПОНУДУ</strong><small>Производи, паковања и цене</small></a>
-    <a href="mesta-preuzimanja.html"><span>📍</span><strong>МЕСТА ПРЕУЗИМАЊА</strong><small>Пунктови за објављену туру</small></a>\n    <a href="ruta-dostave.html"><span>🗺️</span><strong>ПУТ ДОСТАВЕ</strong><small>Мапа пунктова и најближа локација</small></a>
-    <a href="dostava-kupci.html"><span>🚚</span><strong>КАКО СТИЖЕ ДО ТЕБЕ</strong><small>Тура, преузимање и договор</small></a>
-    <a href="o-projektu.html"><span>🌱</span><strong>О ПРОЈЕКТУ</strong><small>Ко повезује село и град</small></a>
-    <a href="index.html?open=cart"><span>🛒</span><strong>МОЈА КОРПА</strong><small>Погледај изабране производе</small></a>
-    <a href="https://invite.viber.com/?g2=AQBzEMpHOYv%2B1VY%2BFr%2FXK1wAQtohrqpwgZQIP%2FNehuBqGI%2BeL0OR9rkG0OYgMZ04" target="_blank" rel="noopener"><span>💬</span><strong>VIBER ГРУПА</strong><small>Понуда и обавештења</small></a>
-  </nav>
-  <section class="app-card home-story home-story-highlight">
-    <div class="home-kicker">СЕЛО → ПРОИЗВОД → ПОРУЏБИНА → КУПАЦ</div>
-    <h2>Мање посредника. Више директне везе.</h2>
-    <p>Повезујемо газдинства из Велике Плане и околине са људима у Београду. Прикупљамо поруџбине и организујемо заједнички довоз према стварној рути.</p>
-    <a href="o-projektu.html">Прочитај причу о пројекту →</a>
-  </section>
-</div>
+<main class="app-main home-map-only" id="homeMain">
+  <div id="homePickupMap" role="application" aria-label="Мапа пунктова за преузимање"></div>
 </main>
 
 <div id="homeSheetLayer" aria-hidden="true">
@@ -302,53 +248,25 @@ function saveHomeProposal(){
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeHomePanel();});
 </script>
-<script src="app.js?v=20261129-12"></script>
+<script src="app.js?v=20261129-13"></script>
 <script>const openPanel=new URLSearchParams(location.search).get("open");if(["delivery","products","cart"].includes(openPanel))showHomePanel(openPanel);</script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script type="module">
-import routePoints,{routePointPolicy} from './route-points.js';
+import routePoints from './route-points.js';
 (()=>{
- const mapElement=document.getElementById('homePickupMap');if(!mapElement||!window.L)return;
- const map=L.map(mapElement,{scrollWheelZoom:false}).setView([44.807,20.456],11);
+ const el=document.getElementById('homePickupMap');if(!el||!window.L)return;
+ const pts=[...routePoints].sort((a,b)=>a.order-b.order);
+ const map=L.map(el,{scrollWheelZoom:true}).setView([44.807,20.456],11);
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
- const points=[...routePoints].sort((a,b)=>a.order-b.order),markers=[];
- L.polyline(points.map(p=>[p.lat,p.lng]),{color:'#1b4332',weight:3,opacity:.65}).addTo(map);
- const name=document.getElementById('homeMapPointName'),kicker=document.getElementById('homeMapPointKicker'),number=document.getElementById('homeMapPointNumber');
- const time=document.getElementById('homeMapPointTime'),rules=document.getElementById('homeMapPointRules'),choose=document.getElementById('homeMapChoosePoint'),order=document.getElementById('homeMapOrderPoint');
- let active=null;
- const cartHasItems=()=>Number(document.getElementById('cartCount')?.textContent||0)>0;
- const canChoose=()=>!!(active&&typeof window.homeMapCanChoosePoint==='function'&&window.homeMapCanChoosePoint(active.point.id));
- const updateOrderButton=()=>{order.hidden=!cartHasItems();choose.disabled=!canChoose();order.disabled=!canChoose();};
- function focusPoint(p,i,openPopup=true){
-   active={point:p,index:i};
-   if(typeof window.homeMapPreviewPoint==='function')window.homeMapPreviewPoint({id:p.id,slug:p.slug,name:p.name,lat:p.lat,lng:p.lng,order:p.order});
-   markers.forEach((m,j)=>m.setIcon(icon(j===i,j+1)));
-   kicker.textContent='ПРЕГЛЕД ПУНКТА · '+(i+1)+' / '+points.length;
-   name.textContent=p.name;
-   number.textContent='Пункт '+(i+1)+' на задатој рути · '+p.lat.toFixed(4)+', '+p.lng.toFixed(4);
-   time.textContent=routePointPolicy.exactTimeNotice;
-   rules.textContent=routePointPolicy.pickupRules;
-   choose.disabled=false;
-   updateOrderButton();
-   map.flyTo([p.lat,p.lng],Math.max(map.getZoom(),14),{duration:.45});
-   if(openPopup)markers[i].openPopup();
- }
- function icon(isActive,label){return L.divIcon({className:'',html:'<div class="home-route-marker '+(isActive?'active':'')+'"><span>'+label+'</span></div>',iconSize:isActive?[35,35]:[29,29],iconAnchor:isActive?[17,34]:[14,28],popupAnchor:[0,-27]});}
- points.forEach((p,i)=>{
-   const marker=L.marker([p.lat,p.lng],{icon:icon(false,i+1),keyboard:true,alt:'Пункт '+(i+1)+': '+p.name}).addTo(map);
-   marker.bindPopup('<strong>'+String(p.name).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</strong><br><small>Додирни „Потврди пункт“ испод мапе када желиш да наставиш.</small>',{closeButton:true});
-   marker.on('click',()=>focusPoint(p,i,false));
-   marker.on('popupopen',()=>focusPoint(p,i,false));
-   markers.push(marker);
+ L.polyline(pts.map(p=>[p.lat,p.lng]),{color:'#1b4332',weight:4,opacity:.75}).addTo(map);
+ pts.forEach((p,i)=>{
+   const marker=L.marker([p.lat,p.lng],{keyboard:true,alt:'Пункт '+(i+1)+': '+p.name}).addTo(map);
+   const safe=String(p.name).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+   marker.bindPopup('<strong>'+safe+'</strong><br><small>Пункт '+(i+1)+' на рути</small>');
  });
- map.fitBounds(L.latLngBounds(points.map(p=>[p.lat,p.lng])).pad(.12));
- choose.addEventListener('click',()=>{if(active&&typeof window.homeMapChoosePoint==='function')window.homeMapChoosePoint(active.point,'products');});
- order.addEventListener('click',()=>{if(active&&typeof window.homeMapChoosePoint==='function')window.homeMapChoosePoint(active.point,'order');});
- const saved=JSON.parse(localStorage.getItem('seljaciState')||'{}');
- if(saved.point?.id){const previewId=saved.mapPreviewPoint?.id||saved.point?.id;const idx=points.findIndex(p=>String(p.id)===String(previewId));if(idx>=0)focusPoint(points[idx],idx,false);}
- window.addEventListener('homePickupReady',updateOrderButton);
- updateOrderButton();
- setTimeout(()=>map.invalidateSize(),180);
+ map.fitBounds(L.latLngBounds(pts.map(p=>[p.lat,p.lng])).pad(.12));
+ setTimeout(()=>map.invalidateSize(),200);
+ window.addEventListener('resize',()=>map.invalidateSize());
 })();
 </script>
 </body>
