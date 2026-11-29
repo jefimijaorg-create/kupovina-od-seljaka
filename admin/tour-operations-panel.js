@@ -494,7 +494,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
             if(partialPickupPairs.has(productPair(item))&&invalidProductPairs.has(productPair(item)))unallocatedPartialPickup=true;
             const farmCost=farmUnitCostByPair.get(productPair(item));
             if(!farmCost||farmCost.unitCost===null)farmValueKnown=false;else farmValue+=ordered*farmCost.unitCost;
-            const requestedPackages=Number.isFinite(Number(item.kolicina_za_isporuku))&&item.kolicina_za_isporuku!==null&&item.kolicina_za_isporuku!==''&&Number.isFinite(size)&&size>0?Math.max(0,Number(item.kolicina_za_isporuku)/size):ordered,available=partialPickupPairs.has(productPair(item))?Math.min(ordered,requestedPackages):Math.min(ordered,picked,requestedPackages),deliveredBase=Math.max(0,Number(item.isporucena_kolicina)||0);
+            const requestedPackages=Number.isFinite(Number(item.kolicina_za_isporuku))&&item.kolicina_za_isporuku!==null&&item.kolicina_za_isporuku!==''&&Number.isFinite(size)&&size>0?Math.max(0,Number(item.kolicina_za_isporuku)/size):ordered,available=partialPickupPairs.has(productPair(item))?Math.min(ordered,requestedPackages):Math.min(ordered,picked),deliveryPackages=Math.min(available,requestedPackages),deliveredBase=Math.max(0,Number(item.isporucena_kolicina)||0);
             const deliveredPackages=Number.isFinite(size)&&size>0?deliveredBase/size:0;
             const dataIssue=invalidItemIds.has(String(item.id))||invalidProductPairs.has(productPair(item))||
               picked>ordered+0.000001||deliveredPackages>available+0.000001||!Number.isFinite(size)||size<=0;
@@ -515,11 +515,11 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
             const pickupMatchesOrder=Math.abs(ordered-picked)<=0.000001;
             const itemStatusHtml='';
             const farmLines='';
-            const inputValue=deferredFully?0:checked?deliveredPackages:available,editable=canReadProducts&&state.tour.status==='processing'&&!dataIssue&&!unavailable&&!checked&&!deferredFully;
+            const inputValue=deferredFully?0:checked?deliveredPackages:deliveryPackages,editable=canReadProducts&&state.tour.status==='processing'&&!dataIssue&&!unavailable&&!checked&&!deferredFully;
             const deliveryUnitPrice=salePricePerPackage(item);
             const deliveryLineAmount=deferredFully||!checked?0:deliveryUnitPrice!==null&&Number.isFinite(Number(deliveredPackages))?Number(deliveredPackages)*deliveryUnitPrice:null;
             const deferButtonHtml=canManageOrders&&!item.deferred_record_id&&!checked&&requestedPackages>0?'<button type="button" class="nd-ops-delivery-defer-btn nd-ops-delivery-quick nd-ops-delivery-defer-inline" data-defer-delivery="'+esc(item.id)+'" aria-label="Одложи ставку" title="Одложи">↷ <span>Одложи</span></button>':'';
-            descriptors.push({order,item,availablePackages:available,effectivePackages:requestedPackages,packageSize:size,hasDataIssue:dataIssue,isUnavailable:unavailable,isDeferred:deferredFully});
+            descriptors.push({order,item,availablePackages:available,effectivePackages:deliveryPackages,packageSize:size,hasDataIssue:dataIssue,isUnavailable:unavailable,isDeferred:deferredFully});
             const deficitLabel=deficitPackages>0?packageCountLabel(deficitPackages)+' · '+packageAmountLabel(deficitPackages,size,item.package_unit):'Нема мањка';
             const targetDeferredTour=activeDeferred?state.availableTours.find(t=>String(t.id)===String(activeDeferred.ciljna_tura_id)):null,targetDeferredDate=targetDeferredTour?.datum?String(targetDeferredTour.datum).split('-').reverse().join('.')+'.':'';
             const unitLabel = item.package_unit || variant?.package_unit || variant?.unit || '';
@@ -958,7 +958,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
             const saved=await client.from('stavke_porudzbine').update({kolicina_za_isporuku:quantity}).eq('id',line.item.id).eq('tura_id',tourId).select('id,kolicina_za_isporuku').maybeSingle();
             if(saved.error)throw saved.error;
             if(!saved.data||saved.data.kolicina_za_isporuku===null||Math.abs(Number(saved.data.kolicina_za_isporuku)-quantity)>0.000001)throw new Error('Количина није потврђена у бази.');
-            Object.assign(line.item,saved.data);
+            Object.assign(line.item,saved.data);line.effectivePackages=packages;
             const status=input.closest('.nd-ops-delivery-customer')?.querySelector('[data-delivery-feedback]');
             if(status)status.textContent='Количина је сачувана.';
           }catch(error){const status=input.closest('.nd-ops-delivery-customer')?.querySelector('[data-delivery-feedback]');if(status)status.textContent='Количина није сачувана: '+(error.message||String(error));}
@@ -972,6 +972,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
           if(!input||input.disabled)return;
           input.value=input.max;
           input.dispatchEvent(new Event('input',{bubbles:true}));
+          input.dispatchEvent(new Event('change',{bubbles:true}));
           button.textContent='Количина је спремна за чување';
           button.classList.add('is-filled');
         });
