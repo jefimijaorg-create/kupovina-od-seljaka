@@ -8,7 +8,7 @@
 <title>Наручи домаће</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="style.css?v=20261104-9">
+<link rel="stylesheet" href="style.css?v=20261104-9">\n<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:#EAE5D9}
 h1,h2,h3,.font-serif{font-family:Georgia,'Times New Roman',serif}
@@ -89,6 +89,25 @@ body[data-page="home"] .pickup-start-status{min-height:17px;margin:8px 0 10px!im
 body[data-page="home"] #landingPickupContinue{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:14px;border:0;border-radius:14px;background:#1B4332;color:#fff;font-size:14px;font-weight:950;cursor:pointer}
 body[data-page="home"] #landingPickupContinue:disabled{opacity:.45;cursor:not-allowed}
 body[data-page="home"] .pickup-start-card>small{display:block;margin-top:10px;color:#626B63;font-size:10px;line-height:1.45}
+
+/* Homepage pickup map: marker preview is separate from explicit order selection. */
+.home-route-map-wrap{margin-top:15px;padding-top:14px;border-top:1px solid #e6e1d7}
+.home-route-map-label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px;color:#26352a;font-size:12px;font-weight:900}
+#homePickupMap{height:clamp(245px,48vw,340px);width:100%;border:1px solid #d5cebf;border-radius:17px;overflow:hidden;background:#e7eee5;z-index:0}
+.home-route-map-note{margin:8px 1px 0;color:#687369;font-size:10px;line-height:1.5}
+.home-map-point-card{margin-top:12px;padding:14px;border:1.5px solid #c7d4c8;border-radius:17px;background:#fff;box-shadow:0 3px 12px #17231b0a}
+.home-map-point-card .map-point-kicker{font-size:10px;font-weight:950;letter-spacing:.06em;color:#047857}
+.home-map-point-card h3{margin:5px 0 8px;font-size:18px;font-weight:950;line-height:1.25;color:#17231b}
+.home-map-point-card p{margin:7px 0;color:#59645c;font-size:11px;line-height:1.5}
+.home-map-point-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+.home-map-point-actions button,.home-map-point-actions a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:11px 12px;border-radius:12px;text-align:center;text-decoration:none;font-size:12px;font-weight:900}
+#homeMapChoosePoint{border:0;background:#1b4332;color:#fff}
+#homeMapOrderPoint{border:1px solid #1b4332;background:#fff;color:#1b4332}
+.home-map-products-link{display:flex;align-items:center;justify-content:center;margin-top:10px;padding:13px;border:1px solid #d5cebf;border-radius:13px;background:#fff;color:#1b4332;text-decoration:none;font-size:13px;font-weight:950}
+.home-route-marker{display:grid;place-items:center;width:29px;height:29px;border:2px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#1b4332;color:#fff;box-shadow:0 2px 7px #0004;font:900 11px system-ui}
+.home-route-marker span{transform:rotate(45deg)}
+.home-route-marker.active{background:#d97706;width:35px;height:35px;z-index:999!important}
+@media(min-width:520px){.home-map-point-actions{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body data-page="home" class="h-full">
@@ -121,6 +140,23 @@ body[data-page="home"] .pickup-start-card>small{display:block;margin-top:10px;co
     <p id="landingPickupStatus" class="pickup-start-status" role="status" aria-live="polite">Учитавање места преузимања из базе…</p>
     <button id="landingPickupContinue" type="button" disabled>Погледај понуду <i class="fa-solid fa-arrow-right"></i></button>
     <small>Избор места ће бити сачуван и приказан уз понуду и поруџбину.</small>
+    <div class="home-route-map-wrap">
+      <div class="home-route-map-label"><span>📍 ПУНКТОВИ НА МАПИ</span><span>Додирни маркер</span></div>
+      <div id="homePickupMap" role="application" aria-label="Мапа са маркерима пунктова за преузимање"></div>
+      <p class="home-route-map-note">Клик на маркер отвара преглед пункта. Пункт се не потврђује аутоматски — ти одлучујеш када ћеш га изабрати.</p>
+      <section id="homeMapPointCard" class="home-map-point-card" aria-live="polite">
+        <div class="map-point-kicker" id="homeMapPointKicker">ИЗАБЕРИ МАРКЕР НА МАПИ</div>
+        <h3 id="homeMapPointName">Преглед пункта</h3>
+        <p id="homeMapPointNumber">Изабери један од означених пунктова да видиш детаље.</p>
+        <p id="homeMapPointTime">Тачно време туре објављује се у Viber заједници након прикупљања поруџбина и утврђивања редоследа руте.</p>
+        <p id="homeMapPointRules">Преузимање је на пункту. Нема доставе на кућну адресу нити уласка у зграде или станове.</p>
+        <div class="home-map-point-actions">
+          <button id="homeMapChoosePoint" type="button" disabled>Потврди пункт → Понуда</button>
+          <button id="homeMapOrderPoint" type="button" hidden>Изабери пункт → Настави поруџбину</button>
+        </div>
+      </section>
+      <a class="home-map-products-link" href="ponuda.html">🧺 Погледај производе — понуда је доступна и без избора пункта</a>
+    </div>
   </section>
 
   <section class="app-card home-tour" id="nextDelivery">
@@ -268,5 +304,49 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeHomePanel();});
 </script>
 <script src="app.js?v=20261104-10"></script>
 <script>const openPanel=new URLSearchParams(location.search).get("open");if(["delivery","products","cart"].includes(openPanel))showHomePanel(openPanel);</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module">
+import routePoints,{routePointPolicy} from './route-points.js';
+(()=>{
+ const mapElement=document.getElementById('homePickupMap');if(!mapElement||!window.L)return;
+ const map=L.map(mapElement,{scrollWheelZoom:false}).setView([44.807,20.456],11);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+ const points=[...routePoints].sort((a,b)=>a.order-b.order),markers=[];
+ L.polyline(points.map(p=>[p.lat,p.lng]),{color:'#1b4332',weight:3,opacity:.65}).addTo(map);
+ const name=document.getElementById('homeMapPointName'),kicker=document.getElementById('homeMapPointKicker'),number=document.getElementById('homeMapPointNumber');
+ const time=document.getElementById('homeMapPointTime'),rules=document.getElementById('homeMapPointRules'),choose=document.getElementById('homeMapChoosePoint'),order=document.getElementById('homeMapOrderPoint');
+ let active=null;
+ const cartHasItems=()=>Number(document.getElementById('cartCount')?.textContent||0)>0;
+ const updateOrderButton=()=>{order.hidden=!cartHasItems();};
+ function focusPoint(p,i,openPopup=true){
+   active={point:p,index:i};
+   markers.forEach((m,j)=>m.setIcon(icon(j===i,j+1)));
+   kicker.textContent='ПРЕГЛЕД ПУНКТА · '+(i+1)+' / '+points.length;
+   name.textContent=p.name;
+   number.textContent='Пункт '+(i+1)+' на задатој рути · '+p.lat.toFixed(4)+', '+p.lng.toFixed(4);
+   time.textContent=routePointPolicy.exactTimeNotice;
+   rules.textContent=routePointPolicy.pickupRules;
+   choose.disabled=false;
+   updateOrderButton();
+   map.flyTo([p.lat,p.lng],Math.max(map.getZoom(),14),{duration:.45});
+   if(openPopup)markers[i].openPopup();
+ }
+ function icon(isActive,label){return L.divIcon({className:'',html:'<div class="home-route-marker '+(isActive?'active':'')+'"><span>'+label+'</span></div>',iconSize:isActive?[35,35]:[29,29],iconAnchor:isActive?[17,34]:[14,28],popupAnchor:[0,-27]});}
+ points.forEach((p,i)=>{
+   const marker=L.marker([p.lat,p.lng],{icon:icon(false,i+1),keyboard:true,alt:'Пункт '+(i+1)+': '+p.name}).addTo(map);
+   marker.bindPopup('<strong>'+String(p.name).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</strong><br><small>Додирни „Потврди пункт“ испод мапе када желиш да наставиш.</small>',{closeButton:true});
+   marker.on('click',()=>focusPoint(p,i,false));
+   marker.on('popupopen',()=>focusPoint(p,i,false));
+   markers.push(marker);
+ });
+ map.fitBounds(L.latLngBounds(points.map(p=>[p.lat,p.lng])).pad(.12));
+ choose.addEventListener('click',()=>{if(active&&typeof window.homeMapChoosePoint==='function')window.homeMapChoosePoint(active.point,'products');});
+ order.addEventListener('click',()=>{if(active&&typeof window.homeMapChoosePoint==='function')window.homeMapChoosePoint(active.point,'order');});
+ const saved=JSON.parse(localStorage.getItem('seljaciState')||'{}');
+ if(saved.point?.id){const idx=points.findIndex(p=>String(p.id)===String(saved.point.id));if(idx>=0)focusPoint(points[idx],idx,false);}
+ updateOrderButton();
+ setTimeout(()=>map.invalidateSize(),180);
+})();
+</script>
 </body>
 </html>
