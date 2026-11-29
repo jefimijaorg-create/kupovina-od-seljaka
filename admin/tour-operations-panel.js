@@ -295,7 +295,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
       const marginPercent=marginKnown&&sales!==0?(margin/sales)*100:null;
       let paid=0,paidKnown=true,receivable=0,receivableKnown=true;
       for(const order of state.orders){
-        const orderItems=state.items.filter(item=>String(item.porudzbina_id)===String(order.id)&&matchesDeliveryFilter(item));
+        const orderItems=state.items.filter(item=>String(item.porudzbina_id)===String(order.id));
         const orderValue=orderItems.reduce((sum,item)=>sum+(lineSale(item)??0),0);
         /* Ставке без продајне цене се прескачу; остале ставке остају у обрачуну. */
         const paidValue=order.naplaceno;
@@ -485,7 +485,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
         let customerOrdered=0,customerOrderedKnown=true,customerCharge=0,customerChargeKnown=true,checkedLines=0,totalLines=0,hasIssue=false,excludedLines=0;
         let farmDemandPackages=0,farmPickedPackages=0,farmValue=0,farmValueKnown=true,unallocatedPartialPickup=false;
         const orderHtml=orders.map(order=>{
-          const orderItems=state.items.filter(item=>String(item.porudzbina_id)===String(order.id));
+          const orderItems=state.items.filter(item=>String(item.porudzbina_id)===String(order.id)&&matchesDeliveryFilter(item));
           const renderedRows=orderItems.map(item=>{
             /* Ставке са количином 0 остају видљиве ради евиденције мањка/отказа. */
             totalLines++;
