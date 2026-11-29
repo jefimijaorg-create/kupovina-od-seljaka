@@ -9,6 +9,7 @@ state.point=state.point||null;
 state.proposalAddress=state.proposalAddress||'';
 
 const save=()=>localStorage.setItem('seljaciState',JSON.stringify(state));
+window.homeMapPreviewPoint=point=>{state.mapPreviewPoint=point;save();};
 const money=n=>new Intl.NumberFormat('sr-RS',{minimumFractionDigits:0,maximumFractionDigits:2}).format(Number(n)||0)+' RSD';
 const api=async(path)=>{const r=await fetch(SUPABASE_URL+'/rest/v1/'+path,{headers,cache:'no-store'});if(!r.ok)throw new Error(await r.text());return r.json()};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
