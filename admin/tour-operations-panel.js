@@ -1,8 +1,8 @@
 /*
  * NARUČI DOMAĆE — TOUR OPERATIONS PANEL
- * Version: 1.5.89
+ * Version: 1.5.90
  * Updated: 2026-11-29
- * Delivery: compact tour totals use ordered quantities and weighted recorded purchase cost; defer flow and Supabase saves retained.
+ * Delivery: stops, customer drill-down, handover cards and checked-only charging split into focused modules.
  * Description: Delivery views and stock/charge logic split into focused modules; existing Supabase workflow retained.
  */
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -543,7 +543,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
           /* Наплата приказује целу наручену вредност, не само тренутно спремну количину. */
           let orderSaleKnown=true;const orderSale=descriptors.reduce((sum,line)=>{
             if(line.isUnavailable||line.isDeferred)return sum;
-            const item=line.item,size=Number(line.packageSize)||1,packages=item.stavka_cekirana===true?Math.max(0,Number(item.isporucena_kolicina)||0)/size:Math.max(0,Number(line.availablePackages)||0),price=salePricePerPackage(item);
+            const item=line.item,size=Number(line.packageSize)||1,packages=item.stavka_cekirana===true?Math.max(0,Number(item.isporucena_kolicina)||0)/size:0,price=salePricePerPackage(item);
             if(line.hasDataIssue&&packages>0){orderSaleKnown=false;return sum}
             if(price===null||!Number.isFinite(packages)){orderSaleKnown=false;return sum}
             return sum+packages*price;
