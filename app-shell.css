@@ -116,3 +116,23 @@ body{overflow:hidden}
  .product-screen .add-product{flex-basis:35px;width:35px;height:35px}
  .product-screen .cart-pill{font-size:.68rem;padding:6px 8px}
 }
+
+
+/* Самостални, склопиви тематски блокови у екрану „Како функционише“ */
+.how-screen .info-lead{margin-bottom:13px}
+.how-accordion{display:grid;gap:8px;margin-top:12px}
+.how-topic{min-width:0;background:var(--white);border:1px solid var(--border);border-radius:13px;overflow:hidden}
+.how-topic[open]{border-color:var(--green);box-shadow:0 2px 8px rgba(24,34,27,.045)}
+.how-topic summary{display:grid;grid-template-columns:30px minmax(0,1fr) 24px;align-items:center;gap:9px;min-height:58px;padding:10px 12px;cursor:pointer;list-style:none;color:var(--green);font-weight:850;touch-action:manipulation}
+.how-topic summary::-webkit-details-marker{display:none}
+.how-topic-number{display:grid;place-items:center;width:28px;height:27px;border-radius:8px;background:var(--surface);color:var(--muted);font-size:.7rem;font-weight:900}
+.how-topic-title{font-size:.91rem;line-height:1.3;overflow-wrap:anywhere}
+.how-topic-toggle{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--surface);color:var(--green);font-size:1.1rem;line-height:1}
+.how-topic[open] .how-topic-toggle{background:var(--green);color:#fff}
+.how-topic[open] .how-topic-toggle{font-size:0}
+.how-topic[open] .how-topic-toggle::after{content:"−";font-size:1.1rem}
+.how-topic-body{padding:0 13px 13px 51px}
+.how-topic-body p{margin:0;color:var(--muted);font-size:.87rem;line-height:1.55;overflow-wrap:anywhere}
+.how-topic-body .info-step-link{margin-top:10px;min-height:38px}
+.how-viber-action{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:9px;padding:10px 12px;border-radius:11px;background:var(--viber);color:#fff;text-align:center;text-decoration:none;font-size:.86rem;font-weight:850}
+@media(max-width:350px){.how-topic summary{grid-template-columns:27px minmax(0,1fr) 22px;gap:7px;padding:9px}.how-topic-number{width:26px}.how-topic-body{padding:0 10px 12px 43px}}
