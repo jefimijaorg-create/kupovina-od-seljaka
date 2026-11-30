@@ -270,8 +270,10 @@ async function renderHomePoints(){
       searchStatus.textContent='Тренутно нема активне туре за избор места преузимања.';
       return;
     }
-    const config=await getTourConfig(tour.id);
-    const ids=config.pointIds;
+    // Почетна мапа учитава само везе пунктова са туром.
+    // Не сме да зависи од tura_proizvodi, јер тај упит није потребан за приказ пунктова.
+    const tourPoints=await api('tura_punktovi?select=punkt_id,redosled&tura_id=eq.'+tour.id+'&aktivan=eq.true&order=redosled.asc');
+    const ids=tourPoints.map(x=>String(x.punkt_id));
     if(!ids.length){
       window.homeActivePickupPoints=[];window.dispatchEvent(new Event('homePickupReady'));
       status.textContent='Пунктови за ову туру још нису објављени.';
