@@ -23,33 +23,8 @@ const distanceKm=(a,b)=>{
   const x=Math.sin(dLat/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dLng/2)**2;
   return 2*R*Math.asin(Math.sqrt(x));
 };
-function pointPopup(p,i,confirmed=false){
-  const saved=confirmed?'<div class="route-point-confirmed">✓ Избор овог пункта је запамћен на овом уређају.</div>':'<button type="button" class="route-point-confirm" data-confirm-point="'+i+'">ИЗАБЕРИ ОВАЈ ПУНКТ</button>';
-  return '<div class="route-point-popup"><span class="route-point-kicker">ПУНКТ '+(i+1)+' ОД 18</span><strong>'+esc(p.name)+'</strong><div class="route-point-coords">Координате: '+p.lat.toFixed(4)+', '+p.lng.toFixed(4)+'</div><p class="route-point-viber">'+esc(routePointPolicy.exactTimeNotice)+' До тада тачна сатница није позната.</p><p class="route-point-rules">'+esc(routePointPolicy.pickupRules)+'</p>'+saved+(confirmed?'<div class="route-point-next"><a href="ponuda.html">Погледај понуду</a><a href="korpa.html">Отвори корпу</a><a href="mesta-preuzimanja.html">Потврди пункт за поруџбину</a></div>':'')+'</div>';
-}
-function confirmPoint(i,marker){
-  const p=points[i],choice={id:p.id,slug:p.slug,name:p.name,lat:p.lat,lng:p.lng,order:p.order};
-  try{
-    const state=JSON.parse(localStorage.getItem('seljaciState')||'{}');
-    state.selectedRoutePoint=choice;
-    state.routePointConfirmed=true;
-    localStorage.setItem('seljaciState',JSON.stringify(state));
-    marker.setPopupContent(pointPopup(p,i,true));
-    marker.openPopup();
-    status.textContent='Избор пункта '+(i+1)+': '+p.name+' је запамћен. За поруџбину потврди доступан пункт у кораку преузимања.';
-  }catch(error){
-    status.textContent='Избор је приказан, али прегледач није дозволио локално памћење. Настави ка избору пункта за поруџбину.';
-    marker.setPopupContent(pointPopup(p,i,true));
-    marker.openPopup();
-  }
-}
-function selectPoint(i,zoom=true){
-  selected=i;
-  const p=points[i];
-  if(zoom)map.setView([p.lat,p.lng],15,{animate:true});
-  renderList();
-  confirmPoint(i,markers[i]);
-}
+function pointPopup(p,i){return '<div class="route-point-popup"><span class="route-point-kicker">ПУНКТ '+(i+1)+' ОД 18</span><strong>'+esc(p.name)+'</strong><div class="route-point-coords">Координате: '+p.lat.toFixed(4)+', '+p.lng.toFixed(4)+'</div><p class="route-point-viber">Тачно време се објављује у Viber групи „Београдске поруџбине из Плане“ након прикупљања поруџбина и договора о рути.</p><p class="route-point-rules">Преузимање на договореном пункту код возила. Нема доставе на кућну адресу нити уласка у зграде или станове.</p></div>';}
+function selectPoint(i,zoom=true){selected=i;const p=points[i];if(zoom)map.setView([p.lat,p.lng],15,{animate:true});renderList();markers[i].openPopup();status.textContent='Информације о пункту '+(i+1)+': '+p.name+'. Избор на мапи не прави поруџбину нити резервацију.';}
 function renderList(){
   list.innerHTML=points.map((p,i)=>'<button type="button" class="point-button '+(i===selected?'active':'')+'" data-point="'+i+'"><span class="point-number">'+(i+1)+'</span><span class="point-copy"><strong>'+esc(p.name)+'</strong><small>'+p.lat.toFixed(4)+', '+p.lng.toFixed(4)+'</small></span></button>').join('');
   list.querySelectorAll('[data-point]').forEach(b=>b.addEventListener('click',()=>selectPoint(Number(b.dataset.point))));
@@ -57,26 +32,9 @@ function renderList(){
 points.forEach((p,i)=>{
   const marker=L.marker([p.lat,p.lng]).addTo(map).bindPopup(pointPopup(p,i),{maxWidth:310});
   markers.push(marker);
-  marker.on('popupopen',()=>{
-    const popupElement=marker.getPopup().getElement();
-    if(popupElement&&window.matchMedia('(max-width: 768px)').matches){
-      popupElement.classList.add('route-mobile-sheet');
-      popupElement.style.setProperty('transform','none','important');
-    }
-    const button=popupElement?.querySelector('[data-confirm-point]');
-    if(button)button.addEventListener('click',()=>confirmPoint(i,marker),{once:true});
-  });
-  marker.on('popupclose',()=>{
-    const popupElement=marker.getPopup().getElement();
-    if(popupElement){
-      popupElement.classList.remove('route-mobile-sheet');
-      popupElement.style.removeProperty('transform');
-    }
-  });
-  marker.on('click',()=>{
-    selected=i;renderList();
-    confirmPoint(i,marker);
-  });
+  marker.on('popupopen',()=>{const popupElement=marker.getPopup().getElement();if(popupElement&&window.matchMedia('(max-width: 768px)').matches){popupElement.classList.add('route-mobile-sheet');popupElement.style.setProperty('transform','none','important');}});
+  marker.on('popupclose',()=>{const popupElement=marker.getPopup().getElement();if(popupElement){popupElement.classList.remove('route-mobile-sheet');popupElement.style.removeProperty('transform');}});
+  marker.on('click',()=>{selected=i;renderList();status.textContent='Пункт '+(i+1)+': '+p.name+' — само приказ информација.';});
 });
 function showAll(){map.fitBounds(routeLine.getBounds().pad(.2));selected=-1;renderList();}
 function nearestTo(location){
@@ -91,7 +49,7 @@ function showLocation(location,label){
     .addTo(map).bindPopup(esc(label||'Твоја локација'));
   map.fitBounds(L.latLngBounds([[location.lat,location.lng],[p.lat,p.lng]]).pad(.25));
   status.textContent='Најближи пункт: '+p.name+' · око '+nearest.distance.toFixed(1)+' км ваздушном линијом.';
-  selectPoint(nearest.index,false);
+  selected=nearest.index;renderList();markers[nearest.index].openPopup();
 }
 document.getElementById('showAll').addEventListener('click',showAll);
 document.getElementById('togglePoints').addEventListener('click',()=>{
