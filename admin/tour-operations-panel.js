@@ -1,7 +1,7 @@
 /*
  * NARUČI DOMAĆE — TOUR OPERATIONS PANEL
- * Version: 1.5.108
- * Updated: 2026-11-29
+ * Version: 1.5.109
+ * Updated: 2026-11-30
  * Delivery: stops, customer drill-down, handover cards and checked-only charging split into focused modules.
  * Description: Delivery views and stock/charge logic split into focused modules; existing Supabase workflow retained.
  */
@@ -600,7 +600,9 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
         const schedule=stop?.vreme?'Време: '+stop.vreme:'';
         const customers=new Set(pointOrders.map(order=>String(order.kupac_id??'unknown-'+order.id)));
         return {point,pointOrders,remaining,customers,schedule};
-      }).filter(Boolean);
+      // Активан приказ доставе остаје на пункту само док има купца коме роба није предата.
+      // Завршени пункт се уклања искључиво из приказа; записи и историја остају нетакнути.
+      }).filter(row=>row&&row.remaining.length>0);
       if(selectedDeliveryPointId!==null&&!pointWork.some(row=>String(row.point.id)===String(selectedDeliveryPointId))){
         selectedDeliveryPointId=null;
       }
