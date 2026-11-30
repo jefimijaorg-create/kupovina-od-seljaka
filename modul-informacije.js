@@ -1,5 +1,6 @@
 import { kakoFunkcionise } from "./podaci-kako-funkcionise.js";
 import { oMeni } from "./podaci-o-meni.js";
+import { podaciProjekta } from "./podaci-projekta.js";
 const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const linkFor = item => item.link === "viber"
   ? 'href="https://invite.viber.com/?g2=AQBzEMpHOYv%2B1VY%2BFr%2FXK1wAQtohrqpwgZQIP%2FNehuBqGI%2BeL0OR9rkG0OYgMZ04" target="_blank" rel="noopener"'
