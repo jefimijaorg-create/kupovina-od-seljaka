@@ -17,9 +17,9 @@ export const routePointPolicy = Object.freeze({
 
 const routePoints = Object.freeze([
   { id: 9991, slug: 'mali-mokri-lug', order: 1, name: 'Мали Мокри Луг', lat: 44.7606, lng: 20.5317 },
-  { id: 9997, slug: 'ljermontova', order: 2, name: 'Лермонтова', lat: 44.7822, lng: 20.4835 },
-  { id: 10007, slug: 'banjica-trzni-centar', order: 3, name: 'Бањица – тржни центар', lat: 44.7568, lng: 20.4748 },
-  { id: 9992, slug: 'sportski-centar', order: 4, name: 'Спортски центар', lat: 44.7625, lng: 20.4776 },
+  { id: 9997, slug: 'ljermontova', order: 2, name: 'Љермонтова', lat: 44.7822, lng: 20.4835 },
+  { id: 10007, slug: 'banjica-trzni-centar', order: 3, name: 'Бањица — Тржни центар', lat: 44.7568, lng: 20.4748 },
+  { id: 9992, slug: 'sportski-centar', order: 4, name: 'Бањица — Спортски центар', lat: 44.7625, lng: 20.4776 },
   { id: 10014, slug: 'stadion-crvene-zvezde', order: 5, name: 'Стадион Црвене звезде', lat: 44.7834, lng: 20.4648 },
   { id: 10008, slug: 'autokomanda', order: 6, name: 'Аутокоманда', lat: 44.7894, lng: 20.4664 },
   { id: 10009, slug: 'pravni-fakultet', order: 7, name: 'Правни факултет', lat: 44.8074, lng: 20.4728 },
@@ -33,7 +33,7 @@ const routePoints = Object.freeze([
   { id: 10011, slug: 'tosin-bunar', order: 15, name: 'Тошин бунар', lat: 44.8185, lng: 20.4152 },
   { id: 23, slug: 'stadion-radnickog', order: 16, name: 'Стадион Радничког', lat: 44.8158, lng: 20.4055 },
   { id: 9995, slug: 'lidl-milos-veliki', order: 17, name: 'Лидл код кружног тока „Милош Велики“', lat: 44.7988, lng: 20.3885 },
-  { id: 9996, slug: 'skretanje-surcin', order: 18, name: 'Скрећемо десно за Сурчин', lat: 44.7945, lng: 20.3760 }
+  { id: 9996, slug: 'skretanje-surcin', order: 18, name: 'Скретање десно за Сурчин', lat: 44.7945, lng: 20.3760 }
 ]);
 
 export default routePoints;
