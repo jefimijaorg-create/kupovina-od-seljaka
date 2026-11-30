@@ -10,7 +10,8 @@ export async function renderProducts() {
  try {
   const products=await loadPublicProducts();
   if(!products.length)return '<section class="content-card product-screen">'+productModuleHeader+'<h2>Понуда газдинстава</h2><p class="notice">Тренутно нема активних производа.</p></section>';
-  const cats=[...new Set(products.map(p=>p.category).filter(Boolean))];\n  if(productCategoryValue!=="all"&&!cats.includes(productCategoryValue))productCategoryValue="all";
+  const cats=[...new Set(products.map(p=>p.category).filter(Boolean))];
+  if(productCategoryValue!=="all"&&!cats.includes(productCategoryValue))productCategoryValue="all";
   return '<section class="content-card product-screen">'+productModuleHeader+'<div class="screen-heading"><div><span class="eyebrow">СА ПОРОДИЧНИХ ГАЗДИНСТАВА</span><h2>Шта се данас нуди?</h2></div><span class="cart-pill">У корпи: <b>'+cartCount()+'</b></span></div><div class="pickup-inline-note" id="productPickupNotice">'+(pickupSelected()?'Изабран пункт је сачуван.':'Понуду можеш да разгледаш без избора пункта; за додавање у корпу прво изабери место преузимања.')+'</div><label class="search-label" for="productSearch">Пронађи производ</label><input id="productSearch" class="app-input" type="search" value="'+safe(productSearchValue)+'" placeholder="Млеко, сир, јаја…"><div class="category-chips"><button class="chip '+(productCategoryValue==="all"?"is-active":"")+'" data-category="all" type="button">Све</button>'+cats.map(c=>'<button class="chip '+(productCategoryValue===c?"is-active":"")+'" data-category="'+safe(c)+'" type="button">'+safe(c)+'</button>').join("")+'</div><div class="product-grid" id="productGrid">'+products.map(p=>{
    const isMilk=/млеко|mleko/i.test(p.name||"");
    const permitted=p.variants.filter(v=>{
