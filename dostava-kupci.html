@@ -19,49 +19,26 @@
 </header>
 <main class="wrap">
  <div class="eyebrow">КАДА И КАКО ДО ТЕБЕ СТИЖЕ ДОМАЋЕ?</div><h1>Заједничка наруџбина. Организована достава.</h1>
- <p class="lead">Повезујемо наруџбине више купаца и производе различитих газдинстава, а затим организујемо преузимање и доставу према објављеној тури.</p>
- <section class="panel tour">
-  <div class="eyebrow">СЛЕДЕЋА ОБЈАВЉЕНА ТУРА</div>
-  <strong id="tourDate">Учитавање датума…</strong>
-  <div id="tourInfo" class="muted" role="status" aria-live="polite"></div>
- </section>
+ <p class="lead">Док домаћини производе и припремају робу, ми прикупљамо поруџбине, преузимамо производе са газдинстава и достављамо их до договорених пунктова у Београду.</p>
  <section class="panel">
   <h2 class="ds-heading-small-gap">Како се одвија достава?</h2>
   <div class="steps">
    <div class="step"><span class="num">1</span><div><b>Изабереш производе</b><p>Прегледаш понуду различитих произвођача и саставиш своју наруџбину.</p></div></div>
    <div class="step"><span class="num">2</span><div><b>Одабереш место преузимања</b><p>Бираш пункт или предлажеш адресу у његовој близини. Пунктови су оквирне дестинације, а не обавезне фиксне локације.</p></div></div>
    <div class="step"><span class="num">3</span><div><b>Ми организујемо туру</b><p>Повезујемо поруџбине и преузимање производа од произвођача, па планирамо редослед доставе.</p></div></div>
-   <div class="step"><span class="num">4</span><div><b>Добијаш информације о преузимању</b><p>Тачно време доставе није познато док се не прикупе све поруџбине и док не одредимо где се иде и којим редоследом, односно рутом. Сатницу објављујемо у Viber заједници.</p></div></div>
+   <div class="step"><span class="num">4</span><div><b>Добијаш информације о преузимању</b><p>Тачно време доставе није познато унапред. Објављујемо га у Viber групи „Београдске поруџбине из Плане“ након прикупљања поруџбина и договора о рути.</p></div></div>
   </div>
  </section>
  <section class="panel">
-  <h2 class="ds-heading-small-gap">Рок за наручивање</h2>
-  <p class="muted">За викенд туре наруџбине примамо до среде у 22:00. Датум следеће туре и доступност наручивања приказујемо према објављеним подацима туре.</p>
-  <p class="muted">Тачна сатница се не објављује унапред нити се претпоставља фиксно време за сваки пункт. Објављујемо је у Viber заједници након прикупљања поруџбина и планирања места и редоследа доставе.</p>
+  <h2 class="ds-heading-small-gap">Викенд достава и рок за поруџбине</h2>
+  <p class="muted">Достава се организује суботом или недељом, према недељном договору. Оквирно време руте је 08:00–13:00.</p>
+  <p class="muted">Поруџбине прикупљамо до среде у 20:00. Датум, полазак и време доласка на појединачни пункт нису фиксни унапред. Тачан договор објављујемо у Viber групи након што знамо број поруџбина и планирамо руту.</p>
  </section>
  <section class="panel">
-  <h2 class="ds-heading-small-gap">Комуникација преко Viber-а</h2>
-  <p class="muted">Број телефона који оставиш приликом наручивања користимо за информације о преузимању и позив у Viber заједницу купаца. Тачно време доставе објављујемо у Viber заједници тек када се прикупе све поруџбине и одреди где се иде и којим редоследом, односно рутом. До тада тачна сатница није позната. Преузимање је искључиво на пунктовима у Београду: не достављамо на кућну адресу и не улазимо у зграде или станове.</p>
+  <h2 class="ds-heading-small-gap">Договор и преузимање</h2>
+  <p class="muted">Тачно време и редослед пунктова објављујемо у Viber групи „Београдске поруџбине из Плане“ када се прикупе поруџбине и договори рута. Купац долази на договорено место и преузима производе код доставног возила. Не достављамо на кућну адресу и не улазимо у зграде или станове.</p>
  </section>
  <div class="links"><a class="btn" href="mesta-preuzimanja.html">Изабери пункт →</a><a class="btn secondary" href="ponuda.html">Погледај производе</a><a class="btn secondary" href="ruta-dostave.html">Мапа 18 пунктова</a></div>
 </main>
-<script>
-const URL='https://kszkehxrcuagymlfowqj.supabase.co',KEY='sb_publishable_TRZp6skXsdIUsE4Vl65_2Q_QskFb532';
-async function loadTour(){
- const dateEl=document.getElementById('tourDate'),info=document.getElementById('tourInfo');
- try{
-  const today=new Date().toISOString().slice(0,10);
-  const r=await fetch(URL+'/rest/v1/ture?select=id,naziv,datum,status&status=in.(open,scheduled)&datum=gte.'+today+'&order=datum.asc,id.desc&limit=1',{cache:'no-store',headers:{apikey:KEY,Authorization:'Bearer '+KEY}});
-  if(!r.ok)throw Error('HTTP '+r.status);
-  const rows=await r.json();
-  if(!rows.length){dateEl.textContent='Тренутно нема објављене туре';info.textContent='Поново провери када буде објављен следећи датум доставе.';return}
-  const t=rows[0],d=new Date(t.datum+'T12:00:00');
-  dateEl.textContent=d.toLocaleDateString('sr-RS',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  const day=d.getDay();
-  if(day===6||day===0){const deadline=new Date(d);deadline.setDate(d.getDate()-(day===6?3:4));info.textContent='Рок за наручивање: среда, '+deadline.toLocaleDateString('sr-RS',{day:'numeric',month:'long'})+' до 22:00. '+(t.naziv||'')}
-  else{info.textContent=(t.naziv||'Објављена тура')+'. Рок за наручивање биће приказан уз објаву туре.'}
- }catch(e){dateEl.textContent='Датум туре тренутно није доступан';info.textContent='Подаци ће бити приказани када база буде доступна.';console.error(e)}
-}
-loadTour();
-</script>
+
 </body></html>
