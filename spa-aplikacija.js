@@ -21,6 +21,7 @@ const home=()=>`
 </div>
 </section>`;
 const views={pocetna:home,ture:renderTours,proizvodi:renderProducts};
+const communityCta=`<section class="content-card community-cta"><h2>Будимо у контакту</h2><p>Објаве о следећој достави, производима и пунктовима стижу у Viber заједницу.</p><a class="viber-button" href="https://invite.viber.com/?g2=AQBzEMpHOYv%2B1VY%2BFr%2FXK1wAQtohrqpwgZQIP%2FNehuBqGI%2BeL0OR9rkG0OYgMZ04" target="_blank" rel="noopener">Придружи се Viber заједници →</a></section>`;
 let renderSequence=0;
 function measureHeader(){
  if(!header)return;
@@ -46,7 +47,7 @@ async function navigate(){
  content.scrollTop=0;
  try{
   const html=await views[route]();
-  if(sequence===renderSequence)content.innerHTML=html;
+  if(sequence===renderSequence)content.innerHTML=html+communityCta;
  }catch{
   if(sequence===renderSequence)content.innerHTML='<section class="content-card"><p class="notice">Садржај тренутно није доступан. Проверите интернет везу и покушајте поново.</p><button class="retry-button" type="button">Покушај поново</button></section>';
  }
