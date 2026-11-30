@@ -1,4 +1,4 @@
-import { KAKO_FUNKCIONISE_MODULИ } from "./podaci-kako-funkcionise.js";
+import { KAKO_FUNKCIONISE_MODULI } from "./podaci-kako-funkcionise.js";
 import { podaciProjekta } from "./podaci-projekta.js";
 
 const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -10,7 +10,7 @@ const akcijaLink = akcija => {
 };
 
 export function uzmiCelinu(kljuc) {
-  return KAKO_FUNKCIONISE_MODULИ[kljuc] || KAKO_FUNKCIONISE_MODULИ.oMeni;
+  return KAKO_FUNKCIONISE_MODULI[kljuc] || KAKO_FUNKCIONISE_MODULI.oMeni;
 }
 
 export function prikaziCelinu(kljuc) {
@@ -29,7 +29,7 @@ export function prikaziCelinu(kljuc) {
 }
 
 export function renderKakoFunkcionise() {
-  const teme = Object.entries(KAKO_FUNKЦIONISE_MODULИ).map(([key, c]) =>
+  const teme = Object.entries(KAKO_FUNKCIONISE_MODULI).map(([key, c]) =>
     '<a class="nd-tema" href="#funkcionise" data-kako-celina="' + esc(key) + '">' +
       '<span class="nd-tema-oznaka">' + esc(c.oznaka) + '</span>' +
       '<strong>' + esc(c.naslov) + '</strong>' +
