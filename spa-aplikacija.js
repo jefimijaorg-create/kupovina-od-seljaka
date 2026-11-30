@@ -2,8 +2,9 @@ import { renderHome } from "./modul-pocetna.js";
 import { renderTours, bindTourActions } from "./modul-ture.js";
 import { renderProducts, bindProductActions } from "./modul-proizvodi.js";
 import { renderCart, bindCartActions, cartCount } from "./modul-korpa.js";
+import { renderHowItWorks, renderAbout } from "./modul-informacije.js";
 const content=document.getElementById("spaContent"),header=document.getElementById("appHeader"),routeLinks=[...document.querySelectorAll("[data-route]")];
-const views={pocetna:renderHome,ture:renderTours,proizvodi:renderProducts,korpa:renderCart};let sequence=0;
+const views={pocetna:renderHome,ture:renderTours,proizvodi:renderProducts,korpa:renderCart,funkcionise:renderHowItWorks,omeni:renderAbout};let sequence=0;
 function measureHeader(){if(header)document.documentElement.style.setProperty("--app-header-height",Math.ceil(header.getBoundingClientRect().height)+"px");}
 if("ResizeObserver"in window&&header)new ResizeObserver(measureHeader).observe(header);
 window.addEventListener("resize",measureHeader,{passive:true});
