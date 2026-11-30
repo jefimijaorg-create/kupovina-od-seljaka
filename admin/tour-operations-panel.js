@@ -539,8 +539,10 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
             const priority=deferredFully?2:picked<=0.000001?1:0;
             const itemClass=unavailable?' is-unavailable':deferredFully?' is-deferred':picked<=0.000001?' is-shortage':available>0.000001?' is-active':' is-shortage';
             const isActive=priority===0,amountText=deferredFully||!isActive?'0 дин.':(unavailable?'—':money(deliveryLineAmount)),packBadge='';
-            const packageCountText=packageCountLabel(Math.max(0,Number(ordered)||0)).replace(/\\s*пак\\.$/,'');
-            const packageSizeText=Number(size).toLocaleString('sr-RS',{maximumFractionDigits:3})+' '+String(unitLabel||'').trim().toLocaleUpperCase('sr-RS');
+            const packageCountText=Math.max(0,Number(ordered)||0).toLocaleString('sr-RS',{maximumFractionDigits:3});
+            const packageUnitRaw=String(unitLabel||'').trim().toLocaleLowerCase('sr-RS');
+            const packageUnitDisplay=/^(л|l|лит|литар|литра|литре|литара)/.test(packageUnitRaw)?'ЛИТАР':/^(кг|kg|кил)/.test(packageUnitRaw)?'КИЛОГРАМ':/^(г|g|грам)/.test(packageUnitRaw)?'ГРАМ':packageUnitRaw.toLocaleUpperCase('sr-RS');
+            const packageSizeText=Number(size).toLocaleString('sr-RS',{maximumFractionDigits:3})+' '+packageUnitDisplay;
             const packageTotalText=packageAmountLabel(Math.max(0,Number(ordered)||0),size,unitLabel);
             const packSpec='<div class="nd-delivery-pack-display"><span class="nd-delivery-pack-count">'+packageCountText+' ПАКОВАЊА</span><span class="nd-delivery-pack-times">×</span><strong class="nd-delivery-pack-size">'+esc(packageSizeText)+'</strong><span class="nd-delivery-pack-total">УКУПНО '+packageTotalText+'</span><span class="nd-delivery-pack-unit-price">'+(deliveryUnitPrice!==null?money(deliveryUnitPrice)+' / паковању':'Цена паковања није доступна')+'</span></div>';
             const statusText='Нар: '+packageCountLabel(ordered)+' · Преуз: '+packageCountLabel(picked)+(ordered>picked+0.000001?' · Мањак: '+packageCountLabel(Math.max(0,ordered-picked)):'');
