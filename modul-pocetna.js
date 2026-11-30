@@ -1,7 +1,7 @@
 import { podaciProjekta as podaci } from "./podaci-projekta.js";
 import { loadPublicTours } from "./podaci-ture.js";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const dateLabel=v=>{if(!v)return "Датум још није објављен";const d=new Date(v+"T12:00:00");return Number.isNaN(d.getTime())?"Датум још није објављен":new Intl.DateTimeFormat("sr-RS",{weekday:"long",day:"numeric",month:"long"}).format(d);};
+const dateLabel=v=>{if(!v)return "Датум још није објављен";const d=new Date(v+"T12:00:00");return Number.isNaN(d.getTime())?"Датум још није објављен":new Intl.DateTimeFormat("sr-Cyrl-RS",{weekday:"long",day:"numeric",month:"long"}).format(d);};
 export async function renderHome(){
  const dateNode=document.getElementById("nextDeliveryDate");let dateText="Пратите Viber заједницу";
  try{const tours=await loadPublicTours();if(tours[0]?.datum)dateText=dateLabel(tours[0].datum);}catch{dateText="Потврда датума у Viber заједници";}
