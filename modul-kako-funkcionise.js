@@ -19,7 +19,7 @@ export function prikaziCelinu(kljuc) {
   const href = akcijaLink(c.sledeciKorak.akcija);
   const external = c.sledeciKorak.akcija === "viber" ? ' target="_blank" rel="noopener"' : "";
   return '<article class="nd-celina" data-celina="' + esc(c.id) + '">' +
-    '<a class="nd-kako-back" href="#funkcionise">← Све теме</a>' +
+    '<a class="nd-kako-back" href="#funkcionise" data-kako-home>← Све теме</a>' +
     '<span class="nd-oznaka">' + esc(c.oznaka) + '</span>' +
     '<h2>' + esc(c.naslov) + '</h2>' +
     '<p class="nd-sazetak">' + esc(c.sazetak) + '</p>' +
@@ -46,6 +46,11 @@ export function renderKakoFunkcionise() {
 
 export function bindKakoFunkcionise(root) {
   root.addEventListener("click", event => {
+    if (event.target.closest("[data-kako-home]")) {
+      event.preventDefault();
+      root.innerHTML = renderKakoFunkcionise();
+      return;
+    }
     const link = event.target.closest("[data-kako-celina]");
     if (!link || !root.contains(link)) return;
     event.preventDefault();
