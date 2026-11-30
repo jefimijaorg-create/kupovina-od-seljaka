@@ -188,7 +188,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeHomePanel();});
    const coords=active.map(p=>[Number(p.latitude),Number(p.longitude)]);
    if(coords.length>1)routeLayer=L.polyline(coords,{color:'#1b4332',weight:4,opacity:.75}).addTo(map);
    active.forEach(p=>{
-     const marker=L.marker([Number(p.latitude),Number(p.longitude)],{keyboard:true,alt:'Активни пункт '+p.routeOrder+': '+p.name}).addTo(map);
+     const marker=L.marker([Number(p.latitude),Number(p.longitude)],{keyboard:true,title:'Пункт '+p.routeOrder+': '+p.name,alt:'Активни пункт '+p.routeOrder+': '+p.name,icon:L.divIcon({className:'home-route-marker-container',html:'<span class="home-route-marker"><span>'+Number(p.routeOrder)+'</span></span>',iconSize:[38,44],iconAnchor:[19,42]})}).addTo(map);
      marker.on('click',()=>showRoutePoint(p));markers.push({point:p,marker});
    });
    map.fitBounds(L.latLngBounds(coords).pad(.12));
