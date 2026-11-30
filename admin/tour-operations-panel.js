@@ -1,6 +1,6 @@
 /*
  * NARUČI DOMAĆE — TOUR OPERATIONS PANEL
- * Version: 1.5.107
+ * Version: 1.5.108
  * Updated: 2026-11-29
  * Delivery: stops, customer drill-down, handover cards and checked-only charging split into focused modules.
  * Description: Delivery views and stock/charge logic split into focused modules; existing Supabase workflow retained.
@@ -538,8 +538,11 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
             const rowActions=deferredFully?deferredBadge:picked<=0.000001?shortageBadge+deferButtonHtml:confirmAction;
             const priority=deferredFully?2:picked<=0.000001?1:0;
             const itemClass=unavailable?' is-unavailable':deferredFully?' is-deferred':picked<=0.000001?' is-shortage':available>0.000001?' is-active':' is-shortage';
-            const isActive=priority===0,amountText=deferredFully||!isActive?'0 дин.':(unavailable?'—':money(deliveryLineAmount)),packBadge=packageAmountLabel(1,size,unitLabel);
-            const packSpec=String(inputValue)+' пак. ('+packageAmountLabel(Math.max(0,Number(inputValue)||0),size,unitLabel)+') · '+(deliveryUnitPrice!==null?money(deliveryUnitPrice)+'/пак.':'Цена није доступна');
+            const isActive=priority===0,amountText=deferredFully||!isActive?'0 дин.':(unavailable?'—':money(deliveryLineAmount)),packBadge='';
+            const packageCountText=packageCountLabel(Math.max(0,Number(ordered)||0)).replace(/\\s*пак\\.$/,'');
+            const packageSizeText=Number(size).toLocaleString('sr-RS',{maximumFractionDigits:3})+' '+String(unitLabel||'').trim().toLocaleUpperCase('sr-RS');
+            const packageTotalText=packageAmountLabel(Math.max(0,Number(ordered)||0),size,unitLabel);
+            const packSpec='<div class="nd-delivery-pack-display"><span class="nd-delivery-pack-count">'+packageCountText+' ПАКОВАЊА</span><span class="nd-delivery-pack-times">×</span><strong class="nd-delivery-pack-size">'+esc(packageSizeText)+'</strong><span class="nd-delivery-pack-total">УКУПНО '+packageTotalText+'</span><span class="nd-delivery-pack-unit-price">'+(deliveryUnitPrice!==null?money(deliveryUnitPrice)+' / паковању':'Цена паковања није доступна')+'</span></div>';
             const statusText='Нар: '+packageCountLabel(ordered)+' · Преуз: '+packageCountLabel(picked)+(ordered>picked+0.000001?' · Мањак: '+packageCountLabel(Math.max(0,ordered-picked)):'');
             const actionsHtml=isActive?'<div class="nd-stepper"><button type="button" class="nd-step-btn" data-delivery-step="'+esc(item.id)+'" data-step-delta="-1" aria-label="Смањи">−</button><input type="number" class="nd-ops-delivery-qty-input" min="0" max="'+String(available)+'" step="0.001" inputmode="decimal" data-delivery-qty="'+esc(item.id)+'" value="'+String(inputValue)+'" '+(editable?'':'disabled')+'><button type="button" class="nd-step-btn" data-delivery-step="'+esc(item.id)+'" data-step-delta="1" aria-label="Повећај">+</button></div><button type="button" class="nd-ops-delivery-confirm-btn'+(checked?' is-done':'')+'" data-confirm-delivery="'+esc(item.id)+'" '+(editable?'':'disabled')+' aria-label="Потврди физички дату количину" title="Штиклирај физички дату пакет">✓ <span>Дато</span></button>'+deferButtonHtml:(deferredFully?deferButtonHtml:'<span class="nd-ops-delivery-status-badge is-shortage">Мањак</span>'+deferButtonHtml);
             const rowHtml='<div class="nd-ops-delivery-item'+itemClass+(checked?' is-confirmed':'')+(isActive?' is-active':'')+'" data-delivery-item-card="'+esc(item.id)+'" role="group" tabindex="0" aria-label="Ставка поруџбине"><div class="nd-ops-col-product"><div class="nd-ops-product-top"><strong class="nd-ops-delivery-item-title">'+esc(product?.name||'Производ није доступан')+'</strong><span class="nd-ops-pack-badge">'+esc(packBadge)+'</span></div><div class="nd-ops-delivery-pack-spec" data-delivery-pack-spec="'+esc(item.id)+'">'+packSpec+'</div><div class="nd-ops-delivery-stock-meta">'+esc(statusText)+'</div></div><div class="nd-ops-col-price"><strong class="nd-ops-delivery-item-total" data-delivery-line-amount="'+esc(item.id)+'">'+amountText+'</strong></div><div class="nd-ops-col-actions">'+actionsHtml+'</div></div>';
