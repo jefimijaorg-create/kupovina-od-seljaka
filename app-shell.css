@@ -409,3 +409,25 @@ body{overflow:hidden}
 .product-screen-view .product-screen .milk-pack-note{line-height:1.45}
 @media(min-width:560px){.product-screen-view .product-screen{--product-screen-padding:16px}}
 @media(max-width:360px){.product-screen-view .product-screen{--product-screen-padding:10px}.product-module-header{gap:8px;padding-top:10px;padding-bottom:10px}.product-module-header>a{padding:7px 9px;font-size:.75rem}.product-module-header>strong{font-size:.85rem}}
+
+
+/* Модул „Како функционише“ — теме и један отворен садржај, у постојећем систему боја. */
+.nd-kako-screen{display:block}
+.nd-oznaka{display:block;color:var(--muted);font-size:.7rem;font-weight:900;letter-spacing:.045em;line-height:1.35}
+.nd-kako-screen>h2,.nd-celina>h2{margin:5px 0 8px;color:var(--green);font-size:1.25rem;line-height:1.25}
+.nd-kako-uvod{margin:0 0 13px;color:var(--muted);font-size:.92rem;line-height:1.5}
+.nd-teme{display:grid;gap:9px}
+.nd-tema{display:grid;gap:5px;min-height:76px;padding:12px;border:1px solid var(--border);border-radius:13px;background:var(--surface);color:var(--text);text-decoration:none;touch-action:manipulation}
+.nd-tema-oznaka{color:var(--muted);font-size:.66rem;font-weight:850;letter-spacing:.035em}
+.nd-tema strong{color:var(--green);font-size:.96rem;line-height:1.35}
+.nd-tema-otvori{color:var(--green);font-size:.8rem;font-weight:850}
+.nd-tema:focus-visible,.nd-akcija:focus-visible,.nd-kako-back:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.nd-kako-detail{width:min(100%,876px);margin:0 auto}
+.nd-celina{padding:15px;border:1px solid var(--border);border-radius:15px;background:#fff}
+.nd-kako-back{display:inline-flex;align-items:center;min-height:40px;margin:0 0 13px;padding:7px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--green);font-size:.82rem;font-weight:850;text-decoration:none}
+.nd-celina .nd-sazetak{margin:8px 0 12px;font-size:.94rem;line-height:1.55}
+.nd-celina ul{display:grid;gap:9px;margin:0;padding-left:20px}
+.nd-celina li{padding-left:2px;font-size:.9rem;line-height:1.5}
+.nd-akcija{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;margin-top:15px;padding:11px 13px;border-radius:11px;background:var(--green);color:#fff;font-size:.88rem;font-weight:850;text-decoration:none;touch-action:manipulation}
+@media(min-width:560px){.nd-teme{grid-template-columns:repeat(2,minmax(0,1fr))}.nd-tema{min-height:100px}.nd-celina{padding:19px}}
+@media(max-width:360px){.nd-celina{padding:12px}.nd-tema{padding:10px}.nd-tema strong{font-size:.91rem}}
