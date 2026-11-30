@@ -2,6 +2,7 @@ import { loadPublicTours } from "./podaci-ture.js";
 import routePoints from "./route-points.js";
 const STORAGE="naruci-domace-korpa-v1";
 const PICKUP_STORAGE="naruci-domace-izabrani-punkt-v1";
+const ORDER_DRAFT_STORAGE="naruci-domace-order-draft-session-v1";
 const readPickup=()=>{try{return localStorage.getItem(PICKUP_STORAGE)||"";}catch{return"";}};
 const savePickup=id=>{try{localStorage.setItem(PICKUP_STORAGE,String(id||""));}catch{}};
 const VIBER="https://invite.viber.com/?g2=AQBzEMpHOYv%2B1VY%2BFr%2FXK1wAQtohrqpwgZQIP%2FNehuBqGI%2BeL0OR9rkG0OYgMZ04";
@@ -40,6 +41,14 @@ export function bindCartActions(root){
  if(!form)return;
  const pointSelect=form.querySelector("#pickupPoint");
  pointSelect?.addEventListener("change",()=>savePickup(pointSelect.value));
+ // Контактни подаци остају само у sessionStorage-у током текуће сесије, како се не би губили при повратку на приказ корпе.
+ try{
+  const draft=JSON.parse(sessionStorage.getItem(ORDER_DRAFT_STORAGE)||"{}");
+  ["buyerName","buyerPhone","buyerNote"].forEach((id,key)=>{const field=form.querySelector("#"+id);if(field&&draft[key])field.value=draft[key];});
+ }catch{}
+ form.addEventListener("input",()=>{
+  try{sessionStorage.setItem(ORDER_DRAFT_STORAGE,JSON.stringify([form.querySelector("#buyerName")?.value||"",form.querySelector("#buyerPhone")?.value||"",form.querySelector("#buyerNote")?.value||""]));}catch{}
+ });
  form.addEventListener("submit",event=>{
   event.preventDefault();
   const items=read();
