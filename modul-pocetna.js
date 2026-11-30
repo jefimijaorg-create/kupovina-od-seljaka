@@ -1,5 +1,15 @@
 import { podaciProjekta as podaci } from "./podaci-projekta.js";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export function renderHome(){
- return '<section class="home-start" aria-label="Почетни екран"><p class="home-start-note">Изабери шта ти треба.</p><div class="home-launch-grid"><a class="home-launch home-launch-primary" href="#ture"><span class="home-launch-icon" aria-hidden="true">📍</span><span><strong>Пунктови</strong><small>Места преузимања и тура</small></span><span aria-hidden="true">›</span></a><a class="home-launch" href="#proizvodi"><span class="home-launch-icon" aria-hidden="true">🥬</span><span><strong>Понуда</strong><small>Производи и паковања</small></span><span aria-hidden="true">›</span></a></div><div class="home-info-links"><a href="#omeni">О мени <span aria-hidden="true">›</span></a><a href="#funkcionise">Како функционише <span aria-hidden="true">›</span></a></div><a class="home-community" href="'+esc(podaci.viber)+'" target="_blank" rel="noopener"><span aria-hidden="true">●</span><span><strong>Viber заједница</strong><small>Најаве тура, сатнице и договори</small></span><span aria-hidden="true">↗</span></a></section>';
+ const p=podaci.pocetna||{};
+ return '<section class="home-start" aria-label="Почетни екран">'+
+ '<div class="home-welcome"><span class="home-welcome-kicker">ОД ГАЗДИНСТВА ДО ПУНКТА</span><h1>Наручи домаће</h1>'+
+ '<p>'+esc(p.uvod||"Повезујемо мала породична газдинства са људима који цене домаће.")+'</p>'+
+ '<p class="home-owner">Иницијативу покренуо и води <strong>'+esc(podaci.pokretac||"Јовица Вратница")+'</strong> · '+esc(podaci.mesto||"Крњево / Велика Плана")+'</p></div>'+
+ '<p class="home-start-note">Шта желиш да погледаш?</p><div class="home-launch-grid">'+
+ '<a class="home-launch home-launch-primary" href="#ture"><span class="home-launch-icon" aria-hidden="true">📍</span><span><strong>Пунктови / преузимање</strong><small>Места, туре и сатнице</small></span><span aria-hidden="true">›</span></a>'+
+ '<a class="home-launch" href="#proizvodi"><span class="home-launch-icon" aria-hidden="true">🥬</span><span><strong>Понуда / производи</strong><small>Производи, паковања и цене</small></span><span aria-hidden="true">›</span></a>'+
+ '<a class="home-launch" href="#funkcionise"><span class="home-launch-icon" aria-hidden="true">ℹ️</span><span><strong>Како функционише</strong><small>Наручивање и недељни ритам</small></span><span aria-hidden="true">›</span></a>'+
+ '<a class="home-launch home-launch-viber" href="'+esc(podaci.viber)+'" target="_blank" rel="noopener"><span class="home-launch-icon" aria-hidden="true">✆</span><span><strong>Viber заједница</strong><small>Најаве, списак и сатнице пунктова</small></span><span aria-hidden="true">↗</span></a>'+
+ '</div><a class="home-about-link" href="#omeni">Упознај Јовицу и причу иза иницијативе <span aria-hidden="true">›</span></a></section>';
 }
