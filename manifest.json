@@ -1,0 +1,12 @@
+{
+  "name": "Наручи домаће",
+  "short_name": "Наручи домаће",
+  "description": "Информативна PWA апликација за домаће производе, туре и пунктове.",
+  "lang": "sr-Cyrl",
+  "start_url": "./index.html#pocetna",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EAE5D9",
+  "theme_color": "#1B4332"
+}
