@@ -1,4 +1,5 @@
 import { loadPublicTours } from "./podaci-ture.js";
+import routePoints from "./route-points.js";
 const STORAGE="naruci-domace-korpa-v1";
 const PICKUP_STORAGE="naruci-domace-izabrani-punkt-v1";
 const readPickup=()=>{try{return localStorage.getItem(PICKUP_STORAGE)||"";}catch{return"";}};
@@ -20,7 +21,9 @@ export async function renderCart(){
  activeTourDate=tours[0]?.datum||"";
  const points=tours[0]?.punktovi||[];
  const selectedPoint=readPickup();
- const pointOptions=points.map(p=>'<option value="'+safe(p.id)+'"'+(String(p.id)===selectedPoint?" selected":"")+'>'+safe(p.name)+(p.address?" — "+safe(p.address):"")+'</option>').join("");
+ const selectedStatic=routePoints.find(p=>String(p.id)===selectedPoint);
+ const mergedPoints=selectedStatic&&!points.some(p=>String(p.id)===selectedPoint)?[selectedStatic,...points]:points;
+ const pointOptions=mergedPoints.map(p=>'<option value="'+safe(p.id)+'"'+(String(p.id)===selectedPoint?" selected":"")+'>'+safe(p.name)+(p.address?" — "+safe(p.address):"")+'</option>').join("");
  const itemRows=items.map(x=>'<div class="cart-line"><div class="cart-line-info"><strong>'+safe(x.name)+'</strong><small>'+safe(x.option)+' · '+safe(x.producer)+'</small><b>'+money(x.price*x.qty)+'</b></div><div class="qty-control"><button type="button" data-qty="-1" data-key="'+safe(x.key)+'" aria-label="Смањи количину">−</button><span>'+x.qty+'</span><button type="button" data-qty="1" data-key="'+safe(x.key)+'" aria-label="Повећај количину">+</button></div></div>').join("");
  const emptyMarkup='<div class="empty-cart"><span>🧺</span><h3>Корпа је празна</h3><p>Изабери нешто домаће из понуде.</p><a class="primary-action" href="#proizvodi">Прегледај производе</a></div>';
  const listMarkup='<div class="cart-lines">'+itemRows+'</div><div class="cart-total"><span>Укупно за производе</span><strong>'+money(cartTotal())+'</strong></div>';
