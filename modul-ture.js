@@ -1,6 +1,6 @@
 import { loadPublicTours } from "./podaci-ture.js";
 const safe=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmtDate=value=>value?new Intl.DateTimeFormat("sr-RS",{day:"numeric",month:"long",year:"numeric"}).format(new Date(value+"T12:00:00")):"Датум још није објављен";
+const fmtDate=value=>value?new Intl.DateTimeFormat("sr-Cyrl-RS",{day:"numeric",month:"long",year:"numeric"}).format(new Date(value+"T12:00:00")):"Датум још није објављен";
 export async function updateNextDelivery(){const node=document.getElementById("nextDeliveryDate");if(!node)return;try{const tours=await loadPublicTours();node.textContent=tours[0]?.datum?fmtDate(tours[0].datum):"Датум још није објављен";}catch{node.textContent="Датум тренутно није доступан";}}
 function slugPunkt(value){const map={а:"a",б:"b",в:"v",г:"g",д:"d",ђ:"dj",е:"e",ж:"z",з:"z",и:"i",ј:"j",к:"k",л:"l",љ:"lj",м:"m",н:"n",њ:"nj",о:"o",п:"p",р:"r",с:"s",т:"t",ћ:"c",у:"u",ф:"f",х:"h",ц:"c",ч:"c",џ:"dz",ш:"s"};return String(value||"punkt").toLowerCase().replace(/[а-яђјљњћџ]/g,x=>map[x]||x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"punkt";}
 function formatLokacija(p){const a=String(p.address||"").trim(),city=String(p.city||"").trim();if(a&&city)return slugPunkt(a).includes(slugPunkt(city))?a:a+", "+city;return a||city||String(p.description||"").trim();}
