@@ -3,9 +3,10 @@ import { renderTours, bindTourActions } from "./modul-ture.js";
 import { renderDeliveryInfo } from "./modul-dostava.js";
 import { renderProducts, bindProductActions } from "./modul-proizvodi.js";
 import { renderCart, bindCartActions, cartCount } from "./modul-korpa.js";
-import { renderHowItWorks, bindHowItWorks, renderAbout } from "./modul-informacije.js";
+import { renderAbout } from "./modul-informacije.js";
+import { renderKakoFunkcionise, bindKakoFunkcionise } from "./modul-kako-funkcionise.js";
 const content=document.getElementById("spaContent"),header=document.getElementById("appHeader"),routeLinks=[...document.querySelectorAll("[data-route]")];
-const views={pocetna:renderHome,ture:renderTours,dostava:renderDeliveryInfo,proizvodi:renderProducts,korpa:renderCart,funkcionise:renderHowItWorks,omeni:renderAbout};let sequence=0,currentRoute='pocetna',savedHomeScroll=0,hasSavedHomeScroll=false,restoreHomeScroll=false;
+const views={pocetna:renderHome,ture:renderTours,dostava:renderDeliveryInfo,proizvodi:renderProducts,korpa:renderCart,funkcionise:renderKakoFunkcionise,omeni:renderAbout};let sequence=0,currentRoute='pocetna',savedHomeScroll=0,hasSavedHomeScroll=false,restoreHomeScroll=false;
 function measureHeader(){if(header)document.documentElement.style.setProperty("--app-header-height",Math.ceil(header.getBoundingClientRect().height)+"px");}
 if("ResizeObserver"in window&&header)new ResizeObserver(measureHeader).observe(header);
 window.addEventListener("resize",measureHeader,{passive:true});
@@ -37,7 +38,7 @@ async function navigate(){
   if(route==="ture")bindTourActions(content);
   if(route==="proizvodi")bindProductActions(content);
   if(route==="korpa")bindCartActions(content);
-  if(route==="funkcionise")bindHowItWorks(content);
+  if(route==="funkcionise")bindKakoFunkcionise(content);
  }catch{
   if(seq===sequence)content.innerHTML='<section class="content-card"><p class="notice">Садржај тренутно није доступан. Проверите везу и покушајте поново.</p><button class="retry-button" type="button">Покушај поново</button></section>';
  }
