@@ -18,14 +18,19 @@ const home = () => `
 </div>
 </section>`;
 const views = { pocetna: home, ture: renderTours, proizvodi: renderProducts };
-function navigate() {
-  const key = location.hash.slice(1) || "pocetna";
-  const route = Object.hasOwn(views, key) ? key : "pocetna";
-  content.innerHTML = views[route]();
+let renderSequence=0;
+async function navigate() {
+  const sequence=++renderSequence;
+  const key=location.hash.slice(1) || "pocetna";
+  const route=Object.hasOwn(views,key)?key:"pocetna";
   routeLinks.forEach(link => {
-    if (link.dataset.route === route) link.setAttribute("aria-current","page");
+    if(link.dataset.route===route) link.setAttribute("aria-current","page");
     else link.removeAttribute("aria-current");
   });
+  if(route==="pocetna"){content.innerHTML=home();return;}
+  content.innerHTML='<section class="content-card"><p>Учитавање података из базе…</p></section>';
+  const html=await views[route]();
+  if(sequence===renderSequence) content.innerHTML=html;
 }
-window.addEventListener("hashchange", navigate);
+window.addEventListener("hashchange",navigate);
 navigate();
