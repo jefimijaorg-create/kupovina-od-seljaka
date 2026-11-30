@@ -187,3 +187,11 @@ body{overflow:hidden}
 .delivery-proposal .secondary-action{width:100%;min-height:43px}
 @media(min-width:560px){.delivery-points-list{grid-template-columns:repeat(2,minmax(0,1fr))}.delivery-point-card{align-content:start}}
 @media(max-width:380px){.bottom-bar a small{font-size:.61rem}.bottom-bar{gap:3px;padding-left:5px;padding-right:5px}.bottom-bar a span{font-size:1.05rem}}
+
+/* Усклађене боје нових информативних екрана. */
+.delivery-info-screen,.delivery-points-screen{--delivery-green:#1B4332;--delivery-bg:#F5F7F2;--delivery-soft:#E8F0E7;--delivery-border:#DCE5DB;background:var(--delivery-bg);border-color:var(--delivery-border)}
+.delivery-info-card{border-color:var(--delivery-border);background:#fff}
+.delivery-rules{background:var(--delivery-soft);border-color:var(--delivery-border)}
+.delivery-point-card,.delivery-proposal{border-color:var(--delivery-border);background:#fff}
+.delivery-point-number{background:var(--delivery-green)}
+.delivery-point-map-link{border-color:var(--delivery-green);color:var(--delivery-green)}
