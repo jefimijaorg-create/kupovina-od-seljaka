@@ -198,7 +198,8 @@ async function renderHomePoints(){
   if(!box)return;
 
   let active=[];
-  let allVisible=false;
+  // Покажи све пунктове који су активни и повезани са објављеном туром.
+  let allVisible=true;
   const distanceKm=(a,b)=>{
     const rad=Math.PI/180,R=6371;
     const dLat=(b.lat-a.lat)*rad,dLon=(b.lng-a.lng)*rad;
@@ -291,6 +292,8 @@ async function renderHomePoints(){
     // Homepage map receives only pickup points included in the published tour and active in DB.
     window.homeActivePickupPoints=active.map((point,index)=>({...point,routeOrder:ids.indexOf(String(point.id))>=0?ids.indexOf(String(point.id))+1:index+1}));
     renderPointList();
+    box.classList.remove('hidden');
+    if(toggle)toggle.textContent='Сакриј списак';
     renderSelected();
     showConfirmed();
     initLandingPickup(active);
@@ -329,8 +332,7 @@ async function renderHomePoints(){
       box.classList.toggle('hidden',!allVisible);
       toggle.textContent=allVisible?'Сакриј списак':'Прикажи све';
     });
-    box.classList.add('hidden');
-    if(state.point)box.classList.add('hidden');
+    // Списак активних пунктова остаје видљив и после избора пункта.
   }catch(error){
     window.homeActivePickupPoints=[];window.dispatchEvent(new Event('homePickupReady'));
     status.textContent='Нисмо успели да учитамо пунктове. Покушај поново.';
