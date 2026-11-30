@@ -242,3 +242,19 @@ a{color:var(--color-primary)}
 @media(min-width:769px){.ds-container{padding:1.25rem 1rem 1.5rem}.ds-bottom-sheet{max-width:520px;margin-left:auto;border:1px solid var(--color-border);border-radius:var(--radius-xl);max-height:calc(100dvh - 120px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 
+
+/* Final public component normalization: component-level specificity wins over legacy rules. */
+:root{--green:var(--color-primary);--green2:#2f6b4b;--mint:var(--color-primary-soft);--ink:var(--color-text);--muted:var(--color-text-muted);--line:var(--color-border);--paper:var(--color-bg-page);--color-text-on-accent:#422006}
+body{background-color:var(--color-bg-page)}
+.public-head,.top,.home-header{background-color:var(--color-bg-surface);border-bottom-color:var(--color-border)}
+.brand,.logo{color:var(--color-primary)}
+.tabs a,.public-tabs a,.site-tabs a{background-color:var(--color-bg-subtle);border-color:var(--color-border);color:var(--color-text-muted)}
+.tabs a.active,.public-tabs a.active,.site-tabs a.active{background-color:var(--color-primary);border-color:var(--color-primary);color:#fff}
+.product,.product-card,.panel,.card,.app-card,.point-card,.cart-item,.info-link{background-color:var(--color-bg-surface);border-color:var(--color-border);box-shadow:var(--shadow-card)}
+.btn.primary,.btn-primary,.add-btn,.home-panel-next{background-color:var(--color-primary);border-color:var(--color-primary);color:#fff}
+.btn.primary:hover:not(:disabled),.btn-primary:hover:not(:disabled),.add-btn:hover:not(:disabled),.home-panel-next:hover:not(:disabled){background-color:var(--color-primary-hover)}
+.btn.secondary,.btn-secondary{background-color:var(--color-bg-subtle);border-color:var(--color-border);color:var(--color-text)}
+.filter-btn.active,.filter.active{background-color:var(--color-primary-soft);border-color:var(--color-primary-border);color:var(--color-primary)}
+.ds-badge-amber{color:var(--color-text-on-accent)}
+.home-tour,.story-text{border-color:var(--color-accent-border)}
+@media(max-width:650px){.ds-container{padding:.875rem .75rem 1.5rem}}
