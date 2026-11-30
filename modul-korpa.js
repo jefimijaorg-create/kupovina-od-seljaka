@@ -1,5 +1,8 @@
 import { loadPublicTours } from "./podaci-ture.js";
 const STORAGE="naruci-domace-korpa-v1";
+const PICKUP_STORAGE="naruci-domace-izabrani-punkt-v1";
+const readPickup=()=>{try{return localStorage.getItem(PICKUP_STORAGE)||"";}catch{return"";}};
+const savePickup=id=>{try{localStorage.setItem(PICKUP_STORAGE,String(id||""));}catch{}};
 const VIBER="https://invite.viber.com/?g2=AQBzEMpHOYv%2B1VY%2BFr%2FXK1wAQtohrqpwgZQIP%2FNehuBqGI%2BeL0OR9rkG0OYgMZ04";
 const read=()=>{try{return JSON.parse(localStorage.getItem(STORAGE)||"[]");}catch{return[];}};
 const write=items=>{localStorage.setItem(STORAGE,JSON.stringify(items));document.dispatchEvent(new CustomEvent("cart:change",{detail:items}));};
@@ -16,7 +19,8 @@ export async function renderCart(){
  try{tours=await loadPublicTours();}catch(error){}
  activeTourDate=tours[0]?.datum||"";
  const points=tours[0]?.punktovi||[];
- const pointOptions=points.map(p=>'<option value="'+safe(p.id)+'">'+safe(p.name)+(p.address?" — "+safe(p.address):"")+'</option>').join("");
+ const selectedPoint=readPickup();
+ const pointOptions=points.map(p=>'<option value="'+safe(p.id)+'"'+(String(p.id)===selectedPoint?" selected":"")+'>'+safe(p.name)+(p.address?" — "+safe(p.address):"")+'</option>').join("");
  const itemRows=items.map(x=>'<div class="cart-line"><div class="cart-line-info"><strong>'+safe(x.name)+'</strong><small>'+safe(x.option)+' · '+safe(x.producer)+'</small><b>'+money(x.price*x.qty)+'</b></div><div class="qty-control"><button type="button" data-qty="-1" data-key="'+safe(x.key)+'" aria-label="Смањи количину">−</button><span>'+x.qty+'</span><button type="button" data-qty="1" data-key="'+safe(x.key)+'" aria-label="Повећај количину">+</button></div></div>').join("");
  const emptyMarkup='<div class="empty-cart"><span>🧺</span><h3>Корпа је празна</h3><p>Изабери нешто домаће из понуде.</p><a class="primary-action" href="#proizvodi">Прегледај производе</a></div>';
  const listMarkup='<div class="cart-lines">'+itemRows+'</div><div class="cart-total"><span>Укупно за производе</span><strong>'+money(cartTotal())+'</strong></div>';
@@ -31,6 +35,8 @@ export function bindCartActions(root){
  }));
  const form=root.querySelector("#orderForm");
  if(!form)return;
+ const pointSelect=form.querySelector("#pickupPoint");
+ pointSelect?.addEventListener("change",()=>savePickup(pointSelect.value));
  form.addEventListener("submit",event=>{
   event.preventDefault();
   const items=read();
@@ -41,7 +47,7 @@ export function bindCartActions(root){
   const message=["ПОРУЏБИНА — НАРУЧИ ДОМАЋЕ","Име: "+data.get("name"),"Телефон: "+data.get("phone"),"Пункт: "+pointSelect.selectedOptions[0].textContent,"Датум туре: "+(activeTourDate||"биће објављен"),"",...lines,"","Укупно: "+money(cartTotal()),data.get("note")?"Напомена: "+data.get("note"):""].filter(Boolean).join("\n");
   const box=root.querySelector("#orderConfirmation");
   box.hidden=false;
-  box.innerHTML='<h3>Текст поруџбине је припремљен</h3><p>Поруџбина није аутоматски послата. Копирај текст и пошаљи га кроз договорени Viber контакт.</p><textarea class="app-input order-message" readonly rows="11"></textarea><button type="button" class="primary-action" id="copyOrder">Копирај поруџбину</button><a class="secondary-action" href="'+VIBER+'" target="_blank" rel="noopener">Отвори Viber заједницу</a>';
+  box.innerHTML='<h3>Текст поруџбине је припремљен</h3><p>Поруџбина није аутоматски послата нити сачувана у бази. Копирај текст и пошаљи га у Viber заједници или договореном контакту. Сачекај потврду, а сатницу и место преузимања прати у најави туре. Робу преузимаш лично код возила на изабраном пункту — нема кућне доставе.</p><textarea class="app-input order-message" readonly rows="11"></textarea><button type="button" class="primary-action" id="copyOrder">Копирај поруџбину</button><a class="secondary-action" href="'+VIBER+'" target="_blank" rel="noopener">Отвори Viber заједницу</a>';
   box.querySelector("textarea").value=message;
   box.querySelector("#copyOrder").addEventListener("click",async()=>{
    try{await navigator.clipboard.writeText(message);box.querySelector("#copyOrder").textContent="Копирано ✓";}
