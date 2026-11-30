@@ -5,10 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Изабери пункт за преузимање или предложи место у близини.">
 <title>Пунктови и места преузимања — Наручи домаће</title>
-<link rel="stylesheet" href="style.css">
-<style>
-:root{--green:#17633b;--soft:#edf6ed;--line:#dfe8df}body{background:#f4f7f2;color:#1d2b21}.public-wrap{width:min(100% - 28px,760px);margin:auto;padding:20px 0 45px}.public-head{background:#fff;border-bottom:1px solid var(--line);padding:12px 14px;position:sticky;top:0;z-index:5}.brand{font-weight:950;color:var(--green);text-decoration:none}.tabs{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px}.tabs a{white-space:nowrap;text-decoration:none;color:#435247;background:#f3f6f1;border:1px solid var(--line);border-radius:999px;padding:8px 11px;font-size:11px;font-weight:800}.tabs a.active{background:var(--green);color:white;border-color:var(--green)}.hero{padding:20px 0 15px}.eyebrow{font-size:10px;letter-spacing:1.3px;font-weight:900;color:var(--green)}h1{font-size:30px;line-height:1.12;margin:7px 0}.lead{color:#5d695f;font-size:14px;line-height:1.55}.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0}.field{width:100%;padding:13px;border:1px solid #ccd9cc;border-radius:12px;font:inherit;margin:10px 0}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 15px;border-radius:12px;background:var(--green);color:white;border:0;text-decoration:none;font-weight:850;font-size:13px}.btn:disabled{opacity:.55}.muted{font-size:12px;color:#68766b;line-height:1.5}.point{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:13px;padding:12px;margin-top:8px;background:#fff}.point-main{flex:1;min-width:0}.point b,.point small{display:block}.point small{font-size:11px;color:#68766b;margin-top:3px}.point button{border:0;border-radius:10px;padding:9px 10px;background:#e9f4ea;color:#185d38;font-weight:850;font-size:11px}.status{font-size:12px;color:#68766b;padding:8px 0}.result{background:#f0f7ef;border:1px solid #d5e8d3;border-radius:12px;padding:12px;margin-top:10px}.hidden{display:none!important}
-</style>
+<link rel="stylesheet" href="style.css?v=20261130-1">
+
+<link rel="stylesheet" href="design-system.css?v=20261130-1">
 </head>
 <body>
 <header class="public-head">
@@ -20,7 +19,7 @@
 <main class="public-wrap">
   <section class="hero"><div class="eyebrow">ГДЕ ПРЕУЗИМАШ?</div><h1>Изабери место које ти одговара.</h1><p class="lead">Пунктови су оквирне дестинације наше туре. Можеш да изабереш понуђени пункт или да предложиш адресу у његовој близини.</p></section>
   <section class="panel">
-    <h2 style="font-size:18px;margin:0 0 5px">Пронађи најближи пункт</h2>
+    <h2 class="ds-heading-small-gap">Пронађи најближи пункт</h2>
     <p class="muted">Унеси адресу, насеље или град. Поређаћемо доступне пунктове према удаљености.</p>
     <input id="address" class="field" type="text" maxlength="180" autocomplete="street-address" placeholder="Нпр. Устаничка 12, Београд">
     <button id="find" class="btn" type="button">Пронађи најближе пунктове</button>
@@ -29,11 +28,11 @@
     <div id="nearest"></div>
   </section>
   <section class="panel">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="font-size:18px;margin:0">Пунктови у следећој тури</h2><span id="count" class="muted"></span></div>
+    <div class="ds-row-between"><h2 class="ds-heading-small">Пунктови у следећој тури</h2><span id="count" class="muted"></span></div>
     <div id="points" class="status">Учитавање…</div>
   </section>
   <section class="panel">
-    <h2 style="font-size:18px;margin:0 0 5px">Не одговара ти ниједан пункт?</h2>
+    <h2 class="ds-heading-small-gap">Не одговара ти ниједан пункт?</h2>
     <p class="muted">Предложи место или адресу у близини неког од пунктова. Јавићемо ти да ли можемо да организујемо преузимање.</p>
     <input id="proposal" class="field" type="text" maxlength="180" placeholder="Унеси предложену адресу или место">
     <button id="sendProposal" class="btn" type="button">Настави са овим предлогом</button>
