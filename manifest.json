@@ -8,5 +8,13 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#EAE5D9",
-  "theme_color": "#1B4332"
+  "theme_color": "#1B4332",
+  "icons": [
+    {
+      "src": "./app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
