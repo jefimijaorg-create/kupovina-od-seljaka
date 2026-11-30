@@ -80,3 +80,15 @@ body{overflow:hidden}
  .main-nav a{font-size:.76rem}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* Delivery strip is part of the same uninterrupted Hero/navigation color band */
+.delivery-strip{background:var(--nav-hero-bg);color:var(--nav-hero-text);border-color:rgba(255,255,255,.18)}
+.delivery-date strong{color:var(--nav-hero-text)}
+.delivery-strip .small-label{color:#e9d8b9}
+.hero-compact{border-radius:0}
+.main-nav{border-radius:0}
+.home-cta{margin-top:10px}
+.retry-button{border:0;border-radius:10px;background:var(--green);color:#fff;font:inherit;font-weight:800;padding:11px 16px;cursor:pointer}
+.spa-content>.content-card{animation:screen-enter .2s ease-out both}
+@keyframes screen-enter{from{opacity:.72;transform:translateX(8px)}to{opacity:1;transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.spa-content>.content-card{animation:none}}
