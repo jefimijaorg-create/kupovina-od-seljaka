@@ -3,12 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Наручи домаће повезује мала породична газдинства са купцима у Београду.">
+<meta name="description" content="Наручи домаће — домаћи производи са породичних газдинстава, преузимање на пунктовима у Београду.">
 <meta name="theme-color" content="#1B4332">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Наручи домаће">
 <link rel="manifest" href="./manifest.json">
+<link rel="stylesheet" href="./zajednicki.css">
+<link rel="stylesheet" href="./design-system.css">
+<link rel="stylesheet" href="./punktovi-pojedinacno.css">
+<link rel="stylesheet" href="./app-shell.css">
 <title>Наручи домаће — од газдинства до пункта</title>
-<link rel="stylesheet" href="zajednicki.css">
-<link rel="stylesheet" href="punktovi-pojedinacno.css">
 </head>
 <body>
 <div class="app-shell">
@@ -21,28 +26,29 @@
 <div class="hero-compact">
 <p class="hero-kicker">Домаће. Породично. Директно.</p>
 <h1>Добро од наших газдинстава — ближе теби.</h1>
-<p>Повезујемо мала породична газдинства са купцима у Београду.</p>
+<p>Свеже са села. Преузимање на београдском пункту.</p>
 </div>
 <div class="delivery-strip">
-<div class="delivery-date"><span class="small-label">СЛЕДЕЋА ДОСТАВА</span><strong id="nextDeliveryDate">Датум још није објављен</strong></div>
-<a class="viber-button" href="https://invite.viber.com/?g2=AQBzEMpHOYv%2B1VY%2BFr%2FXK1wAQtohrqpwgZQIP%2FNehuBqGI%2BeL0OR9rkG0OYgMZ04" target="_blank" rel="noopener">Улаз у Viber заједницу</a>
+<div class="delivery-date"><span class="small-label">СЛЕДЕЋА ДОСТАВА</span><strong id="nextDeliveryDate">Датум још није објављен</strong><small class="delivery-note">Понуда и сатнице потврђују се средом увече.</small></div>
+<a class="viber-button" href="https://invite.viber.com/?g2=AQBzEMpHOYv%2B1VY%2BFr%2FXK1wAQtohrqpwgZQIP%2FNehuBqGI%2BeL0OR9rkG0OYgMZ04" target="_blank" rel="noopener">Viber заједница</a>
 </div>
 <nav class="main-nav" aria-label="Главна навигација">
 <a href="#pocetna" data-route="pocetna" aria-current="page">Почетна</a>
-<a href="#ture" data-route="ture">Туре и пунктови</a>
+<a href="#ture" data-route="ture">Пунктови</a>
 <a href="#proizvodi" data-route="proizvodi">Производи</a>
 </nav>
 </div>
 </header>
-<main id="spaContent" class="spa-content" aria-live="polite" tabindex="-1"><section class="content-card"><p>Садржај се учитава…</p></section></main>
+<main id="spaContent" class="spa-content" aria-live="polite" tabindex="-1"><section class="content-card"><p>Учитавање…</p></section></main>
 <footer class="site-footer">„Наручи домаће“ · Јовица Вратница · Крњево / Велика Планa</footer>
 <nav class="bottom-bar" aria-label="Доња апликацијска навигација">
 <a href="#pocetna" data-route="pocetna" aria-current="page"><span aria-hidden="true">⌂</span><small>Почетна</small></a>
-<a href="#ture" data-route="ture"><span aria-hidden="true">↗</span><small>Туре</small></a>
+<a href="#ture" data-route="ture"><span aria-hidden="true">⌖</span><small>Пунктови</small></a>
 <a href="#proizvodi" data-route="proizvodi"><span aria-hidden="true">▦</span><small>Понуда</small></a>
+<a href="#korpa" data-route="korpa"><span aria-hidden="true">🧺</span><small>Корпа <b id="cartCount">0</b></small></a>
 <a class="bottom-viber" href="https://invite.viber.com/?g2=AQBzEMpHOYv%2B1VY%2BFr%2FXK1wAQtohrqpwgZQIP%2FNehuBqGI%2BeL0OR9rkG0OYgMZ04" target="_blank" rel="noopener"><span aria-hidden="true">✆</span><small>Viber</small></a>
 </nav>
 </div>
-<script type="module" src="spa-aplikacija.js"></script>
+<script type="module" src="./spa-aplikacija.js"></script>
 </body>
 </html>
