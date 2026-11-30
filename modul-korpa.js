@@ -56,4 +56,4 @@ export function bindCartActions(root){
   box.scrollIntoView({behavior:"smooth",block:"start"});
  });
 }
-document.addEventListener("cart:change",event=>{const node=document.getElementById("cartCount");if(node)node.textContent=event.detail.reduce((n,item)=>n+item.qty,0);});
+document.addEventListener("cart:change",event=>{const count=event.detail.reduce((n,item)=>n+item.qty,0);const node=document.getElementById("cartCount");if(node)node.textContent=count;const header=document.getElementById("headerCartCount");if(header)header.textContent=count;});
