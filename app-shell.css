@@ -136,3 +136,14 @@ body{overflow:hidden}
 .how-topic-body .info-step-link{margin-top:10px;min-height:38px}
 .how-viber-action{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:9px;padding:10px 12px;border-radius:11px;background:var(--viber);color:#fff;text-align:center;text-decoration:none;font-size:.86rem;font-weight:850}
 @media(max-width:350px){.how-topic summary{grid-template-columns:27px minmax(0,1fr) 22px;gap:7px;padding:9px}.how-topic-number{width:26px}.how-topic-body{padding:0 10px 12px 43px}}
+
+
+/* Привремена велика интернет фотографија; касније заменити URL фотографијом газдинства. */
+.how-screen{padding:0 0 15px;overflow:hidden}
+.how-hero{min-height:290px;padding:25px 17px 24px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;color:#fff;background-image:linear-gradient(180deg,rgba(13,35,24,.20) 0%,rgba(13,35,24,.50) 38%,rgba(13,35,24,.88) 100%),url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1800&q=85");background-size:cover;background-position:center 52%;}
+.how-hero .eyebrow{color:rgba(255,255,255,.86);font-size:.68rem;font-weight:850;letter-spacing:.06em}
+.how-hero h2{margin:0;color:#fff;font-size:clamp(1.65rem,6vw,2.25rem);line-height:1.08;text-shadow:0 2px 12px rgba(0,0,0,.22)}
+.how-hero .info-lead{max-width:660px;margin:0;color:rgba(255,255,255,.96);font-size:.91rem;line-height:1.5;text-shadow:0 1px 8px rgba(0,0,0,.3)}
+.how-screen>.how-accordion,.how-screen>.primary-action,.how-screen>.secondary-action,.how-screen>.how-viber-action{margin-left:15px;margin-right:15px}
+.how-screen>.how-accordion{margin-top:14px}
+@media(min-width:560px){.how-hero{min-height:350px;padding:32px 24px}.how-screen>.how-accordion,.how-screen>.primary-action,.how-screen>.secondary-action,.how-screen>.how-viber-action{margin-left:20px;margin-right:20px}}
