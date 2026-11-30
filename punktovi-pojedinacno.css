@@ -1,0 +1,36 @@
+/* Samostalni sloj za kompaktan prikaz i pojedinačne punktove */
+.tura-zaglavlje{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:8px;
+}
+.punktovi-lista{display:grid;gap:6px}
+.punkt-stavka{
+  --punkt-akcent:#1b4332;
+  --punkt-bg:#f5f2eb;
+  --punkt-ivica:#d5cebf;
+  padding:7px 10px;
+  border-radius:9px;
+  background:var(--punkt-bg);
+  border:1px solid var(--punkt-ivica);
+  border-left:4px solid var(--punkt-akcent);
+}
+.punkt-vrh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.punkt-naslov{font-size:.88rem;line-height:1.25;color:#18221b}
+.punkt-vreme{flex-shrink:0;font-size:.78rem;font-weight:700;color:var(--punkt-akcent);white-space:nowrap}
+.punkt-adresa{margin-top:2px;font-size:.78rem;line-height:1.25;color:#4a554e}
+
+/* Bogoslovija */
+.punkt-stavka[data-punkt*="bogoslovija"]{--punkt-akcent:#15803d;--punkt-bg:#eef7f1;--punkt-ivica:#c7e3d1}
+/* Vukov spomenik */
+.punkt-stavka[data-punkt*="vukov-spomenik"]{--punkt-akcent:#b45309;--punkt-bg:#fbf4e8;--punkt-ivica:#ebd6b0}
+/* Zeleni venac */
+.punkt-stavka[data-punkt*="zeleni-venac"]{--punkt-akcent:#0369a1;--punkt-bg:#ecf5fa;--punkt-ivica:#c4dfee}
+/* Brankov most */
+.punkt-stavka[data-punkt*="brankov-most"]{--punkt-akcent:#6d28d9;--punkt-bg:#f3effc;--punkt-ivica:#d7cbf4}
+/* Ušće */
+.punkt-stavka[data-punkt*="usce"]{--punkt-akcent:#be123c;--punkt-bg:#faedf1;--punkt-ivica:#efc4d0}
+/* Tošin bunar */
+.punkt-stavka[data-punkt*="tosin-bunar"]{--punkt-akcent:#0f766e;--punkt-bg:#ebf6f5;--punkt-ivica:#c2e3e0}
