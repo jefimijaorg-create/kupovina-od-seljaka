@@ -1,64 +1,13 @@
 import { renderTours } from "./modul-ture.js";
-import { renderProducts } from "./modul-proizvodi.js";
-
-const content=document.getElementById("spaContent");
-const header=document.getElementById("appHeader");
-const routeLinks=[...document.querySelectorAll("[data-route]")];
-const home=()=>`
-<section class="content-card">
-<h2>О нашим газдинствима</h2>
-<p>„Наручи домаће“ је иницијатива Јовице Вратнице из Крњева, у околини Велике Плане. Повезујемо мала породична газдинства са купцима у Београду.</p>
-<p>Газдинства припремају свеже производе, а ми организујемо превоз до договорених пунктова — без посредничких маржи.</p>
-<p class="notice">Нема обавезне регистрације ни лозинки. У овој фази поруџбине и најаве прате се у Viber заједници.</p>
-<a class="viber-button home-cta" href="https://invite.viber.com/?g2=AQBzEMpHOYv%2B1VY%2BFr%2FXK1wAQtohrqpwgZQIP%2FNehuBqGI%2BeL0OR9rkG0OYgMZ04" target="_blank" rel="noopener">Придружи се Viber заједници →</a>
-</section>
-<section class="content-card">
-<h2>Правила преузимања</h2>
-<div class="rules-list">
-<div class="rule">Преузимање је на договореним пунктовима.</div>
-<div class="rule">Нема доставе на кућну адресу ни уласка у зграде или станове.</div>
-<div class="rule">Свеже млеко пакује се искључиво у новој PET амбалажи — никада у стаклу.</div>
-</div>
-</section>`;
-const views={pocetna:home,ture:renderTours,proizvodi:renderProducts};
-const communityCta=`<section class="content-card community-cta"><h2>Будимо у контакту</h2><p>Објаве о следећој достави, производима и пунктовима стижу у Viber заједницу.</p><a class="viber-button" href="https://invite.viber.com/?g2=AQBzEMpHOYv%2B1VY%2BFr%2FXK1wAQtohrqpwgZQIP%2FNehuBqGI%2BeL0OR9rkG0OYgMZ04" target="_blank" rel="noopener">Придружи се Viber заједници →</a></section>`;
-let renderSequence=0;
-function measureHeader(){
- if(!header)return;
- const height=Math.ceil(header.getBoundingClientRect().height);
- document.documentElement.style.setProperty("--app-header-height",height+"px");
-}
-if("ResizeObserver" in window&&header)new ResizeObserver(measureHeader).observe(header);
-window.addEventListener("resize",measureHeader,{passive:true});
-window.addEventListener("load",measureHeader);
-function updateActive(route){
- routeLinks.forEach(link=>{
-  if(link.dataset.route===route)link.setAttribute("aria-current","page");
-  else link.removeAttribute("aria-current");
- });
-}
-async function navigate(){
- const sequence=++renderSequence;
- const key=location.hash.slice(1)||"pocetna";
- const route=Object.hasOwn(views,key)?key:"pocetna";
- updateActive(route);
- if(route==="pocetna"){content.innerHTML=home();content.scrollTop=0;measureHeader();return;}
- content.innerHTML='<section class="content-card" role="status"><p>Учитавање података из базе…</p></section>';
- content.scrollTop=0;
- try{
-  const html=await views[route]();
-  if(sequence===renderSequence)content.innerHTML=html+communityCta;
- }catch{
-  if(sequence===renderSequence)content.innerHTML='<section class="content-card"><p class="notice">Садржај тренутно није доступан. Проверите интернет везу и покушајте поново.</p><button class="retry-button" type="button">Покушај поново</button></section>';
- }
- measureHeader();
-}
-content.addEventListener("click",event=>{
- if(event.target.closest(".retry-button"))navigate();
-});
-window.addEventListener("hashchange",navigate);
-if(!location.hash)history.replaceState(null,"","#pocetna");
-navigate();
-if("serviceWorker" in navigator&&location.protocol!=="file:"){
- window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
-}
+import { renderProducts, bindProductActions } from "./modul-proizvodi.js";
+import { renderCart, bindCartActions, cartCount } from "./modul-korpa.js";
+const content=document.getElementById("spaContent"),header=document.getElementById("appHeader"),routeLinks=[...document.querySelectorAll("[data-route]")];
+const VIBER="https://invite.viber.com/?g2=AQBzEMpHOYv%2B1VY%2BFr%2FXK1wAQtohrqpwgZQIP%2FNehuBqGI%2BeL0OR9rkG0OYgMZ04";
+const home=()=>'<section class="content-card home-screen"><div class="home-photo" role="img" aria-label="Домаћи производи и породично газдинство"><span class="photo-caption">Са наших газдинстава</span></div><span class="eyebrow">МАЛО ГАЗДИНСТВО. ВЕЛИКА ВРЕДНОСТ.</span><h2>Домаће које има своје лице.</h2><p>Ја сам Јовица Вратница из Крњева, у околини Велике Плане. Повезујем мала породична газдинства са људима у Београду — да добар производ стигне до тебе, а да вредност остане код произвођача.</p><a class="primary-action" href="#proizvodi">Погледај понуду →</a></section><section class="content-card"><h2>Како функционише?</h2><div class="how-steps"><article><span>01</span><h3>Погледај понуду</h3><p>Без регистрације, налога и лозинке.</p></article><article><span>02</span><h3>Изабери пункт</h3><p>Одабери место које ти одговара у Београду.</p></article><article><span>03</span><h3>Припреми поруџбину</h3><p>Поруџбину шаљеш кроз договорени Viber контакт.</p></article></div></section><section class="content-card pickup-highlight"><span class="eyebrow">ВАЖНО ЗА ПРЕУЗИМАЊЕ</span><h2>Чекамо те код возила.</h2><p>Нема доставе на кућну адресу, уласка у зграде или пењања до станова. Долазиш на изабрани пункт у објављено време и преузимаш своју поруџбину.</p><p class="small-note">Понуда, цене и сатнице објављују се средом увече. Достава је викендом, према објављеној тури.</p><a class="secondary-action" href="#ture">Пронађи свој пункт</a></section><section class="content-card"><h2>Купујемо домаће. Подржавамо своје.</h2><p>Ако ти ниједан пункт не одговара, предложи место у близини постојеће руте. Нове локације отварамо када се окупи довољно заинтересованих.</p><a class="viber-button home-viber" href="'+VIBER+'" target="_blank" rel="noopener">Придружи се Viber заједници</a></section>';
+const views={pocetna:home,ture:renderTours,proizvodi:renderProducts,korpa:renderCart};let sequence=0;
+function measureHeader(){if(header)document.documentElement.style.setProperty("--app-header-height",Math.ceil(header.getBoundingClientRect().height)+"px");}
+if("ResizeObserver"in window&&header)new ResizeObserver(measureHeader).observe(header);window.addEventListener("resize",measureHeader,{passive:true});
+function updateActive(route){routeLinks.forEach(a=>{if(a.dataset.route===route)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});}
+async function navigate(){const seq=++sequence,key=location.hash.slice(1)||"pocetna",route=Object.hasOwn(views,key)?key:"pocetna";updateActive(route);content.scrollTop=0;content.innerHTML='<section class="content-card" role="status"><p>Учитавање…</p></section>';try{const html=await views[route]();if(seq!==sequence)return;content.innerHTML=html;if(route==="proizvodi")bindProductActions(content);if(route==="korpa")bindCartActions(content);}catch{if(seq===sequence)content.innerHTML='<section class="content-card"><p class="notice">Садржај тренутно није доступан. Проверите везу и покушајте поново.</p><button class="retry-button" type="button">Покушај поново</button></section>';}measureHeader();const count=document.getElementById("cartCount");if(count)count.textContent=cartCount();}
+content.addEventListener("click",e=>{if(e.target.closest(".retry-button"))navigate();});window.addEventListener("hashchange",navigate);if(!location.hash)history.replaceState(null,"","#pocetna");navigate();
+if("serviceWorker"in navigator&&location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
