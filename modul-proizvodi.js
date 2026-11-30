@@ -1,5 +1,5 @@
 import { loadPublicProducts } from "./podaci-proizvodi.js";
-import { readCart, addToCart, cartCount } from "./modul-korpa.js";
+import { addToCart, cartCount } from "./modul-korpa.js";
 const safe = value => String(value ?? "").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const money = value => Number(value||0).toLocaleString("sr-RS",{maximumFractionDigits:2})+" дин.";
 export async function renderProducts() {
@@ -8,9 +8,11 @@ export async function renderProducts() {
   if(!products.length)return '<section class="content-card"><h2>Понуда газдинстава</h2><p class="notice">Тренутно нема активних производа.</p></section>';
   const cats=[...new Set(products.map(p=>p.category).filter(Boolean))];
   return '<section class="content-card product-screen"><div class="screen-heading"><div><span class="eyebrow">СА ПОРОДИЧНИХ ГАЗДИНСТАВА</span><h2>Шта се данас нуди?</h2></div><span class="cart-pill">У корпи: <b>'+cartCount()+'</b></span></div><label class="search-label" for="productSearch">Пронађи производ</label><input id="productSearch" class="app-input" type="search" placeholder="Млеко, сир, јаја…"><div class="category-chips"><button class="chip is-active" data-category="all">Све</button>'+cats.map(c=>'<button class="chip" data-category="'+safe(c)+'">'+safe(c)+'</button>').join("")+'</div><div class="product-grid" id="productGrid">'+products.map(p=>{
-   const variants=p.variants.length?p.variants:[{id:"base-"+p.id,name:p.unit||"комад",price:p.price}];
+   const isMilk=/млеко|mleko/i.test(p.name||"");
+   const permitted=p.variants.filter(v=>!/(стакл|glass)/i.test(v.name||"")&&(!isMilk||/(1[,.]?5\s?l|2\s?l|5\s?l|6\s?l|1[,.]?5\s?л|2\s?л|5\s?л|6\s?л)/i.test(v.name||"")));
+   const variants=permitted.length?permitted:(!isMilk&&!p.variants.length?[{id:"base-"+p.id,name:p.unit||"комад",price:p.price}]:[]);
    const category=p.category||"Остало";
-   return '<article class="product-tile" data-product-card data-search="'+safe((p.name+" "+(p.producer_name||"")+" "+category).toLowerCase())+'" data-cat="'+safe(category)+'">'+(p.image_url?'<img class="product-photo" src="'+safe(p.image_url)+'" alt="'+safe(p.name)+'" loading="lazy">':'<div class="product-photo product-photo-placeholder" aria-hidden="true">🌾</div>')+'<div class="product-copy"><span class="product-category">'+safe(category)+'</span><h3>'+safe(p.name||"Домаћи производ")+'</h3>'+(p.producer_name?'<p class="producer-name">'+safe(p.producer_name)+'</p>':'')+(p.description?'<p class="product-description">'+safe(p.description)+'</p>':'')+'<div class="product-options">'+variants.map(v=>'<div class="product-option"><span>'+safe(v.name)+'<strong>'+safe(money(v.price))+'</strong></span><button class="add-product" type="button" data-add-product data-id="'+safe(p.id)+'" data-variant="'+safe(v.id)+'" data-name="'+safe(p.name)+'" data-option="'+safe(v.name)+'" data-price="'+safe(v.price)+'" data-producer="'+safe(p.producer_name||"Породично газдинство")+'" aria-label="Додај '+safe(p.name)+' '+safe(v.name)+' у корпу">+</button></div>').join("")+'</div></div></article>';
+   return '<article class="product-tile" data-product-card data-search="'+safe((p.name+" "+(p.producer_name||"")+" "+category).toLowerCase())+'" data-cat="'+safe(category)+'">'+(p.image_url?'<img class="product-photo" src="'+safe(p.image_url)+'" alt="'+safe(p.name)+'" loading="lazy">':'<div class="product-photo product-photo-placeholder" aria-hidden="true">🌾</div>')+'<div class="product-copy"><span class="product-category">'+safe(category)+'</span><h3>'+safe(p.name||"Домаћи производ")+'</h3>'+(p.producer_name?'<p class="producer-name">'+safe(p.producer_name)+'</p>':'')+(p.description?'<p class="product-description">'+safe(p.description)+'</p>':'')+(isMilk?'<p class="milk-pack-note">Млеко је само у новој PET амбалажи и балонима 1,5 л · 2 л · 5 л · 6 л. Без стакла.</p>':'')+(isMilk&&!variants.length?'<p class="small-note">Паковање за ово млеко још није потврђено за наручивање.</p>':'')+'<div class="product-options">'+variants.map(v=>'<div class="product-option"><span>'+safe(v.name)+'<strong>'+safe(money(v.price))+'</strong></span><button class="add-product" type="button" data-add-product data-id="'+safe(p.id)+'" data-variant="'+safe(v.id)+'" data-name="'+safe(p.name)+'" data-option="'+safe(v.name)+'" data-price="'+safe(v.price)+'" data-producer="'+safe(p.producer_name||"Породично газдинство")+'" aria-label="Додај '+safe(p.name)+' '+safe(v.name)+' у корпу">+</button></div>').join("")+'</div></div></article>';
   }).join("")+'</div><p class="small-note">Понуду и цене закључујемо и објављујемо средом увече. Количине су ограничене припремом газдинстава.</p></section>';
  }catch{return '<section class="content-card"><h2>Понуда газдинстава</h2><p class="notice">Понуду тренутно није могуће учитати. Проверите интернет и покушајте поново.</p></section>';}
 }
@@ -21,10 +23,7 @@ export function bindProductActions(root){
   const count=document.getElementById("cartCount");if(count)count.textContent=cartCount();
   const pill=root.querySelector(".cart-pill b");if(pill)pill.textContent=cartCount();
  }));
- const search=root.querySelector("#productSearch");
- const chips=[...root.querySelectorAll("[data-category]")];
- let category="all";
+ const search=root.querySelector("#productSearch"),chips=[...root.querySelectorAll("[data-category]")];let category="all";
  const filter=()=>{const q=(search?.value||"").toLocaleLowerCase("sr");root.querySelectorAll("[data-product-card]").forEach(card=>{card.hidden=!(card.dataset.search.includes(q)&&(category==="all"||card.dataset.cat===category));});};
- search?.addEventListener("input",filter);
- chips.forEach(chip=>chip.addEventListener("click",()=>{category=chip.dataset.category;chips.forEach(c=>c.classList.toggle("is-active",c===chip));filter();}));
+ search?.addEventListener("input",filter);chips.forEach(chip=>chip.addEventListener("click",()=>{category=chip.dataset.category;chips.forEach(c=>c.classList.toggle("is-active",c===chip));filter();}));
 }
