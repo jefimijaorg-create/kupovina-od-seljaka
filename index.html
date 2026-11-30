@@ -182,7 +182,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeHomePanel();});
    markers.forEach(x=>map.removeLayer(x.marker));markers=[];if(routeLayer)map.removeLayer(routeLayer);routeLayer=null;
    if(emptyMessage){emptyMessage.remove();emptyMessage=null;}
    if(!active.length){
-     emptyMessage=L.control({position:'topright'});emptyMessage.onAdd=()=>{const d=L.DomUtil.create('div','home-map-no-active');d.textContent='Тренутно нема активних пунктова за објављену туру.';return d;};emptyMessage.addTo(map);
+     emptyMessage=L.control({position:'topright'});emptyMessage.onAdd=()=>{const d=L.DomUtil.create('div','home-map-no-active');d.textContent=window.homePickupMapStatus||'Тренутно нема активних пунктова за објављену туру.';return d;};emptyMessage.addTo(map);
      if(results){results.classList.add('hidden');results.innerHTML='';}return;
    }
    const coords=active.map(p=>[Number(p.latitude),Number(p.longitude)]);
