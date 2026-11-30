@@ -14,11 +14,72 @@ export async function updateNextDelivery() {
     node.textContent="Датум тренутно није доступан";
   }
 }
+function slugPunkt(value) {
+  const transliteracija = {
+    а:"a", б:"b", в:"v", г:"g", д:"d", ђ:"dj", е:"e", ж:"z", з:"z", и:"i",
+    ј:"j", к:"k", л:"l", љ:"lj", м:"m", н:"n", њ:"nj", о:"o", п:"p", р:"r",
+    с:"s", т:"t", ћ:"c", у:"u", ф:"f", х:"h", ц:"c", ч:"c", џ:"dz", ш:"s"
+  };
+  return String(value || "punkt")
+    .toLowerCase()
+    .replace(/đ/g, "dj")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[а-яђјљњћџ]/g, character => transliteracija[character] || character)
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "punkt";
+}
+
+function formatLokacija(p) {
+  const addr = String(p.address || "").trim();
+  const city = String(p.city || "").trim();
+  const desc = String(p.description || "").trim();
+
+  if (addr && city) {
+    const addrKey = slugPunkt(addr);
+    const cityKey = slugPunkt(city);
+    return cityKey && addrKey.includes(cityKey) ? addr : addr + ", " + city;
+  }
+  return addr || city || desc || "";
+}
+
 export async function renderTours() {
   try {
-    const tours=await loadPublicTours();
-    if(!tours.length) return '<section class="content-card"><h2>Туре и пунктови</h2><p class="notice">Тренутно нема објављене следеће туре.</p></section>';
-    return '<section class="content-card"><h2>Туре и пунктови</h2><div class="content-grid">'+tours.map(t=>'<article class="data-item"><h3>'+safe(t.naziv||"Достава")+'</h3><p class="muted">'+safe(fmtDate(t.datum))+'</p>'+(t.punktovi.length?t.punktovi.map((p,i)=>'<p><strong>'+safe(i+1)+'. '+safe(p.name||"Пункт")+'</strong><br>'+safe([p.address,p.city].filter(Boolean).join(", ")||p.description||"")+(p.vreme?'<br>Време: '+safe(String(p.vreme).slice(0,5)):"")+'</p>').join(""):'<p>Пунктови за ову туру још нису објављени.</p>')+'</article>').join("")+'</div></section>';
+    const tours = await loadPublicTours();
+
+    if (!tours.length) {
+      return '<section class="content-card"><h2>Туре и пунктови</h2><p class="notice">Тренутно нема објављене следеће туре.</p></section>';
+    }
+
+    return '<section class="content-card"><h2>Туре и пунктови</h2><div class="content-grid">' +
+      tours.map(t =>
+        '<article class="data-item tura-kartica">' +
+          '<div class="tura-zaglavlje">' +
+            '<h3>' + safe(t.naziv || "Достава") + '</h3>' +
+            '<span class="muted">' + safe(fmtDate(t.datum)) + '</span>' +
+          '</div>' +
+          (t.punktovi.length
+            ? '<div class="punktovi-lista">' +
+              t.punktovi.map((p, i) => {
+                const punktKey = slugPunkt(p.slug || p.name || p.id);
+                const lokacija = formatLokacija(p);
+                const vreme = p.vreme ? safe(String(p.vreme).slice(0, 5)) : "";
+                return (
+                  '<div class="punkt-stavka" data-punkt="' + safe(punktKey) + '">' +
+                    '<div class="punkt-vrh">' +
+                      '<strong class="punkt-naslov">' + safe(i + 1) + '. ' + safe(p.name || "Пункт") + '</strong>' +
+                      (vreme ? '<span class="punkt-vreme">' + vreme + '</span>' : '') +
+                    '</div>' +
+                    (lokacija ? '<div class="punkt-adresa">' + safe(lokacija) + '</div>' : '') +
+                  '</div>'
+                );
+              }).join("") +
+              '</div>'
+            : '<p>Пунктови за ову туру још нису објављени.</p>'
+          ) +
+        '</article>'
+      ).join("") +
+      '</div></section>';
   } catch {
     return '<section class="content-card"><h2>Туре и пунктови</h2><p class="notice">Податке о турама тренутно није могуће учитати. Покушајте поново касније.</p></section>';
   }
