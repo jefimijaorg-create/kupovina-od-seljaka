@@ -38,7 +38,7 @@ export function bindCartActions(root){
   const data=new FormData(form),pointSelect=form.querySelector("#pickupPoint");
   if(!data.get("point")){pointSelect.focus();return;}
   const lines=items.map(x=>"- "+x.name+" ("+x.option+") × "+x.qty+" = "+money(x.price*x.qty));
-  const message=["ПОРУЏБИНА — НАРУЧИ ДОМАЋЕ","Име: "+data.get("name"),"Телефон: "+data.get("phone"),"Пункт: "+pointSelect.selectedOptions[0].textContent,"Датум туре: "+(activeTourDate||"биће објављен"),"",...lines,"","Укупно: "+money(cartTotal()),data.get("note")?"Напомена: "+data.get("note):""].filter(Boolean).join("\n");
+  const message=["ПОРУЏБИНА — НАРУЧИ ДОМАЋЕ","Име: "+data.get("name"),"Телефон: "+data.get("phone"),"Пункт: "+pointSelect.selectedOptions[0].textContent,"Датум туре: "+(activeTourDate||"биће објављен"),"",...lines,"","Укупно: "+money(cartTotal()),data.get("note")?"Напомена: "+data.get("note"):""].filter(Boolean).join("\n");
   const box=root.querySelector("#orderConfirmation");
   box.hidden=false;
   box.innerHTML='<h3>Текст поруџбине је припремљен</h3><p>Поруџбина није аутоматски послата. Копирај текст и пошаљи га кроз договорени Viber контакт.</p><textarea class="app-input order-message" readonly rows="11"></textarea><button type="button" class="primary-action" id="copyOrder">Копирај поруџбину</button><a class="secondary-action" href="'+VIBER+'" target="_blank" rel="noopener">Отвори Viber заједницу</a>';
