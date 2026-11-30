@@ -3802,3 +3802,58 @@ body.nd-workspace select:focus-visible{
   .nd-ops-delivery-panel .nd-ops-col-actions button,
   .nd-ops-delivery-panel .nd-ops-col-actions a{min-width:38px;min-height:42px}
 }
+
+
+/* ДОСТАВА — ВЕЛИКО И ЈАСНО ПРИКАЗАНО ПАКОВАЊЕ · v5.4.41 */
+.nd-ops-delivery-panel .nd-ops-delivery-pack-spec{
+  display:grid;
+  grid-template-columns:auto auto minmax(0,1fr);
+  align-items:center;
+  gap:4px 8px;
+  width:100%;
+  min-width:0;
+  margin-top:4px;
+  padding:7px 9px;
+  border:1px solid #cbdcc8;
+  border-radius:9px;
+  background:#edf4eb;
+  color:#285B3C;
+  white-space:normal;
+  overflow:visible;
+  text-overflow:clip;
+}
+.nd-ops-delivery-panel .nd-delivery-pack-count{
+  font-size:clamp(13px,1.5vw,17px);
+  font-weight:850;
+  line-height:1.1;
+  white-space:nowrap;
+}
+.nd-ops-delivery-panel .nd-delivery-pack-times{
+  font-size:clamp(18px,2vw,24px);
+  font-weight:800;
+  line-height:1;
+}
+.nd-ops-delivery-panel .nd-delivery-pack-size{
+  min-width:0;
+  font-size:clamp(20px,2.4vw,30px);
+  font-weight:900;
+  line-height:1.05;
+  letter-spacing:.01em;
+  overflow-wrap:anywhere;
+}
+.nd-ops-delivery-panel .nd-delivery-pack-total,
+.nd-ops-delivery-panel .nd-delivery-pack-unit-price{
+  grid-column:1/-1;
+  font-size:12px;
+  font-weight:750;
+  line-height:1.2;
+  color:#344238;
+}
+.nd-ops-delivery-panel .nd-delivery-pack-unit-price{font-weight:650;color:#536454}
+@media(max-width:767px){
+  .nd-ops-delivery-panel .nd-ops-delivery-pack-spec{gap:4px 6px;padding:7px}
+  .nd-ops-delivery-panel .nd-delivery-pack-count{font-size:13px}
+  .nd-ops-delivery-panel .nd-delivery-pack-size{font-size:clamp(18px,5vw,25px)}
+  .nd-ops-delivery-panel .nd-delivery-pack-total,
+  .nd-ops-delivery-panel .nd-delivery-pack-unit-price{font-size:11px}
+}
