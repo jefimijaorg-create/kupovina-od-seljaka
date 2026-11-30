@@ -1,6 +1,6 @@
 /* =========================================================
    НАРУЧИ ДОМАЋЕ ADMIN — НОВИ ВИЗУЕЛНИ СИСТЕМ
- * Version: 5.4.39
+ * Version: 5.4.40
    Верзија: 5.4.39
    Обим: Улаз у туре + приказ поруџбина унутар туре
    Пословна логика, HTML и Supabase остају непромењени.
@@ -8,7 +8,7 @@
 
 /* ОСНОВА И СВЕТЛА ПАЛЕТА */
 :root{
-  --nd-css-version:"5.4.39";
+  --nd-css-version:"5.4.40";
   --nd-bg:#F3F5F2;
   --nd-card:#FFFFFF;
   --nd-green:#285B3C;
@@ -3739,3 +3739,66 @@ body.nd-workspace select:focus-visible{
 .nd-ops-delivery-panel [data-delivery-record-handover]{min-height:38px;padding:7px 11px;font-size:12px}
 @media(min-width:768px) and (max-width:1024px){.nd-ops-delivery-panel .nd-delivery-customer-card{padding:7px 10px}.nd-ops-delivery-panel .nd-delivery-customer-copy strong{font-size:14px}.nd-ops-delivery-panel .nd-delivery-customer-charge{font-size:15px}}
 @media(max-width:420px){.nd-ops-delivery-panel .nd-delivery-customer-card{grid-template-columns:minmax(0,1fr);padding:7px 8px;gap:4px}.nd-ops-delivery-panel .nd-delivery-customer-actions{grid-column:1;justify-content:flex-start}.nd-ops-delivery-panel .nd-delivery-customer-open-cue{max-width:45%;white-space:normal}.nd-ops-delivery-panel .nd-delivery-customer-status{white-space:normal;text-align:right}.nd-ops-delivery-panel .nd-delivery-customer-charge{font-size:14px}.nd-ops-delivery-panel .nd-delivery-order-statusline{gap:4px 7px;padding:6px 7px}.nd-ops-delivery-panel .nd-delivery-order-statusline small{width:100%}}
+
+
+/* ПРЕДАЈА КУПЦУ — КОМПАКТАН РЕД СТАВКЕ · v5.4.40
+   Један јасан ред на таблету; на телефону се садржај прелама без сабијања дугмади. */
+.nd-ops-delivery-panel .nd-ops-delivery-item{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(76px,auto) minmax(132px,auto);
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  padding:7px 9px;
+}
+.nd-ops-delivery-panel .nd-ops-col-product,
+.nd-ops-delivery-panel .nd-ops-col-price,
+.nd-ops-delivery-panel .nd-ops-col-actions{min-width:0}
+.nd-ops-delivery-panel .nd-ops-product-top{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:4px 7px;
+  min-width:0;
+}
+.nd-ops-delivery-panel .nd-ops-delivery-item-title{
+  min-width:0;
+  overflow-wrap:anywhere;
+  line-height:1.2;
+}
+.nd-ops-delivery-panel .nd-ops-col-price{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  white-space:nowrap;
+}
+.nd-ops-delivery-panel .nd-ops-col-actions{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:nowrap;
+  gap:5px;
+  min-width:0;
+}
+.nd-ops-delivery-panel .nd-ops-col-actions button,
+.nd-ops-delivery-panel .nd-ops-col-actions a{
+  flex:0 0 auto;
+  min-width:40px;
+  min-height:42px;
+}
+@media(max-width:767px){
+  .nd-ops-delivery-panel .nd-ops-delivery-item{
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:5px 8px;
+    padding:8px;
+  }
+  .nd-ops-delivery-panel .nd-ops-col-product{grid-column:1/-1}
+  .nd-ops-delivery-panel .nd-ops-col-price{grid-column:1;justify-content:flex-start}
+  .nd-ops-delivery-panel .nd-ops-col-actions{grid-column:2;justify-content:flex-end;flex-wrap:wrap}
+}
+@media(max-width:420px){
+  .nd-ops-delivery-panel .nd-ops-delivery-item{gap:5px;padding:7px}
+  .nd-ops-delivery-panel .nd-ops-col-actions{gap:4px}
+  .nd-ops-delivery-panel .nd-ops-col-actions button,
+  .nd-ops-delivery-panel .nd-ops-col-actions a{min-width:38px;min-height:42px}
+}
