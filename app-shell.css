@@ -124,3 +124,16 @@ body:has(.home-hero-full) .bottom-bar{display:none}
 .spa-content:has(.home-hero-full){bottom:0;padding-bottom:0}
 @media(max-height:760px){.home-hero-full .home-hero-content{padding-top:39vh;padding-bottom:4vh}.home-hero-full .home-hero-content h2{font-size:clamp(2rem,8.5vh,3rem);margin-bottom:9px}.home-hero-full .home-hero-content p{font-size:.9rem;line-height:1.45;margin-bottom:14px}.home-hero-full .hero-cta{min-height:49px;padding:11px 16px}.home-hero-buttons{gap:8px}}
 @media(min-width:600px){.home-hero-full{background-size:100% 100%,100% 48%}.home-hero-full .home-hero-content{max-width:760px;margin:0 auto;padding-top:44vh;padding-bottom:5vh}.home-hero-buttons{grid-template-columns:1fr;max-width:600px}.home-hero-full .home-hero-content h2{font-size:clamp(3rem,5vw,4rem)}}
+
+/* Homepage concise explanation: three real steps of the mediation and pickup model */
+.home-process{display:grid;gap:12px;padding:4px 14px 18px;background:#1b4332}
+.home-process-item{padding:17px 16px 16px;background:#f8f7f1;border:1px solid rgba(255,255,255,.13);border-radius:15px;color:#1b4332}
+.home-process-number{display:block;margin-bottom:7px;color:#738b77;font-size:.72rem;font-weight:950;letter-spacing:.13em}
+.home-process-item h2{margin:0 0 8px;font-family:Georgia,"Times New Roman",serif;font-size:1.32rem;line-height:1.2;color:#1b4332}
+.home-process-item p{margin:0 0 13px;font-size:.91rem;line-height:1.58;color:#4c5b50}
+.home-process-item>a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 13px;border-radius:9px;background:#1b4332;color:#fff;text-decoration:none;font-weight:850;font-size:.88rem}
+.home-process-viber{background:#eae7ff;border-color:#d4ceff}
+.home-process-viber .home-process-number{color:#7360f2}
+.home-process-viber h2{color:#2f286e}
+.home-process-viber>a{background:#7360f2;color:#fff}
+@media(min-width:680px){.home-process{grid-template-columns:repeat(3,minmax(0,1fr));padding:20px clamp(18px,5vw,65px) 30px;gap:15px}.home-process-item{display:flex;flex-direction:column}.home-process-item>a{margin-top:auto}.home-process-item p{font-size:.88rem}}
