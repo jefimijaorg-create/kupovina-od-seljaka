@@ -355,3 +355,27 @@ body{overflow:hidden}
 }
 @media(max-width:340px){.home-center-actions{grid-template-columns:1fr}.home-center-button{min-height:60px}}
 @media(prefers-reduced-motion:reduce){.home-center-button{transition:none}}
+
+
+/* Pocetna: hero fotografija ide od ivice do ivice, odmah ispod fiksnog zaglavlja. */
+.spa-content:has(>.home-centered){
+ padding:0!important;
+ scroll-padding-top:0;
+}
+.spa-content>.home-centered{
+ width:100%!important;
+ max-width:none!important;
+ margin:0!important;
+}
+.home-centered .home-hero-photo{
+ width:100%;
+ max-width:none;
+ min-height:calc(100dvh - var(--app-header-height) - var(--bottom-bar-height) - var(--safe-bottom));
+ border-radius:0!important;
+}
+@media(max-width:420px){
+ .home-centered .home-hero-photo{
+  min-height:calc(100dvh - var(--app-header-height) - var(--bottom-bar-height) - var(--safe-bottom));
+  border-radius:0!important;
+ }
+}
