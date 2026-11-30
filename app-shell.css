@@ -379,3 +379,21 @@ body{overflow:hidden}
   border-radius:0!important;
  }
 }
+
+
+/* Home hero background continues behind the fixed brand/cart header. */
+.site-header{
+ background:rgba(27,67,50,.84)!important;
+ -webkit-backdrop-filter:blur(9px);
+ backdrop-filter:blur(9px);
+}
+.spa-content:has(>.home-centered){
+ overflow-x:hidden;
+}
+.spa-content>.home-centered .home-hero-photo{
+ margin-top:calc(-1 * var(--app-header-height));
+ padding-top:var(--app-header-height);
+ box-sizing:border-box;
+ min-height:calc(100dvh - var(--bottom-bar-height) - var(--safe-bottom));
+ background-position:center 52%;
+}
