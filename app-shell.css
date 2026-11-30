@@ -54,7 +54,7 @@ body{overflow:hidden}
 .about-screen>p{line-height:1.55}
 .about-princip{border-left:3px solid var(--accent);padding:9px 11px;background:var(--surface);border-radius:0 9px 9px 0;margin-top:12px}
 .about-princip p{font-size:.88rem;margin:4px 0 0}
-.bottom-bar{position:fixed;z-index:40;left:0;right:0;bottom:0;min-height:calc(var(--bottom-bar-height) + var(--safe-bottom));padding:7px 8px calc(7px + var(--safe-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;background:var(--white);border-top:1px solid var(--border);box-shadow:0 -4px 14px rgba(24,34,27,.08)}
+.bottom-bar{position:fixed;z-index:40;left:0;right:0;bottom:0;min-height:calc(var(--bottom-bar-height) + var(--safe-bottom));padding:7px 8px calc(7px + var(--safe-bottom));display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;background:var(--white);border-top:1px solid var(--border);box-shadow:0 -4px 14px rgba(24,34,27,.08)}
 .bottom-bar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:48px;border-radius:10px;color:var(--green);text-decoration:none;font-weight:800}
 .bottom-bar a span{font-size:1.2rem;line-height:1.1}
 .bottom-bar a small{font-size:.69rem;line-height:1.2}
@@ -164,3 +164,26 @@ body{overflow:hidden}
 .home-launch-viber .home-launch-icon{background:var(--viber);color:#fff}
 .home-about-link{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;color:var(--green);font-size:.82rem;font-weight:800;text-decoration:none;border-top:1px solid var(--border)}
 @media(min-width:560px){.home-launch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-welcome{padding:23px 22px}.home-launch{min-height:82px}}
+
+/* Информативни приказ доставе и 18 пунктова; без поруџбине или резервације. */
+.delivery-info-screen,.delivery-points-screen{padding:15px}
+.delivery-info-screen h2,.delivery-points-screen h2{margin:7px 0;font-size:1.65rem;line-height:1.15}
+.delivery-lead{margin:0 0 14px;color:var(--muted);font-size:.94rem;line-height:1.55}
+.delivery-info-card,.delivery-proposal{margin:10px 0;padding:14px;border:1px solid var(--border);border-radius:15px;background:#fff}
+.delivery-info-card h3,.delivery-proposal h3{margin:0 0 7px;color:var(--green);font-size:1.05rem}
+.delivery-info-card p,.delivery-proposal p{margin:7px 0;color:var(--muted);font-size:.87rem;line-height:1.55}
+.delivery-rules{background:var(--surface);border-color:var(--green)}
+.delivery-viber-link{display:inline-flex;align-items:center;min-height:42px;margin-top:7px;padding:9px 13px;border-radius:11px;background:var(--viber);color:#fff;text-decoration:none;font-weight:850;font-size:.83rem}
+.delivery-points-list{display:grid;gap:9px;margin-top:12px}
+.delivery-point-card{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;padding:12px;border:1px solid var(--border);border-radius:14px;background:#fff}
+.delivery-point-number{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--green);color:#fff;font-weight:900}
+.delivery-point-copy{min-width:0}
+.delivery-point-copy h3{margin:0;font-size:.98rem;line-height:1.3;color:var(--text)}
+.delivery-point-copy p{margin:3px 0;color:var(--muted);font-size:.79rem}
+.delivery-point-copy small{display:block;margin-top:6px;color:var(--green);font-size:.71rem;font-weight:800;line-height:1.4}
+.delivery-point-map-link{grid-column:2;justify-self:start;display:inline-flex;align-items:center;min-height:38px;padding:7px 11px;border:1px solid var(--green);border-radius:10px;color:var(--green);font-size:.8rem;font-weight:850;text-decoration:none}
+.delivery-points-screen [hidden]{display:none!important}
+.delivery-proposal .app-input{margin:6px 0 9px}
+.delivery-proposal .secondary-action{width:100%;min-height:43px}
+@media(min-width:560px){.delivery-points-list{grid-template-columns:repeat(2,minmax(0,1fr))}.delivery-point-card{align-content:start}}
+@media(max-width:380px){.bottom-bar a small{font-size:.61rem}.bottom-bar{gap:3px;padding-left:5px;padding-right:5px}.bottom-bar a span{font-size:1.05rem}}
