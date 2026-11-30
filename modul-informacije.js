@@ -14,7 +14,7 @@ export function renderHowItWorks(){
       '<div class="how-topic-body"><p>'+esc(item.tekst)+'</p><a class="info-step-link" '+linkFor(item)+'>'+esc(item.dugme)+' <span aria-hidden="true">↗</span></a></div>'+
     '</details>'
   ).join("");
-  return '<section class="content-card info-screen how-screen"><span class="eyebrow">ЈАСНО И БЕЗ ИЗНЕНАЂЕЊА</span><h2>'+esc(kakoFunkcionise.naslov)+'</h2><p class="info-lead">'+esc(kakoFunkcionise.uvod)+'</p><div class="how-accordion" aria-label="Теме о начину рада">'+sections+'</div><a class="primary-action info-main-action" href="#ture">Изабери пункт</a><a class="secondary-action info-main-action" href="#proizvodi">Погледај понуду</a><a class="how-viber-action" '+linkFor({link:"viber"})+'>Viber заједница · Најаве и договори ↗</a></section>';
+  return '<section class="content-card info-screen how-screen"><div class="how-hero"><span class="eyebrow">ЈАСНО И БЕЗ ИЗНЕНАЂЕЊА</span><h2>'+esc(kakoFunkcionise.naslov)+'</h2><p class="info-lead">'+esc(kakoFunkcionise.uvod)+'</p></div><div class="how-accordion" aria-label="Теме о начину рада">'+sections+'</div><a class="primary-action info-main-action" href="#ture">Изабери пункт</a><a class="secondary-action info-main-action" href="#proizvodi">Погледај понуду</a><a class="how-viber-action" '+linkFor({link:"viber"})+'>Viber заједница · Најаве и договори ↗</a></section>';
 }
 
 export function bindHowItWorks(root){
