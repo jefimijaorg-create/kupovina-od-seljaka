@@ -51,7 +51,7 @@ export async function renderTours() {
       return '<section class="content-card"><h2>Туре и пунктови</h2><p class="notice">Тренутно нема објављене следеће туре.</p></section>';
     }
 
-    return '<section class="content-card"><h2>Туре и пунктови</h2><div class="content-grid">' +
+    return '<section class="content-card point-screen"><span class="eyebrow">ПРЕУЗИМАЊЕ У БЕОГРАДУ</span><h2>Пронађи свој пункт</h2><label class="search-label" for="pointSearch">Претражи крај или оријентир</label><input id="pointSearch" class="app-input" type="search" placeholder="Нпр. Вук, мост, тржни центар"><p class="small-note">Тачну сатницу за сваки пункт објављујемо средом увече у Viber заједници.</p><div class="content-grid">'
       tours.map(t =>
         '<article class="data-item tura-kartica">' +
           '<div class="tura-zaglavlje">' +
@@ -65,7 +65,7 @@ export async function renderTours() {
                 const lokacija = formatLokacija(p);
                 const vreme = p.vreme ? safe(String(p.vreme).slice(0, 5)) : "";
                 return (
-                  '<div class="punkt-stavka" data-punkt="' + safe(punktKey) + '">' +
+                  '<div class="punkt-stavka" data-punkt="' + safe(punktKey) + '" data-point-search="' + safe((p.name||"")+" "+lokacija+" "+(p.description||"")).toLowerCase() + '">' +
                     '<div class="punkt-vrh">' +
                       '<strong class="punkt-naslov">' + safe(i + 1) + '. ' + safe(p.name || "Пункт") + '</strong>' +
                       (vreme ? '<span class="punkt-vreme">' + vreme + '</span>' : '') +
@@ -79,9 +79,11 @@ export async function renderTours() {
           ) +
         '</article>'
       ).join("") +
-      '</div></section>';
+      '</div><a class="secondary-action" href="https://invite.viber.com/?g2=AQBzEMpHOYv%2B1VY%2BFr%2FXK1wAQtohrqpwgZQIP%2FNehuBqGI%2BeL0OR9rkG0OYgMZ04" target="_blank" rel="noopener">Предложи нови пункт у Viber заједници</a></section>';
   } catch {
     return '<section class="content-card"><h2>Туре и пунктови</h2><p class="notice">Податке о турама тренутно није могуће учитати. Покушајте поново касније.</p></section>';
   }
 }
 updateNextDelivery();
+
+export function bindTourActions(root){const search=root.querySelector("#pointSearch");search?.addEventListener("input",()=>{const q=search.value.toLocaleLowerCase("sr");root.querySelectorAll("[data-point-search]").forEach(point=>point.hidden=!point.dataset.pointSearch.includes(q));});}
