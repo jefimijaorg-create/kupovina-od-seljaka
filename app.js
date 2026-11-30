@@ -336,11 +336,13 @@ async function renderHomePoints(){
     });
     // Списак активних пунктова остаје видљив и после избора пункта.
   }catch(error){
-    window.homeActivePickupPoints=[];window.dispatchEvent(new Event('homePickupReady'));
+    window.homeActivePickupPoints=[];
+    window.homePickupMapStatus='Грешка при учитавању пунктова: '+String(error?.message||error);
+    window.dispatchEvent(new Event('homePickupReady'));
     status.textContent='Нисмо успели да учитамо пунктове. Покушај поново.';
     const landingStatus=document.getElementById('landingPickupStatus');if(landingStatus)landingStatus.textContent='Учитавање места није успело. Освежи страницу и покушај поново.';
-    searchStatus.textContent='Пунктови тренутно нису доступни.';
-    console.error(error);
+    if(searchStatus)searchStatus.textContent='Пунктови тренутно нису доступни.';
+    console.error('Почетна мапа — учитавање пунктова:',error);
   }
 }
 
