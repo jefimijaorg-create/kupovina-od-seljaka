@@ -1,14 +1,14 @@
 /* =========================================================
    НАРУЧИ ДОМАЋЕ ADMIN — НОВИ ВИЗУЕЛНИ СИСТЕМ
- * Version: 5.4.40
-   Верзија: 5.4.39
+ * Version: 5.4.42
+   Верзија: 5.4.42
    Обим: Улаз у туре + приказ поруџбина унутар туре
    Пословна логика, HTML и Supabase остају непромењени.
    ========================================================= */
 
 /* ОСНОВА И СВЕТЛА ПАЛЕТА */
 :root{
-  --nd-css-version:"5.4.40";
+  --nd-css-version:"5.4.42";
   --nd-bg:#F3F5F2;
   --nd-card:#FFFFFF;
   --nd-green:#285B3C;
@@ -58,8 +58,8 @@ body.nd-workspace select:focus-visible{
   align-items:center;
   gap:10px;
   width:100%;
-  min-height:62px;
-  padding:8px 18px;
+  min-height:54px;
+  padding:6px 14px;
   border-bottom:1px solid var(--nd-line);
   background:rgba(255,255,255,.97);
   box-shadow:0 2px 8px rgba(35,66,45,.04);
@@ -169,7 +169,7 @@ body.nd-workspace select:focus-visible{
   max-width:1240px;
   min-width:0;
   margin:0 auto;
-  padding:20px 22px 34px;
+  padding:9px 18px 76px;
 }
 .nd-workspace .nd-entry-home{
   display:flex;
@@ -438,9 +438,9 @@ body.nd-workspace select:focus-visible{
   display:flex;
   min-width:0;
   flex:1 1 auto;
-  flex-wrap:wrap;
+  flex-wrap:nowrap;
   align-items:center;
-  gap:4px 10px;
+  gap:4px 8px;
 }
 .nd-workspace .nd-topbar>.nd-ops-head small{
   color:var(--nd-muted);
@@ -460,8 +460,11 @@ body.nd-workspace select:focus-visible{
 .nd-workspace .nd-topbar>.nd-ops-head p{display:none}
 .nd-workspace .nd-topbar>.nd-ops-head .nd-ops-stats{
   display:flex;
-  flex:0 0 100%;
-  gap:10px;
+  flex:0 1 auto;
+  align-items:center;
+  flex-wrap:nowrap;
+  gap:6px;
+  white-space:nowrap;
 }
 .nd-workspace .nd-topbar>.nd-ops-head .nd-ops-stats span{
   color:var(--nd-muted);
@@ -1006,16 +1009,18 @@ body.nd-workspace select:focus-visible{
 
 /* ТАБЛЕТ — ВИШЕ ИНФОРМАЦИЈА, МАЊЕ ПРАЗНОГ ПРОСТОРА */
 @media(min-width:768px) and (max-width:1100px){
-  .nd-workspace .nd-topbar{min-height:58px;padding:7px 14px;gap:9px}
-  .nd-workspace .nd-main{padding:17px 18px 28px}
+  .nd-workspace .nd-topbar{min-height:52px;padding:5px 12px;gap:7px}
+  .nd-workspace .nd-main{padding:7px 12px 68px}
   .nd-workspace .nd-entry-home{gap:14px}
   .nd-workspace .nd-tour-entry-heading h1{font-size:23px}
   .nd-workspace .nd-tour-entry-panel{padding:12px}
   .nd-workspace .nd-tour-entry-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:8px}
   .nd-workspace .nd-tour-item{min-height:62px;padding:9px 11px}
   .nd-workspace .nd-go-flat-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr))}
-  .nd-workspace .nd-topbar>.nd-ops-head .nd-ops-stats{flex-basis:auto}
-  .nd-workspace .nd-main:has(.nd-tour-operations-root:not([hidden])){padding-bottom:68px}
+  .nd-workspace .nd-topbar>.nd-ops-head .nd-ops-stats{flex:0 1 auto;gap:6px}
+  .nd-workspace .nd-tour-bottom-nav{gap:3px;padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+  .nd-workspace .nd-tour-bottom-nav button{min-height:46px;padding:5px 6px;font-size:10px}
+  .nd-workspace .nd-main:has(.nd-tour-operations-root:not([hidden])){padding-top:7px;padding-bottom:68px}
 }
 
 /* ТЕЛЕФОН — ЈЕДНА КОЛОНА И КОНТРОЛЕ ЗА ДОДИР */
