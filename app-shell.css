@@ -147,3 +147,20 @@ body{overflow:hidden}
 .how-screen>.how-accordion,.how-screen>.primary-action,.how-screen>.secondary-action,.how-screen>.how-viber-action{margin-left:15px;margin-right:15px}
 .how-screen>.how-accordion{margin-top:14px}
 @media(min-width:560px){.how-hero{min-height:350px;padding:32px 24px}.how-screen>.how-accordion,.how-screen>.primary-action,.how-screen>.secondary-action,.how-screen>.how-viber-action{margin-left:20px;margin-right:20px}}
+
+
+/* Почетни екран: кратко представљање и четири самостална улаза. */
+.home-start{gap:12px}
+.home-welcome{padding:18px 16px 16px;border-radius:16px;background:var(--green);color:#fff}
+.home-welcome-kicker{display:block;font-size:.67rem;font-weight:850;letter-spacing:.08em;color:rgba(255,255,255,.78)}
+.home-welcome h1{margin:7px 0 8px;font-size:clamp(1.55rem,6vw,2rem);line-height:1.12;color:#fff}
+.home-welcome>p{margin:0;font-size:.91rem;line-height:1.5;color:rgba(255,255,255,.96)}
+.home-welcome .home-owner{margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.22);font-size:.78rem;color:rgba(255,255,255,.82)}
+.home-owner strong{color:#fff}
+.home-start-note{font-size:.88rem;font-weight:800;color:var(--text)}
+.home-launch-grid{grid-template-columns:minmax(0,1fr);gap:9px}
+.home-launch{min-height:70px;border-radius:14px}
+.home-launch-viber{background:#fff;border-color:var(--viber);color:var(--green)}
+.home-launch-viber .home-launch-icon{background:var(--viber);color:#fff}
+.home-about-link{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;color:var(--green);font-size:.82rem;font-weight:800;text-decoration:none;border-top:1px solid var(--border)}
+@media(min-width:560px){.home-launch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-welcome{padding:23px 22px}.home-launch{min-height:82px}}
