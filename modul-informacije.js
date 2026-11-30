@@ -3,7 +3,7 @@ import { oMeni } from "./podaci-o-meni.js";
 import { podaciProjekta } from "./podaci-projekta.js";
 const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const linkFor = item => item.link === "viber"
-  ? 'href="https://invite.viber.com/?g2=AQBzEMpHOYv%2B1VY%2BFr%2FXK1wAQtohrqpwgZQIP%2FNehuBqGI%2BeL0OR9rkG0OYgMZ04" target="_blank" rel="noopener"'
+  ? 'href="'+esc(podaciProjekta.viber)+'" target="_blank" rel="noopener'
   : 'href="'+esc(item.link)+'"';
 export function renderHowItWorks(){
   const cards = kakoFunkcionise.celine.map((item,index)=>'<article class="info-step"><span class="info-step-number">'+String(index+1).padStart(2,"0")+'</span><h3>'+esc(item.naslov)+'</h3><p>'+esc(item.tekst)+'</p><a class="info-step-link" '+linkFor(item)+'>'+esc(item.dugme)+' <span aria-hidden="true">↗</span></a></article>').join("");
