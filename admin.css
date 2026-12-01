@@ -1,14 +1,14 @@
 /* =========================================================
    НАРУЧИ ДОМАЋЕ ADMIN — НОВИ ВИЗУЕЛНИ СИСТЕМ
- * Version: 5.4.43
-   Верзија: 5.4.43
+ * Version: 5.4.44
+   Верзија: 5.4.44
    Обим: Улаз у туре + приказ поруџбина унутар туре
    Пословна логика, HTML и Supabase остају непромењени.
    ========================================================= */
 
 /* ОСНОВА И СВЕТЛА ПАЛЕТА */
 :root{
-  --nd-css-version:"5.4.43";
+  --nd-css-version:"5.4.44";
   --nd-bg:#F3F5F2;
   --nd-card:#FFFFFF;
   --nd-green:#285B3C;
@@ -3870,3 +3870,22 @@ body.nd-workspace select:focus-visible{
   .nd-ops-delivery-panel .nd-delivery-pack-total,
   .nd-ops-delivery-panel .nd-delivery-pack-unit-price{font-size:11px}
 }
+
+
+/* МОДУЛ ТРЕБОВАЊЕ — ИЗБОР ГАЗДИНСТВА И ПОРУЏБИНА КУПАЦА · v5.4.44 */
+.nd-proc-live .ndp-farm-first-note{display:flex;flex-direction:column;gap:5px;margin:10px 0;padding:14px 16px;border:1px solid #c8d9ca;border-radius:12px;background:#fff;color:#344238}
+.nd-proc-live .ndp-farm-first-note strong{font-size:16px;font-weight:900;color:#285B3C}
+.nd-proc-live .ndp-farm-first-note span{font-size:13px;line-height:1.4;color:#526358}
+.nd-proc-live .ndp-farm-phone-visible{flex-wrap:wrap;gap:8px}
+.nd-proc-live [data-copy-selected-farm]{min-height:38px;padding:7px 12px;border:1px solid #285B3C;border-radius:9px;background:#285B3C;color:#fff;font-weight:850}
+.nd-proc-live .ndp-request-orders{display:grid;gap:7px;margin:10px 0;padding:11px;border:1px solid #cbdccb;border-radius:12px;background:#fff}
+.nd-proc-live .ndp-request-orders-head{display:flex;flex-direction:column;gap:3px}
+.nd-proc-live .ndp-request-orders-head b{font-size:14px;color:#285B3C}
+.nd-proc-live .ndp-request-orders-head span{font-size:11px;line-height:1.35;color:#526358}
+.nd-proc-live .ndp-request-order{display:flex;align-items:center;gap:9px;min-width:0;padding:9px;border:1px solid #dbe5dc;border-radius:9px;background:#F3F5F2;cursor:pointer}
+.nd-proc-live .ndp-request-order input{width:21px;height:21px;flex:0 0 21px;accent-color:#285B3C}
+.nd-proc-live .ndp-request-order>span{display:grid;gap:3px;min-width:0}
+.nd-proc-live .ndp-request-order b{font-size:13px;color:#344238}
+.nd-proc-live .ndp-request-order small{font-size:11px;line-height:1.35;color:#526358;overflow-wrap:anywhere}
+.nd-proc-live .ndp-request-selected-total{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;background:#E6F2EC;color:#285B3C;font-size:12px;font-weight:800}
+@media(min-width:768px) and (max-width:1024px){.nd-proc-live .ndp-request-orders{grid-template-columns:repeat(2,minmax(0,1fr))}.nd-proc-live .ndp-request-orders-head,.nd-proc-live .ndp-request-selected-total{grid-column:1/-1}.nd-proc-live .ndp-request-order{min-height:58px}}
