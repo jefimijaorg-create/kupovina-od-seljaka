@@ -1,10 +1,10 @@
-/* NARUVI OS · Самостални модул евиденције Viber слања · 1.0.0 */
+/* NARUVI OS · Самостални модул евиденције Viber слања · 1.0.1 */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=x=>Math.max(0,Number(x)||0);
 const fmt=x=>num(x).toLocaleString('sr-RS',{maximumFractionDigits:2});
 export async function mountViberSendingModule({root,core,tourId,onBack}){
  if(!root||!core?.client||!tourId)throw Error('Недостаје ADMIN база или ID активне туре.');
- const db=core.client;let rows=[],products=[],variants=[],farms=[],tour=null,filter='unsent',disposed=false,busyId=null;
+ const db=core.client;let rows=[],products=[],variants=[],farms=[],tour=null,filter='unsent',disposed=false,busyId=null,events=new AbortController();
  const sent=a=>Boolean(a.viber_poslato_at)||(a.naruceno===true&&a.viber_status==='sent');
  const qty=a=>num(a.naruceno_pakovanja)||num(a.broj_pakovanja);
  const productName=id=>products.find(x=>String(x.id)===String(id))?.name||'Производ';
@@ -68,8 +68,8 @@ export async function mountViberSendingModule({root,core,tourId,onBack}){
     rows=rows.map(a=>String(a.id)===String(row.id)?result.data:a);await load();render();
    }catch(error){showError(error)}finally{busyId=null;render()}
   }
- });
+ },{signal:events.signal});
  function showError(error){const msg=error?.message||String(error);let feedback=root.querySelector('.nd-viber-send-error');if(!feedback){feedback=document.createElement('p');feedback.className='nd-viber-send-error';root.querySelector('.nd-viber-send-module')?.prepend(feedback)}if(feedback)feedback.textContent=msg;else alert(msg)}
- try{await load();render()}catch(error){root.innerHTML='<section class="nd-viber-send-module"><header class="nd-viber-send-head"><div><h1>Евиденција Viber слања</h1></div><button type="button" data-vsm-back>← Назад</button></header><p class="nd-viber-send-error">'+esc(error.message||String(error))+'</p><button type="button" data-vsm-refresh>Покушај поново</button></section>';root.addEventListener('click',async e=>{if(e.target.closest('[data-vsm-refresh]')){try{await load();render()}catch(err){showError(err)}}},{once:true})}
- return {destroy(){disposed=true;root.replaceChildren()},async refresh(){await load();render()}};
+ try{await load();render()}catch(error){root.innerHTML='<section class="nd-viber-send-module"><header class="nd-viber-send-head"><div><h1>Евиденција Viber слања</h1></div><button type="button" data-vsm-back>← Назад</button></header><p class="nd-viber-send-error">'+esc(error.message||String(error))+'</p><button type="button" data-vsm-refresh>Покушај поново</button></section>'}
+ return {destroy(){disposed=true;events.abort();root.replaceChildren()},async refresh(){await load();render()}};
 }
