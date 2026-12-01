@@ -4239,3 +4239,29 @@ body.nd-workspace select:focus-visible{
 .nd-proc-live .ndp-farm-selectedbar [data-mark-farm-sent]:disabled{border-color:#b8d2bf;background:#edf5ef;color:#285B3C;cursor:default}
 @media(max-width:767px){.nd-proc-live .ndp-farm-viber-status{font-size:12px}.nd-proc-live .ndp-farm-selectedbar [data-mark-farm-sent]{width:100%;min-height:48px}}
 /* КРАЈ — СТАТУС VIBER ЗАХТЕВА */
+
+
+/* МОДУЛ НАБАВКА — ФОРМУЛАР ТРЕБОВАЊА ГАЗДИНСТВУ · v5.4.55 */
+.nd-proc-live .ndp-farm-request-card{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:stretch;padding:12px;border:1px solid #dce4dc;border-radius:12px;background:#fff;color:#344238}
+.nd-proc-live .ndp-farm-request-card>header{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.nd-proc-live .ndp-farm-request-card>header>div{display:grid;gap:4px;min-width:0}
+.nd-proc-live .ndp-farm-request-card>header b{font-size:15px;font-weight:950;overflow-wrap:anywhere}
+.nd-proc-live .ndp-farm-request-card>header small{font-size:12px;color:#647166}
+.nd-proc-live .ndp-farm-request-card>header>strong{flex:0 0 auto;color:#285b3c;font-size:20px;font-weight:950;text-align:right}
+.nd-proc-live .ndp-farm-request-card>header>strong small{display:block;font-size:10px;font-weight:800;color:#647166}
+.nd-proc-live .ndp-farm-request-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.nd-proc-live .ndp-farm-request-stats>span{display:grid;align-content:start;gap:4px;min-width:0;padding:8px;border:1px solid #e4ebe5;border-radius:8px;background:#f3f5f2}
+.nd-proc-live .ndp-farm-request-stats small{font-size:10px;line-height:1.25;color:#647166}
+.nd-proc-live .ndp-farm-request-stats b{font-size:15px;line-height:1.1;color:#344238;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.nd-proc-live .ndp-farm-request-buyers{border:1px solid #dce4dc;border-radius:8px;background:#fff}
+.nd-proc-live .ndp-farm-request-buyers summary{min-height:42px;padding:11px 12px;color:#285b3c;font-size:12px;font-weight:900;cursor:pointer}
+.nd-proc-live .ndp-farm-buyer{display:flex;justify-content:space-between;gap:8px;padding:7px 12px;border-top:1px solid #edf1ed;font-size:12px}
+.nd-proc-live .ndp-farm-buyer span{min-width:0;color:#526358;overflow-wrap:anywhere}
+.nd-proc-live .ndp-farm-buyer b{flex:0 0 auto;color:#344238;font-variant-numeric:tabular-nums}
+.nd-proc-live .ndp-farm-request-quantity{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #b8d2bf;border-radius:9px;background:#f7faf7}
+.nd-proc-live .ndp-farm-request-quantity>span{display:grid;gap:4px;min-width:0}
+.nd-proc-live .ndp-farm-request-quantity>span b{font-size:12px;color:#285b3c}
+.nd-proc-live .ndp-farm-request-quantity>span small{font-size:10px;line-height:1.3;color:#647166}
+.nd-proc-live .ndp-farm-request-quantity input{width:86px;min-height:48px;flex:0 0 86px;padding:7px;border:1px solid #b8cdbd;border-radius:8px;background:#fff;color:#344238;font-size:18px;font-weight:950;text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:767px){.nd-proc-live .ndp-farm-request-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.nd-proc-live .ndp-farm-request-card{padding:10px}.nd-proc-live .ndp-farm-request-quantity{align-items:stretch}.nd-proc-live .ndp-farm-request-quantity input{width:78px;flex-basis:78px}}
+/* КРАЈ — ФОРМУЛАР ТРЕБОВАЊА ГАЗДИНСТВУ */
