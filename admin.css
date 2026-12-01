@@ -1,6 +1,6 @@
 /* =========================================================
    НАРУЧИ ДОМАЋЕ ADMIN — НОВИ ВИЗУЕЛНИ СИСТЕМ
- * Version: 5.4.54
+ * Version: 5.4.55
    Верзија: 5.4.53
    Обим: Улаз у туре + приказ поруџбина унутар туре
    Пословна логика, HTML и Supabase остају непромењени.
@@ -8,7 +8,7 @@
 
 /* ОСНОВА И СВЕТЛА ПАЛЕТА */
 :root{
-  --nd-css-version:"5.4.53";
+  --nd-css-version:"5.4.55";
   --nd-bg:#F3F5F2;
   --nd-card:#FFFFFF;
   --nd-green:#285B3C;
@@ -4241,3 +4241,8 @@ body.nd-workspace select:focus-visible{
 .ndp-package-customer-row b{flex:0 0 auto;font-size:13px;font-weight:800;color:#344238;}
 .ndp-package-customer-total{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:8px;color:#285B3C;font-size:12px;font-weight:900;}
 @media(min-width:768px){.ndp-package-customers{margin-left:4px;margin-right:4px;padding:10px 15px}.ndp-package-customer-row{min-height:36px;font-size:14px}.ndp-package-customer-row b{font-size:14px;}}
+
+
+/* МОДУЛ НАБАВКА — ДИРЕКТНЕ СТАВКЕ ГЛАВНОГ МЕНИЈА */
+.nd-workspace .nd-nav button[data-procurement-entry]{font-weight:700;border-left:3px solid var(--nd-green)}
+@media(min-width:768px){.nd-workspace .nd-sidebar .nd-nav button[data-procurement-entry]{min-height:44px;background:#fff;border:1px solid var(--nd-line);border-left:3px solid var(--nd-green)}}
