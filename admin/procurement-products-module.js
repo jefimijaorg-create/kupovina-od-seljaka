@@ -1,4 +1,4 @@
-/* ADMIN Nabavka · Version: 1.5.87 · Viber evidence is handled by the standalone module */
+/* ADMIN Nabavka · Version: 1.5.88 · Allocation opens the existing active-farm chooser */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const q=x=>Math.max(0,Number(x)||0),fmt=x=>q(x).toLocaleString('sr-RS',{maximumFractionDigits:2});
 export async function mountProcurementProductsModule({root,core,tourId,onBack,onOpenViberEvidence,initialStage='overview',initialProductId=null}){
@@ -125,14 +125,13 @@ export async function mountProcurementProductsModule({root,core,tourId,onBack,on
   }
 
   if(stage===2){
-   if(farmFilter==='all'){
-    root.querySelector('.nd-proc-live').innerHTML='<section class="ndp-farm-assign ndp-farm-search"><header><div><small>ДОДЕЛА ГАЗДИНСТВУ</small><h2>Пронађи газдинство</h2><p>Унеси назив; списак се не учитава унапред.</p></div><button type="button" class="ndp-btn secondary" data-back>← Назад</button></header><label class="ndp-farm-search-field"><span aria-hidden="true">⌕</span><input type="search" autocomplete="off" inputmode="search" placeholder="Куцај назив газдинства…" aria-label="Претрага газдинства" data-farm-search><button type="button" data-clear-farm-search hidden>Очисти</button></label><div class="ndp-farm-search-results" data-farm-search-results aria-live="polite"><div class="ndp-farm-search-hint">Почни да куцаш назив газдинства.</div></div></section>';
-    return;
-   }
+   if(farmFilter==='all'){/* Fall through to the active-farm chooser below. */}
+   if(farmFilter!=='all'){
    const farm=farms.find(f=>String(f.id)===String(farmFilter)),groupsForFarm=farmCartGroups();
    const productCards=groupsForFarm.map(g=>{const s=sums(g);return '<article class="ndp-farm-assign-product ndp-farm-request-card ndp-farm-request-card-compact"><header><div><b>'+esc(pName(g.p))+'</b><small>'+esc(vName(g.v))+'</small></div><strong>'+fmt(s.short)+' <small>пак. преостало</small></strong></header><label class="ndp-farm-request-quantity ndp-farm-request-quantity-compact"><span><b>Ново требовање</b></span><input type="number" min="0" max="'+farmCartMax(g)+'" step="1" inputmode="numeric" data-farm-cart-input="'+esc(key(g.p,g.v))+'" value="'+farmCartQty(g)+'" aria-label="Количина '+esc(pName(g.p)+' '+vName(g.v))+'"></label></article>'}).join('');
    root.querySelector('.nd-proc-live').innerHTML='<section class="ndp-farm-assign"><header><div><small>ДОДЕЛА ГАЗДИНСТВУ</small><h2>'+esc(farm?.name||fName(farmFilter))+'</h2><p>Количина се предлаже према преосталој потврђеној потреби. Потврђено и чекање приказани су одвојено.</p></div><button type="button" class="ndp-btn secondary" data-farm="all">← Друга газдинства</button></header><div class="ndp-farm-assign-products">'+(productCards||'<div class="ndp-empty">Ово газдинство нема активне понуде за производе у овој тури.</div>')+'</div><footer class="ndp-farm-assign-footer"><b>Изабрано: '+fmt(farmCartTotal())+' пак.</b><button type="button" class="ndp-farm-cart-submit" data-submit-farm-cart '+(farmCartTotal()<=0?'disabled':'')+'>ПРИПРЕМИ ТРЕБОВАЊЕ</button></footer></section>';
    return;
+   }
   }
   let h=header+moduleNav+'<div class="ndp-toolbar">'+(stage===1?'':'<div class="ndp-all-products-tab"><button class="ndp-all-products-button '+(stage===0?'active':'')+'" data-all-products>▦ СВИ ПРОИЗВОДИ <span>Преглед целе туре</span></button><button type="button" class="ndp-batch-mode-toggle '+(batchMode?'active':'')+'" data-batch-mode-toggle>'+(batchMode?'✓ Групна расподела · укључена':'Групна расподела')+'</button></div>')+'<div class="ndp-obligations">'+[['free','За доделу',c.free,c.freeMeasure,2,'orange'],['pickup','За преузимање',c.pickup,c.pickupMeasure,4,'green'],['short','Недостаје за купца',c.short,c.shortMeasure,1,'red']].map(x=>'<button class="ndp-tile '+x[5]+' '+(stage===x[4]?'active':'')+'" data-stage="'+x[4]+'"><b>'+fmt(x[2])+' пак.</b><small>'+x[1]+'<span class="ndp-kpi-measure">'+(x[3]?' · '+esc(x[3]):'')+'</span></small></button>').join('')+'</div>';
   h+=(stage===1||stage===2?'':'<div class="ndp-farmsbar"><label class="ndp-farm-filter-label" for="ndp-farm-filter">Филтер газдинства</label><select id="ndp-farm-filter" class="ndp-farm-filter" data-farm-filter><option value="all" '+(farmFilter==='all'?'selected':'')+'>Сва газдинства · сви производи</option>'+activeFarms.map(f=>'<option value="'+esc(f.id)+'" '+(String(farmFilter)===String(f.id)?'selected':'')+'>'+esc(f.name)+'</option>').join('')+'</select></div>');
