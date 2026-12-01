@@ -1,14 +1,14 @@
 /* =========================================================
    НАРУЧИ ДОМАЋЕ ADMIN — НОВИ ВИЗУЕЛНИ СИСТЕМ
- * Version: 5.4.53
-   Верзија: 5.4.53
+ * Version: 5.4.56
+   Верзија: 5.4.56
    Обим: Улаз у туре + приказ поруџбина унутар туре
    Пословна логика, HTML и Supabase остају непромењени.
    ========================================================= */
 
 /* ОСНОВА И СВЕТЛА ПАЛЕТА */
 :root{
-  --nd-css-version:"5.4.53";
+  --nd-css-version:"5.4.56";
   --nd-bg:#F3F5F2;
   --nd-card:#FFFFFF;
   --nd-green:#285B3C;
@@ -4231,3 +4231,8 @@ body.nd-workspace select:focus-visible{
 .ndp-farm-search-result b{color:#344238;font-size:16px}
 .ndp-farm-search-result span{color:#285b3c;font-size:13px;font-weight:700;white-space:nowrap}
 @media(max-width:1024px){.ndp-farm-search{gap:12px}.ndp-farm-search-field{min-height:56px}.ndp-farm-search-result{min-height:52px}}
+
+
+/* НАБАВКА — АУТОМАТСКА ПОТРЕБНА КОЛИЧИНА У ТРЕБОВАЊУ · 5.4.56 */
+.nd-proc-live .ndp-farm-assign-need{display:block;margin-top:5px;color:#526358;font-size:11px;font-weight:750;line-height:1.35;overflow-wrap:anywhere}
+.nd-proc-live .ndp-farm-assign-need strong{color:#285B3C;font-size:12px;font-weight:950;font-variant-numeric:tabular-nums}
