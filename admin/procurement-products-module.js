@@ -1,4 +1,4 @@
-/* ADMIN Nabavka · Version: 1.5.55 · Fix package quantity formatter */
+/* ADMIN Nabavka · Version: 1.5.56 · Lifecycle action priority and compact variant action */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const q=x=>Math.max(0,Number(x)||0),fmt=x=>q(x).toLocaleString('sr-RS',{maximumFractionDigits:2});
 export async function mountProcurementProductsModule({root,core,tourId,onBack,initialStage='all',initialProductId=null}){
@@ -48,7 +48,25 @@ export async function mountProcurementProductsModule({root,core,tourId,onBack,in
 
  let expanded=new Set(),opened=new Map(),inputs=new Map(),events=new AbortController(),selectedKey=null,mobilePanelOpen=false,sheetMode='pack',farmSheetActive=false;
  const tileCounts=()=>{let gs=groups(items,a=>a.package_count??a.broj_pakovanja??a.kolicina),freeGroups=gs.map(g=>({...g,total:Math.max(0,g.total-allGroupRows(g).reduce((n,a)=>n+activeRequest(a),0))})),pendingGroups=groups(rows,a=>waitingFarm(a)),pickupGroups=groups(rows,a=>toPick(a)),shortGroups=gs.map(g=>({...g,total:Math.max(0,g.total-allGroupRows(g).reduce((n,a)=>n+conf(a),0))}));return {free:freeGroups.reduce((s,g)=>s+g.total,0),freeMeasure:measureSummary(freeGroups),pending:pendingGroups.reduce((s,g)=>s+g.total,0),pendingMeasure:measureSummary(pendingGroups),pickup:pickupGroups.reduce((s,g)=>s+g.total,0),pickupMeasure:measureSummary(pickupGroups),short:shortGroups.reduce((s,g)=>s+g.total,0),shortMeasure:measureSummary(shortGroups)}};
- function actionFor(g){let s=sums(g),list=farmFilter==='all'?allGroupRows(g):groupRows(g),notSent=list.filter(x=>!sent(x)).reduce((n,x)=>n+req(x),0);if(s.P<=0)return {label:'Наручено: 0',stage:1,kind:'done'};if(notSent>0)return {label:'За слање газдинству · '+fmt(notSent),stage:3,kind:'blue'};if(s.pending>0)return {label:'Чека одговор газдинства · '+fmt(s.pending),stage:3,kind:'blue'};if(s.pickup>0)return {label:'Потврђено за преузимање · '+fmt(s.pickup),stage:4,kind:'orange'};if(s.free>0)return {label:(s.R>0?'Вишак за доделу · ':'Додели газдинству · ')+fmt(s.free),stage:2,kind:'orange'};if(s.short>0)return {label:'Недостаје за купце · '+fmt(s.short),stage:1,kind:'red'};return {label:'Завршено',stage:5,kind:'done'}}
+ function actionFor(g){
+  const all=allGroupRows(g),list=farmFilter==='all'?all:all.filter(x=>String(x.gazdinstvo_id)===String(farmFilter));
+  const confirmedAll=all.reduce((n,x)=>n+conf(x),0),pickedAll=all.reduce((n,x)=>n+picked(x),0);
+  const assignedAll=all.reduce((n,x)=>n+activeRequest(x),0),unallocated=Math.max(0,g.total-assignedAll);
+  const target=farmFilter==='all'?g.total:list.reduce((n,x)=>n+req(x),0);
+  const confirmed=list.reduce((n,x)=>n+conf(x),0),pickedQty=list.reduce((n,x)=>n+picked(x),0);
+  const unsent=list.filter(x=>!sent(x)).reduce((n,x)=>n+req(x),0),pendingQty=list.reduce((n,x)=>n+waitingFarm(x),0);
+  const uncovered=Math.max(0,g.total-confirmedAll);
+  const detail=(unallocated>0?fmt(unallocated)+' пак. није послато':'')+(pendingQty>0?(unallocated>0?' · ':'')+fmt(pendingQty)+' пак. чека потврду':'');
+  if(g.total<=0)return {label:'Нема поруџбина',stage:5,kind:'done',detail:''};
+  if(confirmedAll>=g.total&&pickedAll<confirmedAll)return {label:'Евидентирај преузимање · '+fmt(confirmedAll-pickedAll)+' пак.',stage:4,kind:'green',detail:'Цела потребна количина је потврђена.'};
+  if(confirmedAll>0&&confirmedAll<g.total)return {label:'Расподели преостало · '+fmt(uncovered)+' пак.',stage:2,kind:'orange',detail};
+  if(target>0&&confirmed>=target&&pickedQty<confirmed)return {label:'Евидентирај преузимање · '+fmt(confirmed-pickedQty)+' пак.',stage:4,kind:'green',detail:'Потврђена количина овог газдинства спремна је за пријем.'};
+  if(unsent>0)return {label:'Настави требовање · '+fmt(unsent)+' пак.',stage:2,kind:'blue',detail};
+  if(pendingQty>0)return {label:'Чека се потврда · '+fmt(pendingQty)+' пак.',stage:3,kind:'blue',detail:'Захтев је послат; унеси одговор газдинства.'};
+  if(unallocated>0)return {label:'Припреми требовање · '+fmt(unallocated)+' пак.',stage:2,kind:'green',detail:'Непокривена количина доступна је за нови захтев.'};
+  if(confirmed>pickedQty)return {label:'Евидентирај преузимање · '+fmt(confirmed-pickedQty)+' пак.',stage:4,kind:'green',detail:''};
+  return {label:'Завршено',stage:5,kind:'done',detail:'Количина је потврђена и преузета.'};
+ }
  function panel(g,step){let s=sums(g),a=groupRows(g).filter(x=>farmFilter==='all'||String(x.gazdinstvo_id)===String(farmFilter));let html='<div class="ndp-panel"><h4>'+['','Купци · Наручено','Требовање · Расподела','Чека одговор газдинства','Потврђено за преузимање','Преузето'][step]+'</h4>';
  if(step===1){
   const buyers=items.filter(x=>key(x.product_id,x.variant_id)===key(g.p,g.v));
