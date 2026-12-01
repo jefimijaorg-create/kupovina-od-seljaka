@@ -1,4 +1,4 @@
-/* ADMIN Nabavka · Version: 1.5.63 · Farm-first request flow */
+/* ADMIN Nabavka · Version: 1.5.64 · Clean farm assignment flow */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const q=x=>Math.max(0,Number(x)||0),fmt=x=>q(x).toLocaleString('sr-RS',{maximumFractionDigits:2});
 export async function mountProcurementProductsModule({root,core,tourId,onBack,initialStage='overview',initialProductId=null}){
@@ -35,7 +35,7 @@ export async function mountProcurementProductsModule({root,core,tourId,onBack,in
  const farmCartKey=g=>String(farmFilter)+'::'+key(g.p,g.v);
  const farmOffered=g=>farmFilter!=='all'&&(offers.some(o=>String(o.gazdinstvo_id)===String(farmFilter)&&String(o.product_id)===String(g.p)&&(o.variant_id==null||String(o.variant_id)===String(g.v)))||allGroupRows(g).some(a=>String(a.gazdinstvo_id)===String(farmFilter)));
  const farmCartMax=g=>Math.max(0,Math.floor(sums(g).free));
- const farmCartQty=g=>{const k=farmCartKey(g),max=farmCartMax(g);if(!farmCart.has(k))farmCart.set(k,max);const value=Math.max(0,Math.min(max,Math.floor(Number(farmCart.get(k))||0)));farmCart.set(k,value);return value;};
+ const farmCartQty=g=>{const k=farmCartKey(g),max=farmCartMax(g);if(!farmCart.has(k))farmCart.set(k,0);const value=Math.max(0,Math.min(max,Math.floor(Number(farmCart.get(k))||0)));farmCart.set(k,value);return value;};
  const farmCartGroups=()=>demandGroups().filter(farmOffered);
  const farmCartTotal=()=>farmCartGroups().reduce((n,g)=>n+farmCartQty(g),0);
  async function load(){
@@ -121,6 +121,17 @@ export async function mountProcurementProductsModule({root,core,tourId,onBack,in
    return;
   }
 
+  if(stage===2){
+   if(farmFilter==='all'){
+    const farmCards=activeFarms.map(f=>'<button type="button" class="ndp-farm-assign-choice" data-farm="'+esc(f.id)+'"><b>'+esc(f.name)+'</b><span>Уђи у газдинство →</span></button>').join('');
+    root.querySelector('.nd-proc-live').innerHTML='<section class="ndp-farm-assign"><header><div><small>ДОДЕЛА ГАЗДИНСТВУ</small><h2>Изабери газдинство</h2></div><button type="button" class="ndp-btn secondary" data-back>← Назад</button></header><div class="ndp-farm-assign-list">'+(farmCards||'<div class="ndp-empty">Нема активних газдинстава.</div>')+'</div></section>';
+    return;
+   }
+   const farm=farms.find(f=>String(f.id)===String(farmFilter)),groupsForFarm=farmCartGroups();
+   const productCards=groupsForFarm.map(g=>'<label class="ndp-farm-assign-product"><span><b>'+esc(pName(g.p))+'</b><small>'+esc(vName(g.v))+'</small></span><input type="number" min="0" step="1" inputmode="numeric" data-farm-cart-input="'+esc(key(g.p,g.v))+'" value="'+farmCartQty(g)+'" aria-label="Количина '+esc(pName(g.p)+' '+vName(g.v))+'"></label>').join('');
+   root.querySelector('.nd-proc-live').innerHTML='<section class="ndp-farm-assign"><header><div><small>ДОДЕЛА ГАЗДИНСТВУ</small><h2>'+esc(farm?.name||fName(farmFilter))+'</h2><p>Изабери производе и упиши количину.</p></div><button type="button" class="ndp-btn secondary" data-farm="all">← Друга газдинства</button></header><div class="ndp-farm-assign-products">'+(productCards||'<div class="ndp-empty">Ово газдинство нема активне понуде за производе у овој тури.</div>')+'</div><footer class="ndp-farm-assign-footer"><b>Изабрано: '+fmt(farmCartTotal())+' пак.</b><button type="button" class="ndp-farm-cart-submit" data-submit-farm-cart '+(farmCartTotal()<=0?'disabled':'')+'>ПРИПРЕМИ ТРЕБОВАЊЕ</button></footer></section>';
+   return;
+  }
   let h=header+moduleNav+'<div class="ndp-toolbar">'+(stage===1?'':'<div class="ndp-all-products-tab"><button class="ndp-all-products-button '+(stage===0?'active':'')+'" data-all-products>▦ СВИ ПРОИЗВОДИ <span>Преглед целе туре</span></button><button type="button" class="ndp-batch-mode-toggle '+(batchMode?'active':'')+'" data-batch-mode-toggle>'+(batchMode?'✓ Групна расподела · укључена':'Групна расподела')+'</button></div>')+'<div class="ndp-obligations">'+[['free','За доделу',c.free,c.freeMeasure,2,'orange'],['pickup','За преузимање',c.pickup,c.pickupMeasure,4,'green'],['short','Недостаје за купца',c.short,c.shortMeasure,1,'red']].map(x=>'<button class="ndp-tile '+x[5]+' '+(stage===x[4]?'active':'')+'" data-stage="'+x[4]+'"><b>'+fmt(x[2])+' пак.</b><small>'+x[1]+'<span class="ndp-kpi-measure">'+(x[3]?' · '+esc(x[3]):'')+'</span></small></button>').join('')+'</div>';
   h+=(stage===1||stage===2?'':'<div class="ndp-farmsbar"><label class="ndp-farm-filter-label" for="ndp-farm-filter">Филтер газдинства</label><select id="ndp-farm-filter" class="ndp-farm-filter" data-farm-filter><option value="all" '+(farmFilter==='all'?'selected':'')+'>Сва газдинства · сви производи</option>'+activeFarms.map(f=>'<option value="'+esc(f.id)+'" '+(String(farmFilter)===String(f.id)?'selected':'')+'>'+esc(f.name)+'</option>').join('')+'</select></div>');
   if(stage===2&&farmFilter!=='all'){let f=farms.find(x=>String(x.id)===String(farmFilter)),phone=String(f?.phone||'').trim();h+='<div class="ndp-farm-selectedbar"><div><small>ИЗАБРАНО ГАЗДИНСТВО</small><b>'+esc(f?.name||fName(farmFilter))+'</b><span>'+(phone?'☎ '+esc(phone):'Телефон није унет')+'</span></div><button type="button" class="ndp-btn secondary" data-farm="all">← Изабери друго газдинство</button>'+(phone?'<button type="button" class="ndp-btn secondary" data-copy-selected-farm>Припреми Viber поруџбину</button>':'')+'</div>'}else if(farmFilter!=='all'&&stage!==1){let f=farms.find(x=>String(x.id)===String(farmFilter)),phone=String(f?.phone||'').trim();h+='<div class="ndp-farm-phone-visible"><b>'+esc(f?.name||fName(farmFilter))+'</b><span>Изабрано газдинство · телефон: '+(phone?esc(phone):'није унет')+'</span>'+(phone?'<a class="btn-call-farm" href="tel:'+esc(phone)+'">☎ Позови</a>':'')+'<button type="button" class="ndp-btn secondary" data-copy-selected-farm>Припреми Viber поруџбину</button></div>'}
