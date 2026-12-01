@@ -1,14 +1,14 @@
 /* =========================================================
    НАРУЧИ ДОМАЋЕ ADMIN — НОВИ ВИЗУЕЛНИ СИСТЕМ
- * Version: 5.4.46
-   Верзија: 5.4.46
+ * Version: 5.4.47
+   Верзија: 5.4.47
    Обим: Улаз у туре + приказ поруџбина унутар туре
    Пословна логика, HTML и Supabase остају непромењени.
    ========================================================= */
 
 /* ОСНОВА И СВЕТЛА ПАЛЕТА */
 :root{
-  --nd-css-version:"5.4.46";
+  --nd-css-version:"5.4.47";
   --nd-bg:#F3F5F2;
   --nd-card:#FFFFFF;
   --nd-green:#285B3C;
@@ -4067,3 +4067,20 @@ body.nd-workspace select:focus-visible{
 .ndp-product-total b{font-size:14px;line-height:1.25;font-weight:950;}
 .ndp-product-missing{display:block;color:#8A541A;background:#FFF5E8;border:1px solid #E8A04A;border-radius:6px;padding:3px 5px;font-size:10px;line-height:1.25;font-weight:800;}
 .ndp-supply-track{display:none;}
+
+
+/* МОДУЛ НАБАВКА — ДИНАМИЧКА АКЦИЈА ВАРИЈАНТЕ */
+.ndp-packline-wrap{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:8px 0}
+.ndp-packline-wrap .ndp-packline{width:100%;flex:1 1 auto;min-width:0}
+.ndp-pack-actions{display:flex;flex-direction:column;gap:4px;width:100%;min-width:0}
+.ndp-lifecycle-btn{display:block;width:100%;min-height:46px;padding:10px 14px;border:1px solid #285B3C;border-radius:10px;background:#285B3C;color:#fff;font-size:13px;font-weight:900;text-align:center;line-height:1.25;cursor:pointer}
+.ndp-lifecycle-btn.ndp-action-blue{background:#F3F5F2;color:#344238;border-color:#DCE4DC}
+.ndp-lifecycle-btn.ndp-action-orange{background:#FFFFFF;color:#344238;border-color:#E8A04A}
+.ndp-lifecycle-btn.ndp-action-green{background:#285B3C;color:#fff;border-color:#285B3C}
+.ndp-lifecycle-btn.ndp-action-done{background:#F3F5F2;color:#647166;border-color:#DCE4DC}
+.ndp-lifecycle-btn.ndp-batch-select{background:#fff;color:#285B3C;border-color:#B7D8C6}
+.ndp-lifecycle-btn.ndp-batch-select.selected{background:#285B3C;color:#fff}
+.ndp-lifecycle-detail{display:block;padding:2px 3px;color:#647166;font-size:11px;line-height:1.35}
+.ndp-batch-mode-toggle{margin:6px 0;padding:8px 11px;border:1px solid #B7D8C6;border-radius:9px;background:#fff;color:#285B3C;font-weight:800}
+.ndp-batch-mode-toggle.active{background:#285B3C;color:#fff}
+@media(min-width:768px){.ndp-packline-wrap{gap:7px}.ndp-lifecycle-btn{min-height:48px;font-size:14px}}
