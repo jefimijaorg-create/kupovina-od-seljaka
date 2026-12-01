@@ -1,6 +1,6 @@
 /* =========================================================
    НАРУЧИ ДОМАЋЕ ADMIN — НОВИ ВИЗУЕЛНИ СИСТЕМ
- * Version: 5.4.53
+ * Version: 5.4.54
    Верзија: 5.4.53
    Обим: Улаз у туре + приказ поруџбина унутар туре
    Пословна логика, HTML и Supabase остају непромењени.
@@ -4231,3 +4231,13 @@ body.nd-workspace select:focus-visible{
 .ndp-farm-search-result b{color:#344238;font-size:16px}
 .ndp-farm-search-result span{color:#285b3c;font-size:13px;font-weight:700;white-space:nowrap}
 @media(max-width:1024px){.ndp-farm-search{gap:12px}.ndp-farm-search-field{min-height:56px}.ndp-farm-search-result{min-height:52px}}
+
+
+/* МОДУЛ НАБАВКА — КУПЦИ УНУТАР АМБАЛАЖЕ */
+.ndp-package-chevron{align-self:center;flex:0 0 24px;color:#285B3C;font-size:20px;font-weight:900;text-align:center;line-height:1;}
+.ndp-package-customers{margin:0 0 9px;padding:9px 12px;background:#fff;border:1px solid #d6e2d8;border-radius:10px;box-shadow:0 1px 2px rgba(40,91,60,.06);}
+.ndp-package-customers-title{margin:0 0 7px;color:#285B3C;font-size:11px;font-weight:850;letter-spacing:.025em;}
+.ndp-package-customer-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:34px;padding:5px 0;border-bottom:1px solid #e8ede8;color:#344238;font-size:13px;}
+.ndp-package-customer-row b{flex:0 0 auto;font-size:13px;font-weight:800;color:#344238;}
+.ndp-package-customer-total{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:8px;color:#285B3C;font-size:12px;font-weight:900;}
+@media(min-width:768px){.ndp-package-customers{margin-left:4px;margin-right:4px;padding:10px 15px}.ndp-package-customer-row{min-height:36px;font-size:14px}.ndp-package-customer-row b{font-size:14px;}}
