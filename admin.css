@@ -1,14 +1,14 @@
 /* =========================================================
    НАРУЧИ ДОМАЋЕ ADMIN — НОВИ ВИЗУЕЛНИ СИСТЕМ
- * Version: 5.4.47
-   Верзија: 5.4.47
+ * Version: 5.4.48
+   Верзија: 5.4.48
    Обим: Улаз у туре + приказ поруџбина унутар туре
    Пословна логика, HTML и Supabase остају непромењени.
    ========================================================= */
 
 /* ОСНОВА И СВЕТЛА ПАЛЕТА */
 :root{
-  --nd-css-version:"5.4.47";
+  --nd-css-version:"5.4.48";
   --nd-bg:#F3F5F2;
   --nd-card:#FFFFFF;
   --nd-green:#285B3C;
@@ -4084,3 +4084,16 @@ body.nd-workspace select:focus-visible{
 .ndp-batch-mode-toggle{margin:6px 0;padding:8px 11px;border:1px solid #B7D8C6;border-radius:9px;background:#fff;color:#285B3C;font-weight:800}
 .ndp-batch-mode-toggle.active{background:#285B3C;color:#fff}
 @media(min-width:768px){.ndp-packline-wrap{gap:7px}.ndp-lifecycle-btn{min-height:48px;font-size:14px}}
+
+
+/* МОДУЛ НАБАВКА — АУТОМАТСКА СЛОБОДНА КОЛИЧИНА И ГРУПНА КОРПА · v5.4.48 */
+.nd-proc-live .ndp-farm-quantity{display:grid;grid-template-columns:minmax(0,1fr) minmax(82px,112px);align-items:center;gap:8px;width:100%;margin-top:5px;padding:7px 9px;border:1px solid #cbdccb;border-radius:9px;background:#F3F5F2}
+.nd-proc-live .ndp-farm-quantity>span{min-width:0;color:#285B3C;font-size:12px;font-weight:850;line-height:1.25}
+.nd-proc-live .ndp-farm-quantity input{width:100%;min-width:0;min-height:48px;padding:7px 9px;border:1px solid #b8cdbd;border-radius:9px;background:#fff;color:#344238;font-size:18px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums}
+.nd-proc-live .ndp-farm-cartbar{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom));z-index:18;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 12px;padding:10px 12px;border:1px solid #b8d2bf;border-radius:12px;background:#fff;box-shadow:0 4px 14px rgba(30,65,42,.12)}
+.nd-proc-live .ndp-farm-cartbar>div{display:grid;gap:3px;min-width:0}
+.nd-proc-live .ndp-farm-cartbar b{color:#285B3C;font-size:14px;font-weight:900;font-variant-numeric:tabular-nums}
+.nd-proc-live .ndp-farm-cartbar small{color:#526358;font-size:11px;line-height:1.35}
+.nd-proc-live .ndp-farm-cart-submit{flex:0 0 auto;min-height:48px;padding:10px 14px;border:1px solid #285B3C;border-radius:10px;background:#285B3C;color:#fff;font-size:13px;font-weight:900;line-height:1.25;cursor:pointer}
+.nd-proc-live .ndp-farm-cart-submit:disabled{border-color:#cbd8cc;background:#e9eee9;color:#68766c;cursor:not-allowed}
+@media(max-width:767px){.nd-proc-live .ndp-farm-cartbar{align-items:stretch;flex-direction:column;gap:8px}.nd-proc-live .ndp-farm-cart-submit{width:100%}.nd-proc-live .ndp-farm-quantity{grid-template-columns:minmax(0,1fr) 92px}}
