@@ -1,14 +1,14 @@
 /* =========================================================
    НАРУЧИ ДОМАЋЕ ADMIN — НОВИ ВИЗУЕЛНИ СИСТЕМ
- * Version: 5.4.52
-   Верзија: 5.4.52
+ * Version: 5.4.53
+   Верзија: 5.4.53
    Обим: Улаз у туре + приказ поруџбина унутар туре
    Пословна логика, HTML и Supabase остају непромењени.
    ========================================================= */
 
 /* ОСНОВА И СВЕТЛА ПАЛЕТА */
 :root{
-  --nd-css-version:"5.4.52";
+  --nd-css-version:"5.4.53";
   --nd-bg:#F3F5F2;
   --nd-card:#FFFFFF;
   --nd-green:#285B3C;
@@ -4217,3 +4217,17 @@ body.nd-workspace select:focus-visible{
 .nd-proc-live .ndp-farm-assign-footer .ndp-farm-cart-submit:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:1024px){.nd-proc-live .ndp-farm-assign-list,.nd-proc-live .ndp-farm-assign-products{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.nd-proc-live .ndp-farm-assign{padding:6px}.nd-proc-live .ndp-farm-assign>header{align-items:flex-start;flex-direction:column}.nd-proc-live .ndp-farm-assign-list,.nd-proc-live .ndp-farm-assign-products{grid-template-columns:minmax(0,1fr)}.nd-proc-live .ndp-farm-assign-footer{align-items:stretch;flex-direction:column}.nd-proc-live .ndp-farm-assign-footer .ndp-farm-cart-submit{width:100%}}
+
+
+/* МОДУЛ НАБАВКА — ПРЕТРАГА ГАЗДИНСТВА, БЕЗ ПРЕДУЧИТАНОГ СПИСКА */
+.ndp-farm-search-field{display:flex;align-items:center;gap:10px;min-height:54px;padding:8px 12px;background:#fff;border:1px solid #cbd5cc;border-radius:14px;color:#344238}
+.ndp-farm-search-field>span{font-size:25px;line-height:1;color:#285b3c}
+.ndp-farm-search-field input{flex:1;min-width:0;width:100%;min-height:38px;border:0;outline:0;background:transparent;color:#344238;font:inherit;font-size:17px}
+.ndp-farm-search-field input:focus-visible{outline:2px solid #285b3c;outline-offset:2px;border-radius:6px}
+.ndp-farm-search-field button{min-height:38px;padding:6px 10px;border:1px solid #cbd5cc;border-radius:9px;background:#f3f5f2;color:#344238;font-weight:600}
+.ndp-farm-search-results{display:grid;gap:8px;margin-top:10px}
+.ndp-farm-search-hint{padding:14px 12px;border:1px dashed #cbd5cc;border-radius:12px;background:#fff;color:#59665d;font-size:14px}
+.ndp-farm-search-result{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;padding:12px 14px;text-align:left}
+.ndp-farm-search-result b{color:#344238;font-size:16px}
+.ndp-farm-search-result span{color:#285b3c;font-size:13px;font-weight:700;white-space:nowrap}
+@media(max-width:1024px){.ndp-farm-search{gap:12px}.ndp-farm-search-field{min-height:56px}.ndp-farm-search-result{min-height:52px}}
