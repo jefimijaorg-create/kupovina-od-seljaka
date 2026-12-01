@@ -1,7 +1,7 @@
 /* =========================================================
    НАРУЧИ ДОМАЋЕ ADMIN — НОВИ ВИЗУЕЛНИ СИСТЕМ
- * Version: 5.4.53
-   Верзија: 5.4.53
+ * Version: 5.4.54
+   Верзија: 5.4.54
    Обим: Улаз у туре + приказ поруџбина унутар туре
    Пословна логика, HTML и Supabase остају непромењени.
    ========================================================= */
@@ -4231,3 +4231,11 @@ body.nd-workspace select:focus-visible{
 .ndp-farm-search-result b{color:#344238;font-size:16px}
 .ndp-farm-search-result span{color:#285b3c;font-size:13px;font-weight:700;white-space:nowrap}
 @media(max-width:1024px){.ndp-farm-search{gap:12px}.ndp-farm-search-field{min-height:56px}.ndp-farm-search-result{min-height:52px}}
+
+/* НАБАВКА — СТАТУС ЈЕДНОГ VIBER ЗАХТЕВА ПО ГАЗДИНСТВУ · 5.4.54 */
+.nd-proc-live .ndp-farm-viber-status{display:block;margin-top:6px;padding:6px 9px;border:1px solid #e8c58f;border-radius:8px;background:#fff8ec;color:#855719;font-size:12px;font-weight:900;line-height:1.3}
+.nd-proc-live .ndp-farm-viber-status.is-sent{border-color:#b8d2bf;background:#edf5ef;color:#285B3C}
+.nd-proc-live .ndp-farm-selectedbar [data-mark-farm-sent]{min-height:44px;padding:9px 13px;border:1px solid #285B3C;border-radius:9px;background:#285B3C;color:#fff;font-size:12px;font-weight:900;cursor:pointer}
+.nd-proc-live .ndp-farm-selectedbar [data-mark-farm-sent]:disabled{border-color:#b8d2bf;background:#edf5ef;color:#285B3C;cursor:default}
+@media(max-width:767px){.nd-proc-live .ndp-farm-viber-status{font-size:12px}.nd-proc-live .ndp-farm-selectedbar [data-mark-farm-sent]{width:100%;min-height:48px}}
+/* КРАЈ — СТАТУС VIBER ЗАХТЕВА */
