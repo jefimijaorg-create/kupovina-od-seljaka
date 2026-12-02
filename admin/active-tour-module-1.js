@@ -2,7 +2,7 @@
    Два јасна корака: за слање и чека потврду да је Viber послат.
    Користи постојеће евиденције; не дуплира пословне уписе.
 */
-import { mountFarmTrebuovanjeScreen } from './farm-trebuovanje-screen.js?v=1.2.2';
+import { mountFarmTrebuovanjeScreen } from './farm-trebuovanje-screen.js?v=1.2.3';
 import { mountViberSendingModule } from './viber-sending-module.js?v=1.0.3';
 import { mountFarmConfirmationScreen } from './farm-confirmation-screen.js?v=1.1.3';
 
