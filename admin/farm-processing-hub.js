@@ -30,7 +30,7 @@ export async function mountFarmProcessingHub({root,core,tourId,onExit,onOpenTreb
   const issues={
    packaging:enriched.filter(x=>!x.variant_id||!x.validPackage||x.v?.is_active===false),
    farms:enriched.filter(x=>!x.alloc.length&&!x.gazdinstvo_id&&!x.dodijeljeno_gazdinstvo_id&&!farmAssignedGroups.has(groupKey(x))),
-   over:enriched.filter(x=>x.allocated>x.packages).concat([...demandByGroup].filter(([k,d])=>(allocatedByGroup.get(k)||0)>d).map(([k])=>enriched.find(x=>groupKey(x)===k)).filter(Boolean)),
+   over:[...new Map(enriched.filter(x=>x.allocated>x.packages).concat([...demandByGroup].filter(([k,d])=>(allocatedByGroup.get(k)||0)>d).map(([k])=>enriched.find(x=>groupKey(x)===k)).filter(Boolean)).map(x=>[String(x.id),x])).values()],
    unallocated:[...demandByGroup].filter(([k,d])=>d>(allocatedByGroup.get(k)||0)).map(([k])=>enriched.find(x=>groupKey(x)===k)).filter(Boolean),
    draft:rows.filter(x=>!x.viber_poslato_at&&!(x.naruceno===true&&x.viber_status==='sent')&&num(x.naruceno_pakovanja??x.broj_pakovanja)>0),
    waiting:rows.filter(x=>(Boolean(x.viber_poslato_at)||(x.naruceno===true&&x.viber_status==='sent'))&&num(x.potvrdjeno_pakovanja)<num(x.naruceno_pakovanja??x.broj_pakovanja)-num(x.odbijeno_pakovanja)),
