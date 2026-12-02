@@ -5043,4 +5043,10 @@ body.nd-workspace{background:var(--nd-bg);color:var(--nd-ink);font-family:"DM Sa
  .nd-atm1-stage-content .nd-viber-send-row{align-items:center;flex-direction:row}
  .nd-atm1-stage-content .nd-viber-send-row button{width:auto;min-height:40px}
 }
-@media(min-width:768px){.nd-atm1-step-list{grid-template-columns:repeat(3,minmax(0,1fr))}.nd-atm1-step{align-items:start;min-height:130px}.nd-atm1-step-arrow{align-self:center}}
+@media(min-width:768px){.nd-atm1-step-list{grid-template-columns:repeat(2,minmax(0,1fr));max-width:980px}.nd-atm1-step{align-items:start;min-height:112px}.nd-atm1-step-arrow{align-self:center}}
+
+/* МОДУЛ 1 v1.2.0 — два јасна улаза, без посебног Viber таба */
+.nd-atm1-home-head h1{max-width:650px}
+.nd-atm1-step-list{grid-template-columns:minmax(0,1fr)}
+.nd-atm1-step:first-child{border-color:#285B3C;background:#f9fcf9}
+@media(min-width:768px){.nd-atm1-step-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
