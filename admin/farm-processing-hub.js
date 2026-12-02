@@ -1,4 +1,4 @@
-/* NARUVI OS — Оперативни центар активне туре · v1.2.1 */
+/* NARUVI OS — Оперативни центар активне туре · v1.2.2 */
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=value=>Number.isFinite(Number(value))?Number(value):0;
 const ok=(result,label)=>{if(result.error)throw new Error(label+': '+result.error.message);return result.data||[]};
@@ -11,7 +11,7 @@ export async function mountFarmProcessingHub({root,core,tourId,onExit,onOpenTreb
  if(!tourResult.data||tourResult.data.status!=='processing')throw Error('Оперативни центар је доступан само за туру у статусу „У обради“.');
  const tour=tourResult.data;
  async function analyze(){
-  const items=ok(await db.from('stavke_porudzbine').select('id,porudzbina_id,product_id,variant_id,package_count,broj_pakovanja,package_size,package_unit,total_quantity,quantity_unit,kolicina,jedinica,gazdinstvo_id,dodijeljeno_gazdinstvo_id').eq('tura_id',selected),'Ставке туре');
+  const items=ok(await db.from('stavke_porudzbine').select('id,porudzbina_id,product_id,variant_id,proizvod,variant_name,package_count,broj_pakovanja,package_size,package_unit,total_quantity,quantity_unit,kolicina,jedinica,gazdinstvo_id,dodijeljeno_gazdinstvo_id').eq('tura_id',selected),'Ставке туре');
   const ids=items.map(x=>x.id),products=[...new Set(items.map(x=>x.product_id).filter(Boolean))],variants=[...new Set(items.map(x=>x.variant_id).filter(Boolean))];
   const [itemAlloc,requests,variantRows,offers]=await Promise.all([
    ids.length?db.from('tura_stavke_raspodela').select('id,stavka_porudzbine_id,gazdinstvo_id,broj_pakovanja').in('stavka_porudzbine_id',ids):{data:[],error:null},
@@ -69,7 +69,7 @@ export async function mountFarmProcessingHub({root,core,tourId,onExit,onOpenTreb
      content='<section class="nd-fph-mobile-level">'+back+'<header class="nd-fph-mobile-level-head"><small>ГРУПА ПРОБЛЕМА</small><h2>'+g[1]+'</h2><p>'+g[2]+' записа · '+g[3]+'</p></header><div class="nd-fph-mobile-records">'+(orders.size?[...orders].map(([id,rows])=>'<button type="button" class="nd-fph-mobile-order" data-fph-order="'+esc(id)+'"><span><strong>Поруџбина #'+esc(id)+'</strong><small>'+rows.length+' ставки за преглед</small></span><b>›</b></button>').join(''):'<div class="nd-fph-mobile-empty">Нема записа у овој групи.</div>')+'</div></section>';
     }else{
      const rows=orders.get(level.order)||[];
-     content='<section class="nd-fph-mobile-level">'+back+'<header class="nd-fph-mobile-level-head"><small>'+g[1]+'</small><h2>Поруџбина #'+esc(level.order)+'</h2><p>'+rows.length+' ставки</p></header><div class="nd-fph-mobile-items">'+rows.map(x=>'<article class="nd-fph-mobile-item"><div><strong>Ставка #'+esc(x.id)+'</strong><small>Производ #'+esc(x.product_id||'—')+' · варијанта #'+esc(x.variant_id||'—')+' · '+esc(x.packages??'—')+' пак.</small></div>'+button(g[4],'Отвори операцију',false,x.product_id,x.variant_id,x.id)+'</article>').join('')+'</div></section>';
+     content='<section class="nd-fph-mobile-level">'+back+'<header class="nd-fph-mobile-level-head"><small>'+g[1]+'</small><h2>Поруџбина #'+esc(level.order)+'</h2><p>'+rows.length+' ставки</p></header><div class="nd-fph-mobile-items">'+rows.map(x=>'<article class="nd-fph-mobile-item"><div><strong>Ставка #'+esc(x.id)+'</strong><small>'+esc(x.proizvod||x.product?.name||'Назив производа није доступан')+' · '+esc(x.variant_name||x.v?.name||x.v?.size_label||'Варијанта није изабрана')+' · '+esc(x.packages??'—')+' пак.</small></div>'+button(g[4],'Отвори операцију',false,x.product_id,x.variant_id,x.id)+'</article>').join('')+'</div></section>';
     }
    }
    root.innerHTML='<section class="nd-farm-processing-hub nd-fph-diagnostics">'+content+'<p class="nd-fph-footnote">Дијагностика не мења податке. Исправка се врши у постојећем модулу.</p></section>';
