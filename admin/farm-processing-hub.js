@@ -1,4 +1,4 @@
-/* NARUVI OS — Оперативни центар активне туре · v1.1.0 */
+/* NARUVI OS — Оперативни центар активне туре · v1.2.0 */
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=value=>Number.isFinite(Number(value))?Number(value):0;
 const ok=(result,label)=>{if(result.error)throw new Error(label+': '+result.error.message);return result.data||[]};
@@ -60,13 +60,13 @@ export async function mountFarmProcessingHub({root,core,tourId,onExit,onOpenTreb
   const draw=()=>{
    let content='';
    if(level.group===null){
-    content='<section class="nd-fph-mobile-home"><div class="nd-fph-mobile-toolbar"><strong>Проблеми активне туре</strong><button type="button" data-fph-refresh>↻ Освежи</button></div><div class="nd-fph-mobile-groups">'+groups.map((g,n)=>'<button type="button" class="nd-fph-mobile-group" data-fph-group="'+n+'"><span class="nd-fph-mobile-group-copy"><strong>'+g[1]+'</strong><small>'+g[3]+'</small></span><b class="'+(g[2]?'is-warning':'is-clear')+'">'+g[2]+'</b><span class="nd-fph-mobile-chevron">›</span></button>').join('')+'</div><section class="nd-fph-next"><h2>Брз приступ</h2><div class="nd-fph-shortcuts">'+button('orders','Поруџбине')+button('viber','Viber слање')+button('delivery','Испорука')+button('report','Извештај')+button('history','Историја')+'</div></section></section>';
+    content='<section class="nd-fph-mobile-home"><div class="nd-fph-mobile-toolbar"><strong>Проблеми активне туре</strong><button type="button" data-fph-refresh>↻ Освежи</button></div><div class="nd-fph-mobile-groups">'+groups.map((g,n)=>'<button type="button" class="nd-fph-mobile-group" data-fph-group="'+n+'"><span class="nd-fph-mobile-group-copy"><strong>'+g[1]+'</strong><small>'+g[3]+'</small></span><b class="'+(g[2]?'is-warning':'is-clear')+'">'+g[2]+'</b><span class="nd-fph-mobile-chevron">›</span></button>').join('')+'</div><details class="nd-fph-mobile-more"><summary>Прикажи још · Брз приступ</summary><div class="nd-fph-shortcuts">'+button('orders','Поруџбине')+button('viber','Viber слање')+button('delivery','Испорука')+button('report','Извештај')+button('history','Историја')+'</div></details></section>';
    }else{
     const g=groups[level.group],affected=g[6]||[],orders=new Map();
     affected.forEach(x=>{const id=String(x.porudzbina_id||'без-броја');if(!orders.has(id))orders.set(id,[]);orders.get(id).push(x)});
     const back='<button type="button" class="nd-fph-mobile-back" data-fph-back>← Назад</button>';
     if(level.order===null){
-     content='<section class="nd-fph-mobile-level">'+back+'<header class="nd-fph-mobile-level-head"><small>ГРУПА ПРОБЛЕМА</small><h2>'+g[1]+'</h2><p>'+g[2]+' записа · '+g[3]+'</p>'+button(g[4],g[5],g[2]===0)+'</header><div class="nd-fph-mobile-records">'+(orders.size?[...orders].map(([id,rows])=>'<button type="button" class="nd-fph-mobile-order" data-fph-order="'+esc(id)+'"><span><strong>Поруџбина #'+esc(id)+'</strong><small>'+rows.length+' ставки за преглед</small></span><b>›</b></button>').join(''):'<div class="nd-fph-mobile-empty">Нема записа у овој групи.</div>')+'</div></section>';
+     content='<section class="nd-fph-mobile-level">'+back+'<header class="nd-fph-mobile-level-head"><small>ГРУПА ПРОБЛЕМА</small><h2>'+g[1]+'</h2><p>'+g[2]+' записа · '+g[3]+'</p>+'</header><div class="nd-fph-mobile-records">'+(orders.size?[...orders].map(([id,rows])=>'<button type="button" class="nd-fph-mobile-order" data-fph-order="'+esc(id)+'"><span><strong>Поруџбина #'+esc(id)+'</strong><small>'+rows.length+' ставки за преглед</small></span><b>›</b></button>').join(''):'<div class="nd-fph-mobile-empty">Нема записа у овој групи.</div>')+'</div></section>';
     }else{
      const rows=orders.get(level.order)||[];
      content='<section class="nd-fph-mobile-level">'+back+'<header class="nd-fph-mobile-level-head"><small>'+g[1]+'</small><h2>Поруџбина #'+esc(level.order)+'</h2><p>'+rows.length+' ставки</p></header><div class="nd-fph-mobile-items">'+rows.map(x=>'<article class="nd-fph-mobile-item"><div><strong>Ставка #'+esc(x.id)+'</strong><small>'+esc(x.proizvod||'Производ')+' · '+esc(x.package_count??x.broj_pakovanja??'—')+' пак.</small></div>'+button(g[4],'Отвори операцију',false,x.product_id,x.variant_id,x.id)+'</article>').join('')+'</div></section>';
