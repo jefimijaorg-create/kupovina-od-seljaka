@@ -4985,7 +4985,7 @@ body.nd-workspace{background:var(--nd-bg);color:var(--nd-ink);font-family:"DM Sa
 .nd-atm1-error button{min-height:42px;padding:8px 12px;border:1px solid #285B3C;border-radius:8px;background:#285B3C;color:#fff;font-weight:800}
 /* Угнеждени модули задржавају своје функције; уклањамо поновљена заглавља и сабијамо приказ. */
 .nd-atm1-stage-content>.nd-proc-live{padding:0;background:transparent}
-.nd-atm1-stage-content .ndp-module-heading,.nd-atm1-stage-content .ndp-compact-module-back{display:none!important}
+.nd-atm1-stage-content .ndp-module-heading,.nd-atm1-stage-content .ndp-compact-module-back{display:none}
 .nd-atm1-stage-content .ndp-farm-first,.nd-atm1-stage-content .ndp-farm-assign,.nd-atm1-stage-content .ndp-confirm-only-view{gap:8px;padding:0;background:transparent}
 .nd-atm1-stage-content .ndp-farm-first>header,.nd-atm1-stage-content .ndp-farm-assign>header{padding:10px 12px;background:#fff;border:1px solid #dce4dc;border-radius:10px}
 .nd-atm1-stage-content .ndp-farm-first h2,.nd-atm1-stage-content .ndp-farm-assign h2{margin:2px 0;font-size:17px}
