@@ -5146,8 +5146,8 @@ body.nd-workspace{background:var(--nd-bg);color:var(--nd-ink);font-family:"DM Sa
 
 /* МОДУЛ 2 — Поновно слање Viber требовања */
 .ndp-fc-group-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.ndp-fc-group-head .ndp-fc-resend{margin-left:auto;min-height:36px;padding:7px 11px;border:1px solid #285B3C;border-radius:9px;background:#fff;color:#285B3C;font-weight:700;font-size:12px;cursor:pointer}
-.ndp-fc-group-head .ndp-fc-resend:active{background:#EAF0EA}
+.ndp-fc-group-head .ndp-fc-resend{margin-left:auto;min-height:40px;padding:8px 12px;border:1px solid #7360F2;border-radius:9px;background:#7360F2;color:#fff;font-weight:800;font-size:12px;cursor:pointer;touch-action:manipulation}
+.ndp-fc-group-head .ndp-fc-resend:active{background:#5B45D6;border-color:#5B45D6}
 @media(max-width:600px){
  .ndp-fc-group-head .ndp-fc-resend{margin-left:0;width:100%;min-height:40px}
 }
