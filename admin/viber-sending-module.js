@@ -35,14 +35,15 @@ export async function mountViberSendingModule({root,core,tourId,onBack}){
   if(!waiting.length){const empty=document.createElement('div');empty.className='nd-viber-send-empty';empty.textContent='Сва газдинства су евидентирана. Нема чекања на потврду Viber слања.';list.appendChild(empty);return}
   for(const [id,items] of byFarm){
    const card=document.createElement('article');card.className='nd-viber-send-farm';
-   const header=document.createElement('button');header.type='button';header.className='nd-viber-send-farm-toggle';header.setAttribute('aria-expanded','false');
-   const name=document.createElement('strong');name.textContent=farmName(id);const meta=document.createElement('span');meta.textContent=items.length+' ставки · '+fmt(items.reduce((n,a)=>n+qty(a),0))+' пак.';
-   const arrow=document.createElement('span');arrow.textContent='›';header.append(name,meta,arrow);card.appendChild(header);
+   const header=document.createElement('header');
+   const toggle=document.createElement('button');toggle.type='button';toggle.className='nd-viber-send-row nd-viber-send-farm-toggle';toggle.setAttribute('aria-expanded','false');
+   const copy=document.createElement('div'),name=document.createElement('strong');name.textContent=farmName(id);const meta=document.createElement('span');meta.textContent=items.length+' ставки · '+fmt(items.reduce((n,a)=>n+qty(a),0))+' пак.';
+   const arrow=document.createElement('span');arrow.className='nd-viber-send-farm-arrow';arrow.textContent='›';copy.append(name,meta);toggle.append(copy,arrow);header.appendChild(toggle);card.appendChild(header);
    const details=document.createElement('div');details.className='nd-viber-send-lines';details.hidden=true;
    const phone=farms.find(f=>String(f.id)===id)?.phone;if(phone){const contact=document.createElement('small');contact.className='nd-viber-send-contact';contact.textContent='Viber контакт: '+phone;details.appendChild(contact)}
    for(const row of items){const line=document.createElement('div');line.className='nd-viber-send-row';const info=document.createElement('div'),title=document.createElement('strong'),detail=document.createElement('span');title.textContent=productName(row.product_id)+' · '+variantName(row.variant_id);detail.textContent='Количина: '+fmt(qty(row))+' пак.';info.append(title,detail);line.appendChild(info);details.appendChild(line)}
    const confirm=document.createElement('button');confirm.type='button';confirm.dataset.vsmConfirmFarm=id;confirm.disabled=String(id)===String(busyFarm);confirm.textContent=String(id)===String(busyFarm)?'ЧУВАМ…':'Потврди да је Viber послат';details.appendChild(confirm);
-   header.addEventListener('click',()=>{const open=header.getAttribute('aria-expanded')==='true';header.setAttribute('aria-expanded',String(!open));details.hidden=open;card.classList.toggle('is-expanded',!open)});
+   toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')==='true';toggle.setAttribute('aria-expanded',String(!open));details.hidden=open;card.classList.toggle('is-expanded',!open)});
    card.appendChild(details);list.appendChild(card);
   }
  };
