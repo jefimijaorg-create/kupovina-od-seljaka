@@ -2,7 +2,7 @@
    Користи постојећи модул набавке као јединствени доменски механизам.
    Не дуплира читање/упис расподеле нити креира нову евиденцију.
 */
-import { mountProcurementProductsModule } from './procurement-products-module.js?v=1.6.10';
+import { mountProcurementProductsModule } from './procurement-products-module.js?v=1.6.11';
 
 export async function mountFarmTrebuovanjeScreen({root,core,tourId,onBack,onOpenViberEvidence,onOpenConfirmation}){
  if(!root||!core?.client||!tourId)throw Error('Недостаје ADMIN база или ID активне туре.');
