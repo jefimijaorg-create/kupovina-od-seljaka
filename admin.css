@@ -4808,3 +4808,16 @@ body.nd-workspace{background:var(--nd-bg);color:var(--nd-ink);font-family:"DM Sa
 .nd-fph-mobile-item .nd-fph-action{flex:0 0 auto;min-height:40px;padding:8px 10px;font-size:11px}
 .nd-fph-mobile-empty{padding:16px;border:1px dashed #dce5dc;border-radius:11px;background:#fff;color:#657568;font-size:13px}
 @media(max-width:650px){.nd-fph-mobile-summary{align-items:flex-start;flex-direction:column}.nd-fph-mobile-summary span{text-align:left}.nd-fph-mobile-item{align-items:flex-start;flex-direction:column}.nd-fph-mobile-item .nd-fph-action{width:100%}.nd-fph-mobile-level-head{padding:10px}.nd-fph-mobile-group,.nd-fph-mobile-order{min-height:62px}}
+
+/* NARUVI OS — СКЛОПЉЕНИ БРЗИ ПРИСТУП И ВЕЛИКЕ МОБИЛНЕ АКЦИЈЕ */
+.nd-fph-mobile-more{border:1px solid #dce5dc;border-radius:12px;background:#fff;overflow:hidden}
+.nd-fph-mobile-more summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:11px 14px;color:#285b3c;font-size:13px;font-weight:900;cursor:pointer;list-style:none}
+.nd-fph-mobile-more summary::-webkit-details-marker{display:none}
+.nd-fph-mobile-more summary::after{content:"＋";font-size:19px}
+.nd-fph-mobile-more[open] summary::after{content:"−"}
+.nd-fph-mobile-more .nd-fph-shortcuts{padding:0 10px 10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.nd-fph-mobile-more .nd-fph-action{min-height:48px;white-space:normal}
+.nd-fph-mobile-level-head .nd-fph-action{display:none}
+.nd-fph-mobile-item .nd-fph-action{min-height:48px;padding:10px 14px;font-size:12px;font-weight:900;white-space:normal}
+.nd-fph-mobile-order{min-height:64px}
+@media(max-width:420px){.nd-fph-mobile-more .nd-fph-shortcuts{grid-template-columns:1fr}}
