@@ -1,4 +1,4 @@
-/* NARUVI OS — Оперативни центар активне туре · v1.2.3 */
+/* NARUVI OS — Оперативни центар активне туре · v1.2.4 */
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=value=>Number.isFinite(Number(value))?Number(value):0;
 const ok=(result,label)=>{if(result.error)throw new Error(label+': '+result.error.message);return result.data||[]};
@@ -45,14 +45,14 @@ export async function mountFarmProcessingHub({root,core,tourId,onExit,onOpenTreb
  function render(data){
   if(disposed)return;diagnostics=data;
   const i=data.issues,integrity=[...new Map(i.packaging.concat(i.over).map(x=>[String(x.id),x])).values()],groups=[
-   ['integrity','СТАВКЕ КОЈЕ ТРЕБА ИСПРАВИТИ',integrity.length,'Недостаје амбалажа или варијанта, или количине нису усклађене','trebuovanje','Отвори: Требовање',integrity],
-   ['farm','СТАВКЕ БЕЗ ИЗАБРАНОГ ГАЗДИНСТВА',i.farms.length,'Овим ставкама треба доделити газдинство','trebuovanje','Отвори: Додела газдинства',i.farms],
-   ['draft','ТРЕБОВАЊА КОЈА НИСУ ПОСЛАТА',i.draft.length,'Захтев још није послат газдинству','trebuovanje','Отвори: Требовање',i.draft.map(r=>data.items.find(x=>String(x.product_id)===String(r.product_id)&&String(x.variant_id)===String(r.variant_id))).filter(Boolean)],
-   ['confirm','ЧЕКА СЕ ОДГОВОР ГАЗДИНСТВА',i.waiting.length,'Газдинство још није потврдило сва паковања','confirmation','Отвори: Потврда робе',i.waiting.map(r=>data.items.find(x=>String(x.product_id)===String(r.product_id)&&String(x.variant_id)===String(r.variant_id))).filter(Boolean)],
-   ['pickup','ПОТВРЂЕНО — ЧЕКА ПРЕУЗИМАЊЕ',i.pickup.length,'Роба је потврђена, али преузимање није евидентирано','pickup','Отвори: Преузимање',i.pickup.map(r=>data.items.find(x=>String(x.product_id)===String(r.product_id)&&String(x.variant_id)===String(r.variant_id))).filter(Boolean)],
-   ['picked','РОБА КОЈА ЈЕ ПРЕУЗЕТА',i.picked.length,'Преузимање је већ евидентирано','pickup','Отвори: Преглед преузимања',i.picked.map(r=>data.items.find(x=>String(x.product_id)===String(r.product_id)&&String(x.variant_id)===String(r.variant_id))).filter(Boolean)],
-   ['stock','ПОНУДА БЕЗ УПИСАНЕ ЗАЛИХЕ',i.unknown.length,'У понуди није уписана количина на залихи','trebuovanje','Отвори: Провера залихе',i.unknown.map(o=>data.items.find(x=>String(x.product_id)===String(o.product_id)&&String(x.variant_id)===String(o.variant_id))).filter(Boolean)],
-   ['free','ПАКОВАЊА КОЈА НИСУ ДОДЕЉЕНА',i.unallocated.length,'Ова паковања још нису додељена газдинствима','trebuovanje','Отвори: Расподела',i.unallocated]
+   ['integrity','ПРОВЕРИ ПОРУЏБИНЕ',integrity.length,'Неке поруџбине имају податке које треба допунити или исправити','trebuovanje','Провери поруџбине',integrity],
+   ['farm','ПОРУЏБИНЕ БЕЗ ГАЗДИНСТВА',i.farms.length,'Изабери газдинство коме роба припада','trebuovanje','Изабери газдинство',i.farms],
+   ['draft','ЗАХТЕВИ НИСУ ПОСЛАТИ',i.draft.length,'Пошаљи захтев газдинствима','trebuovanje','Пошаљи захтеве',i.draft.map(r=>data.items.find(x=>String(x.product_id)===String(r.product_id)&&String(x.variant_id)===String(r.variant_id))).filter(Boolean)],
+   ['confirm','ГАЗДИНСТВА НИСУ ПОТВРДИЛА РОБУ',i.waiting.length,'Провери одговоре газдинстава','confirmation','Провери потврде',i.waiting.map(r=>data.items.find(x=>String(x.product_id)===String(r.product_id)&&String(x.variant_id)===String(r.variant_id))).filter(Boolean)],
+   ['pickup','РОБА ЧЕКА ПРЕУЗИМАЊЕ',i.pickup.length,'Потврђену робу још треба преузети','pickup','Преузми робу',i.pickup.map(r=>data.items.find(x=>String(x.product_id)===String(r.product_id)&&String(x.variant_id)===String(r.variant_id))).filter(Boolean)],
+   ['picked','ПРЕУЗЕТА РОБА',i.picked.length,'Преглед робе коју смо већ преузели','pickup','Преглед преузете робе',i.picked.map(r=>data.items.find(x=>String(x.product_id)===String(r.product_id)&&String(x.variant_id)===String(r.variant_id))).filter(Boolean)],
+   ['stock','ЗАЛИХА НИЈЕ УПИСАНА',i.unknown.length,'Провери и упиши расположиву количину','trebuovanje','Провери залиху',i.unknown.map(o=>data.items.find(x=>String(x.product_id)===String(o.product_id)&&String(x.variant_id)===String(o.variant_id))).filter(Boolean)],
+   ['free','ПАКОВАЊА ЧЕКАЈУ РАСПОДЕЛУ',i.unallocated.length,'Распореди паковања газдинствима','trebuovanje','Распореди паковања',i.unallocated]
   ];
   let level={group:null,order:null};
   const head='';
