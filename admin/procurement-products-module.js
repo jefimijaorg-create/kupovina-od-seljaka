@@ -1,10 +1,10 @@
-/* ADMIN Nabavka · Version: 1.6.01 · Confirmation screen delegated to standalone module */
+/* ADMIN Nabavka · Version: 1.6.02 · Confirmation screen delegated to standalone module */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const q=x=>Math.max(0,Number(x)||0),fmt=x=>q(x).toLocaleString('sr-RS',{maximumFractionDigits:2});
 export async function mountProcurementProductsModule({root,core,tourId,onBack,onOpenViberEvidence,initialStage='overview',initialProductId=null}){
  if(!root||!core?.client||!tourId)throw Error('Недостаје ADMIN база или ID туре.');
  root.innerHTML='<section class="nd-proc-live"><div class="ndp-empty">Учитавам поруџбине и набавку…</div></section>';
- const db=core.client;const confirmationModule=await import('/admin/farm-confirmation-module.js?v=1.0.1');let stage=({overview:0,all:0,orders:1,request:2,confirm:3,pickup:4,finish:5,completion:5,shortage:2})[initialStage]??0,farmFilter='all',rows=[],items=[],orders=[],customers=[],products=[],variants=[],farms=[],offers=[],tour=null,disposed=false,selectedForNext=new Set(),batchMode=false,shortageDraft=new Map(),pointNames=new Map(),requestSelections=new Map(),farmCart=new Map(),historyRows=[];
+ const db=core.client;const confirmationModule=await import('/admin/farm-confirmation-module.js?v=1.0.1');let stage=({overview:0,all:0,orders:1,request:2,confirm:3,pickup:4,finish:5,completion:5,shortage:2,history:6})[initialStage]??0,farmFilter='all',rows=[],items=[],orders=[],customers=[],products=[],variants=[],farms=[],offers=[],tour=null,disposed=false,selectedForNext=new Set(),batchMode=false,shortageDraft=new Map(),pointNames=new Map(),requestSelections=new Map(),farmCart=new Map(),historyRows=[];
  const fail=(r,l)=>{if(r.error)throw Error(l+': '+r.error.message);return r.data||[]};
  const sent=a=>Boolean(a.viber_poslato_at)||(a.naruceno===true&&a.viber_status==='sent');
  const req=a=>q(a.naruceno_pakovanja)||q(a.broj_pakovanja);
