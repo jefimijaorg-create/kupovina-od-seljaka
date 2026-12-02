@@ -113,7 +113,8 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
     const variantIds = uniq(state.items.map(x=>x.variant_id));
     const farmIds = uniq(state.items.map(x=>x.gazdinstvo_id));
     const ordersResult = orderIds.length ? await client.from('porudzbine').select('id,kupac_id,status,procurement_status,telefon,punkt_id,adresa_dostave,dostava_obradjena,dostava_obradjena_at,ukupna_cena,naplaceno,napomena,dostavljac,created_at').in('id',orderIds) : {data:[],error:null};
-    state.orders = fail(ordersResult, 'Поруџбине');\n    /* Хронолошки редослед је tie-breaker при аутоматској расподели мањка. */
+    state.orders = fail(ordersResult, 'Поруџбине');
+    /* Хронолошки редослед је tie-breaker при аутоматској расподели мањка. */
     const createdAtByOrder=new Map(state.orders.map(order=>[String(order.id),Date.parse(order.created_at)||0]));
     state.items.sort((a,b)=>(createdAtByOrder.get(String(a.porudzbina_id))||0)-(createdAtByOrder.get(String(b.porudzbina_id))||0)||String(a.porudzbina_id).localeCompare(String(b.porudzbina_id),'en',{numeric:true})||String(a.id).localeCompare(String(b.id),'en',{numeric:true}));
     // Поруџбене ставке су извор истине за продајни износ; заглавље може остати
