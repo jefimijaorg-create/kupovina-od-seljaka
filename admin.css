@@ -1,14 +1,14 @@
 /* =========================================================
    НАРУЧИ ДОМАЋЕ ADMIN — НОВИ ВИЗУЕЛНИ СИСТЕМ
- * Version: 5.4.59
-   Верзија: 5.4.58
+ * Version: 5.4.63
+   Верзија: 5.4.63
    Обим: Улаз у туре + приказ поруџбина унутар туре
    Пословна логика, HTML и Supabase остају непромењени.
    ========================================================= */
 
 /* ОСНОВА И СВЕТЛА ПАЛЕТА */
 :root{
-  --nd-css-version:"5.4.62";
+  --nd-css-version:"5.4.63";
   --nd-bg:#F3F5F2;
   --nd-card:#FFFFFF;
   --nd-green:#285B3C;
@@ -4433,3 +4433,97 @@ body.nd-workspace select:focus-visible{
 .nd-workspace .ndp-confirm-package-list .ndp-confirm-card{margin:0;padding:9px;gap:7px;box-shadow:none}
 .nd-workspace .ndp-confirm-package-list .ndp-confirm-card-head{align-items:center}
 .nd-workspace .ndp-confirm-package-list .ndp-confirm-card-head>b{font-size:13px;font-weight:850;color:var(--nd-ink)}
+
+/* NARUVI OS — УЈЕДНАЧЕН UI СИСТЕМ И РЕСПОНЗИВНА ЗАВРШНА ОБРАДА · 5.4.63 */
+:root{--nd-bg:#F3F5F2;--nd-card:#FFF;--nd-green:#285B3C;--nd-green-dark:#204A31;--nd-ink:#344238;--nd-muted:#5F6E63;--nd-line:#D8E1D8;--nd-soft:#EAF0EA;--nd-warning:#E8A04A;--nd-radius:12px;--nd-shadow:0 2px 8px rgba(35,66,45,.055);--nd-focus:0 0 0 3px rgba(40,91,60,.18)}
+html{scroll-padding-top:76px}
+body.nd-workspace{background:var(--nd-bg);color:var(--nd-ink);font-family:"DM Sans",Arial,Helvetica,sans-serif;line-height:1.5}
+.nd-workspace :where(button,a,input,select,textarea,[role="button"]):focus-visible{outline:3px solid #285B3C;outline-offset:2px;box-shadow:var(--nd-focus)}
+.nd-workspace :where(button,a,[role="button"]){touch-action:manipulation}
+.nd-workspace :where(input,select,textarea){border-color:#C8D4C9;color:var(--nd-ink)}
+.nd-workspace :where(input,select,textarea)::placeholder{color:#78857A;opacity:1}
+.nd-workspace :where(button:disabled,input:disabled,select:disabled){opacity:.58;cursor:not-allowed}
+.nd-workspace .nd-main{padding-top:clamp(10px,1.5vw,20px)}
+.nd-workspace .nd-tour-entry-home{gap:clamp(12px,1.5vw,20px)}
+.nd-workspace .nd-tour-entry-panel,.nd-workspace .nd-go-workspace-head,.nd-workspace .nd-go-order-card,.nd-workspace .ndp-confirm-card{border-color:var(--nd-line);box-shadow:var(--nd-shadow)}
+.nd-workspace .nd-tour-entry-count,.nd-workspace .nd-go-metrics>div{background:#F5F8F4;border-color:#D7E1D7}
+.nd-workspace .nd-tour-item,.nd-workspace .nd-go-order-summary{transition:background-color .14s,border-color .14s,box-shadow .14s}
+.nd-workspace .nd-tour-bottom-nav{gap:clamp(3px,.7vw,8px);padding-top:7px;background:rgba(255,255,255,.98);border-color:#D6E0D6;box-shadow:0 -4px 16px rgba(31,61,39,.08)}
+.nd-workspace .nd-tour-bottom-nav button{min-height:48px;border-radius:10px;font-size:11px;font-weight:800;white-space:nowrap}
+.nd-workspace .nd-tour-bottom-nav button.is-active{border-color:#C6D9C8;background:#EAF2E9;color:#204A31}
+.nd-workspace .ndp-proc-module-nav{gap:6px;padding:7px;background:#fff;border-color:#D8E1D8;box-shadow:0 1px 4px rgba(35,66,45,.035)}
+.nd-workspace .nd-proc-live .ndp-proc-module-nav button{min-height:44px;padding:9px 13px;border-radius:9px;font-size:12px}
+.nd-workspace .ndp-confirm-package-list .ndp-confirm-card{border-color:#E0E7E0;background:#FCFDFC}
+.nd-workspace .ndp-confirm-form .ndp-input:focus-visible{border-color:var(--nd-green);outline:3px solid rgba(40,91,60,.14)}
+.nd-workspace .nd-search-results{display:grid;gap:7px;margin-top:12px}
+.nd-workspace .nd-search-results .nd-empty{margin:0}
+.nd-workspace .nd-search{width:100%;min-height:48px;padding:10px 13px;border:1px solid #C8D4C9;border-radius:10px;background:#fff;font-size:16px}
+.nd-workspace .nd-dialog{border-color:#D5E0D5;box-shadow:0 18px 48px rgba(20,40,25,.22)}
+.nd-workspace .nd-nav button{min-height:46px;border-radius:9px;font-size:13px;font-weight:700}
+.nd-workspace .nd-nav button[aria-current="page"]{box-shadow:inset 3px 0 0 var(--nd-green)}
+.nd-workspace .nd-icon-btn{min-width:42px;min-height:42px}
+.nd-workspace .nd-go-filters button{min-height:38px;padding-inline:12px}
+.nd-workspace .nd-go-table th{color:#56665A}
+.nd-workspace .nd-go-table-wrap{border-radius:8px;scrollbar-width:thin}
+.nd-workspace .ndp-confirm-actions .ndp-btn{min-height:46px}
+@media(min-width:768px){
+ .nd-workspace .nd-main{padding-right:clamp(18px,2.2vw,34px);padding-left:clamp(18px,2.2vw,34px)}
+ .nd-workspace .nd-tour-entry-list{gap:12px}
+ .nd-workspace .nd-tour-entry-panel{padding:clamp(14px,1.5vw,20px)}
+ .nd-workspace .nd-go-flat-list{gap:12px}
+ .nd-workspace .nd-tour-bottom-nav{gap:10px;padding-left:18px;padding-right:18px}
+ .nd-workspace .nd-tour-bottom-nav button{max-width:230px}
+}
+@media(max-width:767px){
+ .nd-workspace .nd-topbar{min-height:54px;gap:7px;padding:6px 9px}
+ .nd-workspace .nd-topbar #menuBtn{width:42px;height:42px;flex-basis:42px}
+ .nd-workspace .nd-brand{gap:6px!important}
+ .nd-workspace .nd-brand-mark{width:31px;height:31px;flex-basis:31px;font-size:18px}
+ .nd-workspace .nd-brand-copy strong{font-size:13px}
+ .nd-workspace .nd-brand .nd-build-version{min-height:28px;margin-left:0;padding:3px 5px}
+ .nd-workspace .nd-brand .nd-build-version strong{font-size:8px}
+ .nd-workspace .nd-brand .nd-build-version small{font-size:7px}
+ .nd-workspace .nd-brand .nd-build-version em{display:none}
+ .nd-workspace .nd-main{padding:10px 10px calc(86px + env(safe-area-inset-bottom))}
+ .nd-workspace .nd-tour-entry-heading h1{font-size:clamp(22px,6vw,27px)}
+ .nd-workspace .nd-tour-entry-panel{padding:11px;border-radius:11px}
+ .nd-workspace .nd-tour-entry-list{grid-template-columns:minmax(0,1fr);gap:7px}
+ .nd-workspace .nd-tour-item{min-height:64px;padding:10px}
+ .nd-workspace .nd-tour-copy small{white-space:normal}
+ .nd-workspace .nd-go-workspace-head{align-items:flex-start;flex-direction:column;padding:11px;gap:10px}
+ .nd-workspace .nd-go-metrics{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .nd-workspace .nd-go-metrics>div{min-width:0;padding:7px 5px}
+ .nd-workspace .nd-go-metrics strong{font-size:16px}
+ .nd-workspace .nd-go-list-toolbar{align-items:flex-start;flex-direction:column}
+ .nd-workspace .nd-go-filters{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .nd-workspace .nd-go-filters button{min-height:42px}
+ .nd-workspace .nd-go-flat-list{grid-template-columns:minmax(0,1fr)}
+ .nd-workspace .nd-go-order-summary{padding:10px;gap:8px}
+ .nd-workspace .nd-go-summary-side{gap:5px}
+ .nd-workspace .nd-go-status-badge{max-width:112px;white-space:normal}
+ .nd-workspace .nd-go-table{min-width:520px}
+ .nd-workspace .nd-tour-bottom-nav{justify-content:space-between;gap:2px;padding:5px 4px calc(5px + env(safe-area-inset-bottom))}
+ .nd-workspace .nd-tour-bottom-nav button{min-height:50px;flex:1 1 20%;flex-direction:column;gap:2px;padding:4px 2px;font-size:9px;white-space:normal;line-height:1.15}
+ .nd-workspace .nd-tour-bottom-nav button svg{width:19px;height:19px}
+ .nd-workspace .ndp-proc-module-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:6px}
+ .nd-workspace .nd-proc-live .ndp-proc-module-nav button{width:100%;min-width:0;min-height:44px;padding:8px 6px;font-size:11px;white-space:normal}
+ .nd-workspace .ndp-confirm-only-heading{align-items:flex-start}
+ .nd-workspace .ndp-confirm-only-heading h2{font-size:17px}
+ .nd-workspace .ndp-confirm-only-heading>strong{font-size:19px}
+ .nd-workspace .ndp-confirm-only-filter{align-items:stretch;flex-direction:column;gap:5px}
+ .nd-workspace .ndp-confirm-only-filter select{width:100%;min-height:46px}
+ .nd-workspace .ndp-confirm-form{grid-template-columns:minmax(0,1fr)}
+ .nd-workspace .ndp-confirm-form .ndp-input{min-height:48px}
+ .nd-workspace .ndp-confirm-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+ .nd-workspace .ndp-confirm-actions .ndp-btn{width:100%;min-height:48px;flex:auto}
+ .nd-workspace .nd-dialog{width:calc(100% - 20px);max-height:calc(100dvh - 24px);padding:14px}
+}
+@media(min-width:768px) and (max-width:1100px){
+ .nd-workspace .nd-main{padding-bottom:88px}
+ .nd-workspace .nd-tour-bottom-nav button{gap:5px;font-size:10px}
+ .nd-workspace .nd-go-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){
+ .nd-workspace *, .nd-workspace *::before,.nd-workspace *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+/* КРАЈ — УЈЕДНАЧЕН UI СИСТЕМ И РЕСПОНЗИВНА ЗАВРШНА ОБРАДА */
