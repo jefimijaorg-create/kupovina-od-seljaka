@@ -4434,7 +4434,7 @@ body.nd-workspace select:focus-visible{
 .nd-workspace .ndp-confirm-package-list .ndp-confirm-card-head{align-items:center}
 .nd-workspace .ndp-confirm-package-list .ndp-confirm-card-head>b{font-size:13px;font-weight:850;color:var(--nd-ink)}
 
-/* NARUVI OS — УЈЕДНАЧЕН UI СИСТЕМ И РЕСПОНЗИВНА ЗАВРШНА ОБРАДА · 5.4.63 */
+/* NARUVI OS — УЈЕДНАЧЕН UI СИСТЕМ И РЕСПОНЗИВНА ЗАВРШНА ОБРАДА · 5.4.66 */
 :root{--nd-bg:#F3F5F2;--nd-card:#FFF;--nd-green:#285B3C;--nd-green-dark:#204A31;--nd-ink:#344238;--nd-muted:#5F6E63;--nd-line:#D8E1D8;--nd-soft:#EAF0EA;--nd-warning:#E8A04A;--nd-radius:12px;--nd-shadow:0 2px 8px rgba(35,66,45,.055);--nd-focus:0 0 0 3px rgba(40,91,60,.18)}
 html{scroll-padding-top:76px}
 body.nd-workspace{background:var(--nd-bg);color:var(--nd-ink);font-family:"DM Sans",Arial,Helvetica,sans-serif;line-height:1.5}
@@ -4554,7 +4554,7 @@ body.nd-workspace{background:var(--nd-bg);color:var(--nd-ink);font-family:"DM Sa
 
 /* КРАЈ — УЈЕДНАЧЕН UI СИСТЕМ И РЕСПОНЗИВНА ЗАВРШНА ОБРАДА */
 
-/* САМОСТАЛНИ ЕКРАН „ЧЕКА ПОТВРДУ“ — КОМПАКТАН TABLET РАСПОРЕД · 5.4.65 */
+/* САМОСТАЛНИ ЕКРАН „ЧЕКА ПОТВРДУ“ — КОМПАКТАН TABLET РАСПОРЕД · 5.4.66 */
 .nd-workspace .ndp-fc-module{width:100%;max-width:none;min-width:0;gap:8px}
 .nd-workspace .ndp-fc-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0}
 .nd-workspace .ndp-fc-heading>div{min-width:0}
@@ -4570,7 +4570,7 @@ body.nd-workspace{background:var(--nd-bg);color:var(--nd-ink);font-family:"DM Sa
 .nd-workspace .ndp-fc-group-head b{font-size:13px;font-weight:900}
 .nd-workspace .ndp-fc-group-head span{min-width:0;color:var(--nd-muted);font-size:12px;text-align:right;overflow-wrap:anywhere}
 .nd-workspace .ndp-fc-rows{display:grid;gap:5px;min-width:0}
-.nd-workspace .ndp-fc-row{display:grid;grid-template-columns:minmax(135px,1.3fr) minmax(64px,.45fr) minmax(92px,.7fr) minmax(92px,.7fr) minmax(205px,1.55fr);align-items:center;gap:8px;min-width:0;padding:8px 10px;border:1px solid var(--nd-line);border-radius:8px;background:#fff}
+.nd-workspace .ndp-fc-row{display:grid;grid-template-columns:minmax(135px,1.3fr) minmax(64px,.45fr) minmax(92px,.7fr) minmax(92px,.7fr) minmax(145px,1fr);align-items:center;gap:8px;min-width:0;padding:8px 10px;border:1px solid var(--nd-line);border-radius:8px;background:#fff}
 .nd-workspace .ndp-fc-item{display:grid;gap:2px;min-width:0}
 .nd-workspace .ndp-fc-item>b{font-size:13px;font-weight:850;overflow-wrap:anywhere}
 .nd-workspace .ndp-fc-item>small{color:var(--nd-muted);font-size:10px;line-height:1.35}
@@ -4581,13 +4581,13 @@ body.nd-workspace{background:var(--nd-bg);color:var(--nd-ink);font-family:"DM Sa
 .nd-workspace .ndp-fc-field label{display:grid;gap:3px;font-size:10px;font-weight:850;color:var(--nd-muted)}
 .nd-workspace .ndp-fc-field input{width:100%;min-width:0;min-height:38px;padding:5px 8px;border:1px solid var(--nd-line);border-radius:6px;background:#fff;font-size:16px;font-weight:850;font-variant-numeric:tabular-nums}
 .nd-workspace .ndp-fc-actions{display:flex;align-items:center;gap:5px;min-width:0}
-.nd-workspace .ndp-fc-actions .ndp-btn{min-width:0;min-height:38px;flex:1 1 auto;padding:6px 8px;font-size:10px;line-height:1.2;white-space:normal}
-.nd-workspace .ndp-fc-actions .ndp-fc-save{flex:1.2 1 auto}
+.nd-workspace .ndp-fc-actions .ndp-btn{width:100%;min-width:0;min-height:40px;flex:1 1 100%;padding:7px 10px;font-size:11px;line-height:1.2;white-space:normal}
+.nd-workspace .ndp-fc-actions .ndp-fc-save{flex:1 1 100%;background:#285B3C;color:#fff;border-color:#285B3C}
 .nd-workspace .ndp-fc-actions [hidden]{display:none!important}
 @media(min-width:768px) and (max-width:1024px){
  .nd-workspace .ndp-fc-module{padding:0;width:100%;max-width:100%}
- .nd-workspace .ndp-fc-row{grid-template-columns:minmax(145px,1.45fr) minmax(62px,.45fr) minmax(90px,.72fr) minmax(90px,.72fr) minmax(220px,1.55fr);gap:7px;padding:8px}
- .nd-workspace .ndp-fc-actions .ndp-btn{min-height:40px;padding:6px 7px;font-size:10px}
+ .nd-workspace .ndp-fc-row{grid-template-columns:minmax(145px,1.45fr) minmax(62px,.45fr) minmax(90px,.72fr) minmax(90px,.72fr) minmax(145px,1fr);gap:7px;padding:8px}
+ .nd-workspace .ndp-fc-actions .ndp-btn{min-height:42px;padding:7px 8px;font-size:11px}
  .nd-workspace .ndp-fc-field input{min-height:40px}
 }
 @media(max-width:767px){
@@ -4603,11 +4603,11 @@ body.nd-workspace{background:var(--nd-bg);color:var(--nd-ink);font-family:"DM Sa
  .nd-workspace .ndp-fc-waiting{grid-column:2;grid-row:2}
  .nd-workspace .ndp-fc-field{grid-row:3}
  .nd-workspace .ndp-fc-actions{grid-column:1/-1;flex-wrap:wrap}
- .nd-workspace .ndp-fc-actions .ndp-btn{min-height:42px;flex:1 1 30%;font-size:10px}
+ .nd-workspace .ndp-fc-actions .ndp-btn{min-height:44px;flex:1 1 100%;font-size:11px}
 }
 @media(min-width:1025px){
  .nd-workspace .ndp-fc-module{gap:10px}
- .nd-workspace .ndp-fc-row{grid-template-columns:minmax(180px,1.4fr) minmax(75px,.45fr) minmax(110px,.7fr) minmax(110px,.7fr) minmax(260px,1.5fr);gap:10px;padding:10px 12px}
+ .nd-workspace .ndp-fc-row{grid-template-columns:minmax(180px,1.4fr) minmax(75px,.45fr) minmax(110px,.7fr) minmax(110px,.7fr) minmax(170px,1fr);gap:10px;padding:10px 12px}
  .nd-workspace .ndp-fc-actions .ndp-btn{font-size:11px;min-height:42px}
 }
 /* КРАЈ — САМОСТАЛНИ ЕКРАН „ЧЕКА ПОТВРДУ“ */
