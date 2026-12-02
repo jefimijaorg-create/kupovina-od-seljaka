@@ -4707,3 +4707,11 @@ body.nd-workspace{background:var(--nd-bg);color:var(--nd-ink);font-family:"DM Sa
 .nd-fph-card-copy small{font-size:12px;line-height:1.4;color:#657568}
 .nd-fph-arrow{font-size:21px;font-weight:800;color:#285b3c}
 @media(max-width:650px){.nd-fph-head{align-items:flex-start;flex-wrap:wrap;padding:12px}.nd-fph-head button{width:100%}.nd-fph-grid{grid-template-columns:minmax(0,1fr);gap:8px}.nd-fph-card{min-height:80px;padding:11px}}
+
+/* NARUVI OS — ЈЕДИНСТВЕНА НАВИГАЦИЈА: МОДУЛИ БЕЗ ДУПЛИРАНОГ ДОЊЕГ МЕНИЈА */
+.nd-workspace:has(.nd-proc-live) .nd-tour-bottom-nav,
+.nd-workspace:has(.ndp-module-heading) .nd-tour-bottom-nav,
+.nd-workspace:has(.ndp-fc-module) .nd-tour-bottom-nav,
+.nd-workspace:has(.nd-farm-processing-hub) .nd-tour-bottom-nav,
+.nd-workspace:has(.ndp-history-view) .nd-tour-bottom-nav{display:none}
+/* КРАЈ — ЈЕДИНСТВЕНА НАВИГАЦИЈА У ОПЕРАТИВНИМ МОДУЛИМА */
