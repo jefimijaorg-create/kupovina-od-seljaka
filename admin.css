@@ -4677,3 +4677,12 @@ body.nd-workspace{background:var(--nd-bg);color:var(--nd-ink);font-family:"DM Sa
 .nd-workspace:has(#tourWorkspaceBar:not([hidden])) .nd-topbar #activeTourStatus{display:none}
 .nd-workspace:has(#tourWorkspaceBar:not([hidden])) .nd-topbar #procurementBtn{display:none}
 /* КРАЈ — ЈЕДНО ЗАГЛАВЉЕ ТУРЕ */
+
+/* NARUVI OS — Самостални модул „Наручено и требовање“ */
+.ndp-module-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:0 0 12px;background:#fff;border:1px solid #dce5dc;border-radius:14px;color:#344238}
+.ndp-module-heading>div{min-width:0}
+.ndp-module-heading small{display:block;color:#58715e;font-size:11px;font-weight:800;letter-spacing:.04em}
+.ndp-module-heading h1{margin:3px 0;font-size:clamp(18px,2.4vw,25px);line-height:1.15;font-weight:900}
+.ndp-module-heading p{margin:4px 0 0;font-size:13px;color:#5e6e61}
+.ndp-module-heading button{flex:0 0 auto;min-height:42px;padding:9px 13px;border:1px solid #285b3c;border-radius:10px;background:#285b3c;color:#fff;font:inherit;font-weight:800}
+@media(max-width:600px){.ndp-module-heading{align-items:flex-start;flex-wrap:wrap;padding:11px}.ndp-module-heading button{width:100%}}
