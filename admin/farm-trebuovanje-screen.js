@@ -15,6 +15,7 @@ export async function mountFarmTrebuovanjeScreen({root,core,tourId,onBack,onOpen
  root.innerHTML='<section class="nd-proc-live"><header class="ndp-module-heading"><div><small>АКТИВНА ТУРА · '+esc(check.data.naziv||('#'+tourId))+'</small><h1>НАРУЧЕНО И ТРЕБОВАЊЕ</h1><p>Преглед наручених количина и припрема расподеле газдинствима.</p></div><button type="button" data-trebuovanje-back>← Оператива</button></header><div class="ndp-empty">Учитавам наручене ставке и требовање…</div></section>';
  const back=root.querySelector('[data-trebuovanje-back]');
  back?.addEventListener('click',()=>onBack?.(),{once:true});
- const mount=await mountProcurementProductsModule({root,core,tourId,initialStage:'request',onBack,onOpenViberEvidence,onOpenConfirmation});
+ const engineRoot=root.querySelector('[data-trebuovanje-engine]');
+ const mount=await mountProcurementProductsModule({root:engineRoot,core,tourId,initialStage:'request',onBack,onOpenViberEvidence,onOpenConfirmation});
  return {destroy(){mount?.destroy?.();root.replaceChildren()},refresh(){return mount?.refresh?.()}};
 }
