@@ -5168,3 +5168,17 @@ body.nd-workspace{background:var(--nd-bg);color:var(--nd-ink);font-family:"DM Sa
 .nd-viber-send-resend{min-height:44px;padding:9px 12px;border:1px solid #7360F2;border-radius:10px;background:#F5F2FF;color:#5B45D6;font-weight:900;cursor:pointer}
 .nd-viber-send-resend:active{background:#7360F2;color:#fff}
 @media(max-width:600px){.nd-viber-send-farm-actions,.nd-viber-send-resend{width:100%}}
+
+/* МОДУЛ 2 — ПРЕГЛЕД КУПАЦА КЛИКОМ НА БРОЈ ПАКОВАЊА · 5.4.87 */
+.nd-workspace .ndp-fc-choice-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:stretch;min-width:0}
+.nd-workspace .ndp-fc-choice-main{min-width:0;min-height:48px;padding:7px 10px;border-radius:9px}
+.nd-workspace .ndp-fc-customers-trigger{display:grid;align-content:center;justify-items:center;min-width:68px;min-height:48px;padding:5px 8px;border:1px solid #dce5dc;border-radius:9px;background:#fff;color:#285b3c;cursor:pointer}
+.nd-workspace .ndp-fc-customers-trigger strong{font-size:16px;font-weight:900}
+.nd-workspace .ndp-fc-customers-trigger small{font-size:9px;font-weight:850}
+.nd-workspace .ndp-fc-customer-head{display:grid;gap:3px;padding:8px 10px;background:#eaf0ea;border-radius:8px}
+.nd-workspace .ndp-fc-customer-head small{font-size:10px;color:#657568;font-weight:850}
+.nd-workspace .ndp-fc-customer-list{display:grid;gap:5px}
+.nd-workspace .ndp-fc-customer-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid #dce5dc;border-radius:9px;background:#fff}
+.nd-workspace .ndp-fc-customer-row b{font-size:13px;overflow-wrap:anywhere}
+.nd-workspace .ndp-fc-customer-row strong{white-space:nowrap;color:#285b3c;font-size:15px}
+.nd-workspace .ndp-fc-customer-row strong small{font-size:10px}
