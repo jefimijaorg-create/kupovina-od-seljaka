@@ -39,7 +39,8 @@ export async function mountFarmProcessingHub({root,core,tourId,onExit,onOpenTreb
    unknown:offerRows.filter(x=>x.available_quantity===null),
    inventory:offerRows
   };
-  const confirmed=rows.filter(x=>num(x.potvrdjeno_pakovanja)>0);\n  return {items:enriched,rows,issues,offers:offerRows,confirmed};
+  const confirmed=rows.filter(x=>num(x.potvrdjeno_pakovanja)>0);
+  return {items:enriched,rows,issues,offers:offerRows,confirmed};
  }
  function button(action,label,disabled=false,productId=null,variantId=null,itemId=null){return '<button type="button" class="nd-fph-action" data-fph-action="'+action+'"'+(productId?' data-fph-product="'+esc(productId)+'"':'')+(variantId?' data-fph-variant="'+esc(variantId)+'"':'')+(itemId?' data-fph-item="'+esc(itemId)+'"':'')+(disabled?' disabled':'')+'>'+label+' →</button>'}
  function render(data){
