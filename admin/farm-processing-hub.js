@@ -1,4 +1,4 @@
-/* NARUVI OS — Оперативни центар активне туре · v1.2.0 */
+/* NARUVI OS — Оперативни центар активне туре · v1.2.1 */
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=value=>Number.isFinite(Number(value))?Number(value):0;
 const ok=(result,label)=>{if(result.error)throw new Error(label+': '+result.error.message);return result.data||[]};
@@ -55,7 +55,7 @@ export async function mountFarmProcessingHub({root,core,tourId,onExit,onOpenTreb
    ['free','РАСПОДЕЛА НИЈЕ ПОТПУНА',i.unallocated.length,'Паковања још нису распоређена','trebuovanje','Настави расподелу',i.unallocated]
   ];
   let level={group:null,order:null};
-  const head='<header class="nd-fph-head"><div><small>ОПЕРАТИВНИ ЦЕНТАР · ТУРА #'+esc(tour.id)+'</small><h1>'+esc(tour.naziv||'Активна тура')+'</h1><p>'+esc(tour.datum||'Датум није наведен')+' · У ОБРАДИ · '+data.items.length+' ставки</p></div><button type="button" data-fph-exit>← Све туре</button></header>';
+  const head='';
   const bind=()=>{root.querySelector('[data-fph-exit]')?.addEventListener('click',()=>onExit?.());root.querySelector('[data-fph-refresh]')?.addEventListener('click',()=>refresh());root.querySelectorAll('[data-fph-action]').forEach(b=>b.addEventListener('click',()=>{const actions={trebuovanje:onOpenTrebuovanje,confirmation:onOpenConfirmation,pickup:onOpenPickup,orders:onOpenOrders,viber:onOpenViber,delivery:onOpenDelivery,report:onOpenReport,history:onOpenHistory};actions[b.dataset.fphAction]?.(b.dataset.fphProduct||null,b.dataset.fphVariant||null,b.dataset.fphItem||null)}));};
   const draw=()=>{
    let content='';
@@ -72,7 +72,7 @@ export async function mountFarmProcessingHub({root,core,tourId,onExit,onOpenTreb
      content='<section class="nd-fph-mobile-level">'+back+'<header class="nd-fph-mobile-level-head"><small>'+g[1]+'</small><h2>Поруџбина #'+esc(level.order)+'</h2><p>'+rows.length+' ставки</p></header><div class="nd-fph-mobile-items">'+rows.map(x=>'<article class="nd-fph-mobile-item"><div><strong>Ставка #'+esc(x.id)+'</strong><small>Производ #'+esc(x.product_id||'—')+' · варијанта #'+esc(x.variant_id||'—')+' · '+esc(x.packages??'—')+' пак.</small></div>'+button(g[4],'Отвори операцију',false,x.product_id,x.variant_id,x.id)+'</article>').join('')+'</div></section>';
     }
    }
-   root.innerHTML='<section class="nd-farm-processing-hub nd-fph-diagnostics">'+head+'<div class="nd-fph-mobile-summary"><strong>Тура #'+esc(tour.id)+'</strong><span>'+data.items.length+' ставки · проблеми учитани из базе</span></div>'+content+'<p class="nd-fph-footnote">Дијагностика не мења податке. Исправка се врши у постојећем модулу.</p></section>';
+   root.innerHTML='<section class="nd-farm-processing-hub nd-fph-diagnostics">'+content+'<p class="nd-fph-footnote">Дијагностика не мења податке. Исправка се врши у постојећем модулу.</p></section>';
    bind();
    root.querySelectorAll('[data-fph-group]').forEach(b=>b.addEventListener('click',()=>{level.group=Number(b.dataset.fphGroup);level.order=null;draw()}));
    root.querySelector('[data-fph-back]')?.addEventListener('click',()=>{if(level.order!==null)level.order=null;else level.group=null;draw()});
