@@ -8,7 +8,7 @@
 
 /* ОСНОВА И СВЕТЛА ПАЛЕТА */
 :root{
-  --nd-css-version:"5.4.61";
+  --nd-css-version:"5.4.62";
   --nd-bg:#F3F5F2;
   --nd-card:#FFFFFF;
   --nd-green:#285B3C;
@@ -4423,3 +4423,13 @@ body.nd-workspace select:focus-visible{
 .nd-workspace .ndp-confirm-only-filter select{flex:1;min-width:0;min-height:42px}
 .nd-workspace .ndp-confirm-only-list{display:flex;min-width:0;flex-direction:column;gap:8px}
 .nd-workspace .ndp-confirm-only-list .ndp-confirm-card{margin:0;padding:11px;gap:9px;box-shadow:none}
+
+/* ГРУПИСАЊЕ ОДГОВОРА ПО ГАЗДИНСТВУ, ПРОИЗВОДУ И АМБАЛАЖИ */
+.nd-workspace .ndp-confirm-product-group{display:flex;min-width:0;flex-direction:column;gap:7px;margin:0 0 12px}
+.nd-workspace .ndp-confirm-product-head{display:flex;min-width:0;flex-direction:column;gap:2px;padding:7px 10px;border-left:3px solid #285B3C;background:#F3F5F2;border-radius:6px}
+.nd-workspace .ndp-confirm-product-head b{color:var(--nd-ink);font-size:13px;font-weight:850}
+.nd-workspace .ndp-confirm-product-head span{color:var(--nd-muted);font-size:12px}
+.nd-workspace .ndp-confirm-package-list{display:flex;min-width:0;flex-direction:column;gap:7px;padding-left:8px}
+.nd-workspace .ndp-confirm-package-list .ndp-confirm-card{margin:0;padding:9px;gap:7px;box-shadow:none}
+.nd-workspace .ndp-confirm-package-list .ndp-confirm-card-head{align-items:center}
+.nd-workspace .ndp-confirm-package-list .ndp-confirm-card-head>b{font-size:13px;font-weight:850;color:var(--nd-ink)}
