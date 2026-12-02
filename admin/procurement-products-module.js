@@ -161,7 +161,6 @@ export async function mountProcurementProductsModule({root,core,tourId,onBack,on
 
   if(stage===2){
    if(farmFilter==='all'){
-    const allocationGroups=demandGroups().filter(g=>sums(g).free>0);
     root.querySelector('.nd-proc-live').innerHTML='<section class="ndp-farm-first"><header><div><small>НАРУЧЕНО И ТРЕБОВАЊЕ</small><h2>Пронађи газдинство</h2><p>Унеси назив. Приказују се само газдинства са слободном количином за ову туру.</p></div></header><label class="ndp-farm-first-search-label">Газдинство<input type="search" data-trebuovanje-farm-search autocomplete="off" inputmode="search" placeholder="Куцај назив газдинства…" aria-label="Претрага газдинства за требовање"></label><div class="ndp-farm-first-list" data-trebuovanje-farm-results><div class="ndp-farm-search-hint">Почни да куцаш назив газдинства.</div></div></section>';
     return;
    }
