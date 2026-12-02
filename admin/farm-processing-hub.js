@@ -1,4 +1,4 @@
-/* NARUVI OS — Оперативни центар активне туре · v1.2.2 */
+/* NARUVI OS — Оперативни центар активне туре · v1.2.3 */
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=value=>Number.isFinite(Number(value))?Number(value):0;
 const ok=(result,label)=>{if(result.error)throw new Error(label+': '+result.error.message);return result.data||[]};
@@ -45,14 +45,14 @@ export async function mountFarmProcessingHub({root,core,tourId,onExit,onOpenTreb
  function render(data){
   if(disposed)return;diagnostics=data;
   const i=data.issues,integrity=[...new Map(i.packaging.concat(i.over).map(x=>[String(x.id),x])).values()],groups=[
-   ['integrity','ПОДАЦИ ЗА ИСПРАВКУ',integrity.length,'Амбалажа, варијанта или збир додела','trebuovanje','Исправи податке',integrity],
-   ['farm','СТАВКЕ БЕЗ ГАЗДИНСТВА',i.farms.length,'Није додељено газдинство','trebuovanje','Додели газдинство',i.farms],
-   ['draft','ТРЕБОВАЊЕ ЗА СЛАЊЕ',i.draft.length,'Захтев није евидентиран као послат','trebuovanje','Отвори требовање',i.draft.map(r=>data.items.find(x=>String(x.product_id)===String(r.product_id)&&String(x.variant_id)===String(r.variant_id))).filter(Boolean)],
-   ['confirm','ЧЕКА ПОТВРДУ',i.waiting.length,'Послато газдинствима, без потпуне потврде','confirmation','Потврди робу',i.waiting.map(r=>data.items.find(x=>String(x.product_id)===String(r.product_id)&&String(x.variant_id)===String(r.variant_id))).filter(Boolean)],
-   ['pickup','ЧЕКА ПРЕУЗИМАЊЕ',i.pickup.length,'Потврђено, али није преузето','pickup','Евидентирај преузимање',i.pickup.map(r=>data.items.find(x=>String(x.product_id)===String(r.product_id)&&String(x.variant_id)===String(r.variant_id))).filter(Boolean)],
-   ['picked','ПРЕУЗЕТО',i.picked.length,'Ставке са евидентираним преузимањем','pickup','Преглед преузимања',i.picked.map(r=>data.items.find(x=>String(x.product_id)===String(r.product_id)&&String(x.variant_id)===String(r.variant_id))).filter(Boolean)],
-   ['stock','НЕПОЗНАТА ЗАЛИХА',i.unknown.length,'Активна понуда има залиху NULL','trebuovanje','Провери залиху',i.unknown.map(o=>data.items.find(x=>String(x.product_id)===String(o.product_id)&&String(x.variant_id)===String(o.variant_id))).filter(Boolean)],
-   ['free','РАСПОДЕЛА НИЈЕ ПОТПУНА',i.unallocated.length,'Паковања још нису распоређена','trebuovanje','Настави расподелу',i.unallocated]
+   ['integrity','СТАВКЕ КОЈЕ ТРЕБА ИСПРАВИТИ',integrity.length,'Недостаје амбалажа или варијанта, или количине нису усклађене','trebuovanje','Отвори: Требовање',integrity],
+   ['farm','СТАВКЕ БЕЗ ИЗАБРАНОГ ГАЗДИНСТВА',i.farms.length,'Овим ставкама треба доделити газдинство','trebuovanje','Отвори: Додела газдинства',i.farms],
+   ['draft','ТРЕБОВАЊА КОЈА НИСУ ПОСЛАТА',i.draft.length,'Захтев још није послат газдинству','trebuovanje','Отвори: Требовање',i.draft.map(r=>data.items.find(x=>String(x.product_id)===String(r.product_id)&&String(x.variant_id)===String(r.variant_id))).filter(Boolean)],
+   ['confirm','ЧЕКА СЕ ОДГОВОР ГАЗДИНСТВА',i.waiting.length,'Газдинство још није потврдило сва паковања','confirmation','Отвори: Потврда робе',i.waiting.map(r=>data.items.find(x=>String(x.product_id)===String(r.product_id)&&String(x.variant_id)===String(r.variant_id))).filter(Boolean)],
+   ['pickup','ПОТВРЂЕНО — ЧЕКА ПРЕУЗИМАЊЕ',i.pickup.length,'Роба је потврђена, али преузимање није евидентирано','pickup','Отвори: Преузимање',i.pickup.map(r=>data.items.find(x=>String(x.product_id)===String(r.product_id)&&String(x.variant_id)===String(r.variant_id))).filter(Boolean)],
+   ['picked','РОБА КОЈА ЈЕ ПРЕУЗЕТА',i.picked.length,'Преузимање је већ евидентирано','pickup','Отвори: Преглед преузимања',i.picked.map(r=>data.items.find(x=>String(x.product_id)===String(r.product_id)&&String(x.variant_id)===String(r.variant_id))).filter(Boolean)],
+   ['stock','ПОНУДА БЕЗ УПИСАНЕ ЗАЛИХЕ',i.unknown.length,'У понуди није уписана количина на залихи','trebuovanje','Отвори: Провера залихе',i.unknown.map(o=>data.items.find(x=>String(x.product_id)===String(o.product_id)&&String(x.variant_id)===String(o.variant_id))).filter(Boolean)],
+   ['free','ПАКОВАЊА КОЈА НИСУ ДОДЕЉЕНА',i.unallocated.length,'Ова паковања још нису додељена газдинствима','trebuovanje','Отвори: Расподела',i.unallocated]
   ];
   let level={group:null,order:null};
   const head='';
@@ -69,7 +69,7 @@ export async function mountFarmProcessingHub({root,core,tourId,onExit,onOpenTreb
      content='<section class="nd-fph-mobile-level">'+back+'<header class="nd-fph-mobile-level-head"><small>ГРУПА ПРОБЛЕМА</small><h2>'+g[1]+'</h2><p>'+g[2]+' записа · '+g[3]+'</p></header><div class="nd-fph-mobile-records">'+(orders.size?[...orders].map(([id,rows])=>'<button type="button" class="nd-fph-mobile-order" data-fph-order="'+esc(id)+'"><span><strong>Поруџбина #'+esc(id)+'</strong><small>'+rows.length+' ставки за преглед</small></span><b>›</b></button>').join(''):'<div class="nd-fph-mobile-empty">Нема записа у овој групи.</div>')+'</div></section>';
     }else{
      const rows=orders.get(level.order)||[];
-     content='<section class="nd-fph-mobile-level">'+back+'<header class="nd-fph-mobile-level-head"><small>'+g[1]+'</small><h2>Поруџбина #'+esc(level.order)+'</h2><p>'+rows.length+' ставки</p></header><div class="nd-fph-mobile-items">'+rows.map(x=>'<article class="nd-fph-mobile-item"><div><strong>Ставка #'+esc(x.id)+'</strong><small>'+esc(x.proizvod||x.product?.name||'Назив производа није доступан')+' · '+esc(x.variant_name||x.v?.name||x.v?.size_label||'Варијанта није изабрана')+' · '+esc(x.packages??'—')+' пак.</small></div>'+button(g[4],'Отвори операцију',false,x.product_id,x.variant_id,x.id)+'</article>').join('')+'</div></section>';
+     content='<section class="nd-fph-mobile-level">'+back+'<header class="nd-fph-mobile-level-head"><small>'+g[1]+'</small><h2>Поруџбина #'+esc(level.order)+'</h2><p>'+rows.length+' ставки</p></header><div class="nd-fph-mobile-items">'+rows.map(x=>'<article class="nd-fph-mobile-item"><div><strong>Ставка #'+esc(x.id)+'</strong><small>'+esc(x.proizvod||x.product?.name||'Назив производа није доступан')+' · '+esc(x.variant_name||x.v?.name||x.v?.size_label||'Варијанта није изабрана')+' · '+esc(x.packages??'—')+' пак.</small></div>'+button(g[4],g[5],false,x.product_id,x.variant_id,x.id)+'</article>').join('')+'</div></section>';
     }
    }
    root.innerHTML='<section class="nd-farm-processing-hub nd-fph-diagnostics">'+content+'<p class="nd-fph-footnote">Дијагностика не мења податке. Исправка се врши у постојећем модулу.</p></section>';
