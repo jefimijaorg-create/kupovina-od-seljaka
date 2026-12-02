@@ -4,7 +4,7 @@
 */
 import { mountFarmTrebuovanjeScreen } from './farm-trebuovanje-screen.js?v=1.2.2';
 import { mountViberSendingModule } from './viber-sending-module.js?v=1.0.3';
-import { mountFarmConfirmationScreen } from './farm-confirmation-screen.js';
+import { mountFarmConfirmationScreen } from './farm-confirmation-screen.js?v=1.1.3';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
