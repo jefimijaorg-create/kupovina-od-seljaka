@@ -1,4 +1,4 @@
-/* ADMIN Nabavka · Version: 1.6.07 · Confirmation screen delegated to standalone module */
+/* ADMIN Nabavka · Version: 1.6.08 · Confirmation screen delegated to standalone module */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const q=x=>Math.max(0,Number(x)||0),fmt=x=>q(x).toLocaleString('sr-RS',{maximumFractionDigits:2});
 export async function mountProcurementProductsModule({root,core,tourId,onBack,onOpenViberEvidence,onOpenConfirmation,initialStage='overview',initialProductId=null}){
@@ -62,7 +62,7 @@ export async function mountProcurementProductsModule({root,core,tourId,onBack,on
  /* МОДУЛ НАБАВКА — стилови су централизовани у admin.css. */
 
  let expanded=new Set(),opened=new Map(),inputs=new Map(),events=new AbortController(),selectedKey=null,mobilePanelOpen=false,sheetMode='pack',farmSheetActive=false,focusedAllocationKey=null;
- confirmationModule.bindFarmConfirmationModule({root,signal:events.signal,onFilterChange(value){farmFilter=value||'all';selectedKey=null;mobilePanelOpen=false;farmSheetActive=false;if(farmFilter!=='all')farmCartGroups().forEach(g=>{const k=farmCartKey(g);if(!farmCart.has(k))farmCart.set(k,farmCartMax(g))});render();},onAction:handleConfirmationAction});
+ confirmationModule.bindFarmConfirmationModule({root,signal:events.signal,onFilterChange(value){farmFilter=value||'all';selectedKey=null;mobilePanelOpen=false;farmSheetActive=false;/* Количина се не попуњава аутоматски максимумом; корисник је уноси ручно. */render();},onAction:handleConfirmationAction});
 
  const tileCounts=()=>{let gs=groups(items,a=>a.package_count??a.broj_pakovanja??a.kolicina),freeGroups=gs.map(g=>{const all=allGroupRows(g),pickedTotal=all.reduce((n,a)=>n+picked(a),0),openNeed=Math.max(0,deliveryNeed(g)-pickedTotal),assigned=all.reduce((n,a)=>n+assignedRemaining(a),0);return {...g,total:Math.max(0,openNeed-assigned)}}),pendingGroups=groups(rows,a=>waitingFarm(a)),pickupGroups=groups(rows,a=>toPick(a)),shortGroups=gs.map(g=>({...g,total:Math.max(0,deliveryNeed(g)-allGroupRows(g).reduce((n,a)=>n+picked(a),0))}));return {free:freeGroups.reduce((s,g)=>s+g.total,0),freeMeasure:measureSummary(freeGroups),pending:pendingGroups.reduce((s,g)=>s+g.total,0),pendingMeasure:measureSummary(pendingGroups),pickup:pickupGroups.reduce((s,g)=>s+g.total,0),pickupMeasure:measureSummary(pickupGroups),short:shortGroups.reduce((s,g)=>s+g.total,0),shortMeasure:measureSummary(shortGroups)}};
  function actionFor(g){
