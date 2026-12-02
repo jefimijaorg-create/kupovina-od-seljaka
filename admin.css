@@ -5151,3 +5151,13 @@ body.nd-workspace{background:var(--nd-bg);color:var(--nd-ink);font-family:"DM Sa
 @media(max-width:600px){
  .ndp-fc-group-head .ndp-fc-resend{margin-left:0;width:100%;min-height:40px}
 }
+
+/* МОДУЛ 2 — ЈЕДНО ГАЗДИНСТВО, КОМПАКТАН ПРЕГЛЕД ПРОИЗВОДА · 5.4.84 */
+.nd-workspace .ndp-fc-farm-products{display:grid;gap:5px;padding-left:5px}
+.nd-workspace .ndp-fc-product-group{display:grid;gap:3px;min-width:0}
+.nd-workspace .ndp-fc-product-title{padding:3px 8px;color:#344238;font-size:12px;font-weight:850}
+.nd-workspace .ndp-fc-product-group .ndp-fc-choice{min-height:46px;padding:6px 9px;border-radius:8px}
+.nd-workspace .ndp-fc-product-group .ndp-fc-choice-copy{gap:1px}
+.nd-workspace .ndp-fc-product-group .ndp-fc-choice-copy b{font-size:12px}
+.nd-workspace .ndp-fc-product-group .ndp-fc-choice-copy small{font-size:10px}
+.nd-workspace .ndp-fc-product-group .ndp-fc-choice-count strong{font-size:16px}
