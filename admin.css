@@ -5161,3 +5161,10 @@ body.nd-workspace{background:var(--nd-bg);color:var(--nd-ink);font-family:"DM Sa
 .nd-workspace .ndp-fc-product-group .ndp-fc-choice-copy b{font-size:12px}
 .nd-workspace .ndp-fc-product-group .ndp-fc-choice-copy small{font-size:10px}
 .nd-workspace .ndp-fc-product-group .ndp-fc-choice-count strong{font-size:16px}
+
+
+/* МОДУЛ 1 — ПОНОВНО СЛАЊЕ ИСТОГ VIBER ТРЕБОВАЊА */
+.nd-viber-send-farm-actions{display:grid;gap:7px;min-width:0}
+.nd-viber-send-resend{min-height:44px;padding:9px 12px;border:1px solid #7360F2;border-radius:10px;background:#F5F2FF;color:#5B45D6;font-weight:900;cursor:pointer}
+.nd-viber-send-resend:active{background:#7360F2;color:#fff}
+@media(max-width:600px){.nd-viber-send-farm-actions,.nd-viber-send-resend{width:100%}}
