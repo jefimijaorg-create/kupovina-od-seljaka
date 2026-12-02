@@ -135,7 +135,7 @@ async function openActiveTourBlankModule(moduleNumber,updateUrl=true){
  if(tourPanel){try{tourPanel.destroy()}catch(error){console.warn('[ADMIN Workspace] zatvaranje prethodnog modula:',error)}finally{tourPanel=null}}
  const root=$('tourOperationsRoot');root.hidden=false;root.innerHTML='<div class="nd-loading">Отварам празан модул '+moduleNumber+'…</div>';
  try{
-  const mod=await import('/admin/active-tour-module-'+moduleNumber+'.js?v=1.2.4');
+  const mod=await import('/admin/active-tour-module-'+moduleNumber+'.js?v=1.2.5');
   if(activeTourId!==selectedTourId||activeTourSection!==section)return;
   const mount=mod['mountActiveTourModule'+moduleNumber];
   if(typeof mount!=='function')throw Error('Самостални модул није доступан.');
