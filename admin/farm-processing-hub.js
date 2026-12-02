@@ -44,8 +44,8 @@ export async function mountFarmProcessingHub({root,core,tourId,onExit,onOpenTreb
  function button(action,label,disabled=false,productId=null,variantId=null,itemId=null){return '<button type="button" class="nd-fph-action" data-fph-action="'+action+'"'+(productId?' data-fph-product="'+esc(productId)+'"':'')+(variantId?' data-fph-variant="'+esc(variantId)+'"':'')+(itemId?' data-fph-item="'+esc(itemId)+'"':'')+(disabled?' disabled':'')+'>'+label+' →</button>'}
  function render(data){
   if(disposed)return;diagnostics=data;
-  const i=data.issues,groups=[
-   ['integrity','ПОДАЦИ ЗА ИСПРАВКУ',i.packaging.length+i.over.length,'Амбалажа, варијанта или збир додела','trebuovanje','Исправи податке',i.packaging.concat(i.over)],
+  const i=data.issues,integrity=[...new Map(i.packaging.concat(i.over).map(x=>[String(x.id),x])).values()],groups=[
+   ['integrity','ПОДАЦИ ЗА ИСПРАВКУ',integrity.length,'Амбалажа, варијанта или збир додела','trebuovanje','Исправи податке',integrity],
    ['farm','СТАВКЕ БЕЗ ГАЗДИНСТВА',i.farms.length,'Није додељено газдинство','trebuovanje','Додели газдинство',i.farms],
    ['draft','ТРЕБОВАЊЕ ЗА СЛАЊЕ',i.draft.length,'Захтев није евидентиран као послат','trebuovanje','Отвори требовање',i.draft.map(r=>data.items.find(x=>String(x.product_id)===String(r.product_id)&&String(x.variant_id)===String(r.variant_id))).filter(Boolean)],
    ['confirm','ЧЕКА ПОТВРДУ',i.waiting.length,'Послато газдинствима, без потпуне потврде','confirmation','Потврди робу',i.waiting.map(r=>data.items.find(x=>String(x.product_id)===String(r.product_id)&&String(x.variant_id)===String(r.variant_id))).filter(Boolean)],
@@ -69,7 +69,7 @@ export async function mountFarmProcessingHub({root,core,tourId,onExit,onOpenTreb
      content='<section class="nd-fph-mobile-level">'+back+'<header class="nd-fph-mobile-level-head"><small>ГРУПА ПРОБЛЕМА</small><h2>'+g[1]+'</h2><p>'+g[2]+' записа · '+g[3]+'</p>+'</header><div class="nd-fph-mobile-records">'+(orders.size?[...orders].map(([id,rows])=>'<button type="button" class="nd-fph-mobile-order" data-fph-order="'+esc(id)+'"><span><strong>Поруџбина #'+esc(id)+'</strong><small>'+rows.length+' ставки за преглед</small></span><b>›</b></button>').join(''):'<div class="nd-fph-mobile-empty">Нема записа у овој групи.</div>')+'</div></section>';
     }else{
      const rows=orders.get(level.order)||[];
-     content='<section class="nd-fph-mobile-level">'+back+'<header class="nd-fph-mobile-level-head"><small>'+g[1]+'</small><h2>Поруџбина #'+esc(level.order)+'</h2><p>'+rows.length+' ставки</p></header><div class="nd-fph-mobile-items">'+rows.map(x=>'<article class="nd-fph-mobile-item"><div><strong>Ставка #'+esc(x.id)+'</strong><small>'+esc(x.proizvod||'Производ')+' · '+esc(x.package_count??x.broj_pakovanja??'—')+' пак.</small></div>'+button(g[4],'Отвори операцију',false,x.product_id,x.variant_id,x.id)+'</article>').join('')+'</div></section>';
+     content='<section class="nd-fph-mobile-level">'+back+'<header class="nd-fph-mobile-level-head"><small>'+g[1]+'</small><h2>Поруџбина #'+esc(level.order)+'</h2><p>'+rows.length+' ставки</p></header><div class="nd-fph-mobile-items">'+rows.map(x=>'<article class="nd-fph-mobile-item"><div><strong>Ставка #'+esc(x.id)+'</strong><small>Производ #'+esc(x.product_id||'—')+' · варијанта #'+esc(x.variant_id||'—')+' · '+esc(x.packages??'—')+' пак.</small></div>'+button(g[4],'Отвори операцију',false,x.product_id,x.variant_id,x.id)+'</article>').join('')+'</div></section>';
     }
    }
    root.innerHTML='<section class="nd-farm-processing-hub nd-fph-diagnostics">'+head+'<div class="nd-fph-mobile-summary"><strong>Тура #'+esc(tour.id)+'</strong><span>'+data.items.length+' ставки · проблеми учитани из базе</span></div>'+content+'<p class="nd-fph-footnote">Дијагностика не мења податке. Исправка се врши у постојећем модулу.</p></section>';
