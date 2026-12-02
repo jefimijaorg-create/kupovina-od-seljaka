@@ -5126,3 +5126,11 @@ body.nd-workspace{background:var(--nd-bg);color:var(--nd-ink);font-family:"DM Sa
 .nd-viber-send-farm-toggle[aria-expanded=true] .nd-viber-send-farm-arrow{transform:rotate(90deg)}
 .nd-viber-send-farm .nd-viber-send-lines[hidden]{display:none}
 @media(max-width:680px){.nd-viber-send-module{padding:8px}.nd-viber-send-farm-toggle{min-height:52px}.nd-viber-send-farm-toggle>div strong{font-size:14px}}
+
+
+/* МОДУЛ 1 — ЈАСНО ДОСТУПНА РАДЊА ЕВИДЕНЦИЈЕ VIBER-А */
+.nd-viber-send-farm>header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+.nd-viber-send-confirm{min-height:46px;padding:10px 14px;border:1px solid #285B3C;border-radius:10px;background:#285B3C;color:#fff;font-weight:900;white-space:normal;cursor:pointer}
+.nd-viber-send-confirm:disabled{opacity:.65;cursor:wait}
+.nd-viber-send-farm-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:8px 0;border:0;background:transparent;text-align:left;cursor:pointer}
+@media(max-width:600px){.nd-viber-send-farm>header{grid-template-columns:minmax(0,1fr)}.nd-viber-send-confirm{width:100%;min-height:48px}}
