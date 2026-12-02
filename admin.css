@@ -5108,3 +5108,10 @@ body.nd-workspace{background:var(--nd-bg);color:var(--nd-ink);font-family:"DM Sa
  .nd-workspace .nd-tour-entry-card .nd-tour-item{min-height:50px}
  .nd-workspace .nd-tour-start-processing{min-height:44px}
 }
+
+/* ОТВОРЕНА ТУРА — ИСТАКНУТИ ПРИЈЕМ И БРОЈАЧ ДО СРЕДЕ 21:00 */
+.nd-workspace .nd-tour-closing-countdown{display:grid;gap:3px;padding:10px 12px;border:1px solid #d4e4d6;border-radius:9px;background:#f2f8f2;color:#285B3C}
+.nd-workspace .nd-tour-current-open{font-size:10px;font-weight:900;letter-spacing:.035em}
+.nd-workspace .nd-tour-countdown-label{font-size:12px;font-weight:700;color:#536657}
+.nd-workspace .nd-tour-closing-countdown strong{font-variant-numeric:tabular-nums;font-size:clamp(20px,4vw,27px);line-height:1.15;letter-spacing:.02em}
+@media(max-width:600px){.nd-workspace .nd-tour-closing-countdown{padding:9px 10px}.nd-workspace .nd-tour-closing-countdown strong{font-size:23px}}
