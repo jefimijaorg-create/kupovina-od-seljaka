@@ -1,6 +1,6 @@
 /* =========================================================
    НАРУЧИ ДОМАЋЕ ADMIN — НОВИ ВИЗУЕЛНИ СИСТЕМ
- * Version: 5.4.68
+ * Version: 5.4.75
    Верзија: 5.4.63
    Обим: Улаз у туре + приказ поруџбина унутар туре
    Пословна логика, HTML и Supabase остају непромењени.
@@ -8,7 +8,7 @@
 
 /* ОСНОВА И СВЕТЛА ПАЛЕТА */
 :root{
-  --nd-css-version:"5.4.67";
+  --nd-css-version:"5.4.75";
   --nd-bg:#F3F5F2;
   --nd-card:#FFFFFF;
   --nd-green:#285B3C;
@@ -4958,3 +4958,89 @@ body.nd-workspace{background:var(--nd-bg);color:var(--nd-ink);font-family:"DM Sa
 /* ПРАЗНИ САМОСТАЛНИ МОДУЛИ АКТИВНЕ ТУРЕ — РАДНА ОСНОВА */
 .nd-workspace .nd-atm1-empty{min-height:calc(100dvh - 190px)}
 .nd-workspace .nd-atm1-empty-body{min-height:36px;border:0;background:transparent}
+
+
+/* =========================================================
+   МОДУЛ 1 — ТРЕБОВАЊЕ, VIBER И ПОТВРДА · v1.1.0
+   Самостални каскадни мобилни екран; доменски стилови остају у постојећем admin.css.
+   ========================================================= */
+.nd-atm1{display:grid;gap:10px;min-width:0;padding:clamp(6px,1.2vw,12px);background:#F3F5F2;color:#344238}
+.nd-atm1-home-head,.nd-atm1-stage-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:#fff;border:1px solid #dce4dc;border-radius:12px}
+.nd-atm1-home-head>div,.nd-atm1-stage-head>div{min-width:0}
+.nd-atm1-home-head small,.nd-atm1-stage-head small{display:block;color:#647166;font-size:10px;font-weight:900;letter-spacing:.04em}
+.nd-atm1-home-head h1,.nd-atm1-stage-head h1{margin:3px 0;font-size:clamp(18px,2vw,23px);line-height:1.2;color:#344238}
+.nd-atm1-home-head p,.nd-atm1-stage-head p{margin:3px 0 0;color:#647166;font-size:13px;line-height:1.35}
+.nd-atm1-home-head>button,.nd-atm1-stage-head>button{flex:0 0 auto;min-height:42px;padding:8px 12px;border:1px solid #cbd6cc;border-radius:9px;background:#fff;color:#285B3C;font-weight:800}
+.nd-atm1-step-list{display:grid;gap:7px}
+.nd-atm1-step{display:grid;grid-template-columns:34px minmax(0,1fr) 20px;align-items:center;gap:10px;width:100%;min-height:70px;padding:10px 12px;text-align:left;background:#fff;border:1px solid #dce4dc;border-radius:11px;color:#344238}
+.nd-atm1-step-number{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#eaf1eb;color:#285B3C;font-size:14px;font-weight:900}
+.nd-atm1-step-copy{display:grid;gap:4px;min-width:0}
+.nd-atm1-step-copy b{font-size:14px;line-height:1.25}
+.nd-atm1-step-copy small{font-size:12px;line-height:1.35;color:#647166}
+.nd-atm1-step-arrow{font-size:24px;font-weight:500;color:#285B3C}
+.nd-atm1-stage-content{display:grid;gap:8px;min-width:0}
+.nd-atm1-loading,.nd-atm1-error{margin:0;padding:12px;background:#fff;border:1px solid #dce4dc;border-radius:10px;color:#647166}
+.nd-atm1-error{color:#7a4b10;background:#fff2e4;border-color:#e8a04a}
+.nd-atm1-error p{overflow-wrap:anywhere}
+.nd-atm1-error button{min-height:42px;padding:8px 12px;border:1px solid #285B3C;border-radius:8px;background:#285B3C;color:#fff;font-weight:800}
+/* Угнеждени модули задржавају своје функције; уклањамо поновљена заглавља и сабијамо приказ. */
+.nd-atm1-stage-content>.nd-proc-live{padding:0;background:transparent}
+.nd-atm1-stage-content .ndp-module-heading,.nd-atm1-stage-content .ndp-compact-module-back{display:none!important}
+.nd-atm1-stage-content .ndp-farm-first,.nd-atm1-stage-content .ndp-farm-assign,.nd-atm1-stage-content .ndp-confirm-only-view{gap:8px;padding:0;background:transparent}
+.nd-atm1-stage-content .ndp-farm-first>header,.nd-atm1-stage-content .ndp-farm-assign>header{padding:10px 12px;background:#fff;border:1px solid #dce4dc;border-radius:10px}
+.nd-atm1-stage-content .ndp-farm-first h2,.nd-atm1-stage-content .ndp-farm-assign h2{margin:2px 0;font-size:17px}
+.nd-atm1-stage-content .ndp-farm-first p,.nd-atm1-stage-content .ndp-farm-assign p{margin:3px 0;font-size:12px;line-height:1.35}
+.nd-atm1-stage-content .ndp-farm-first-search-label{display:grid;gap:5px;margin:0;padding:10px 12px;background:#fff;border:1px solid #dce4dc;border-radius:10px;font-size:12px;font-weight:800}
+.nd-atm1-stage-content .ndp-farm-first-search-label input{min-height:44px;width:100%;font-size:16px}
+.nd-atm1-stage-content .ndp-farm-assign-products{display:grid;gap:6px}
+.nd-atm1-stage-content .ndp-farm-request-card-compact{gap:6px;padding:9px 10px;border-radius:9px}
+.nd-atm1-stage-content .ndp-farm-request-card-compact header{align-items:center;gap:8px}
+.nd-atm1-stage-content .ndp-farm-request-card-compact header b{font-size:14px}
+.nd-atm1-stage-content .ndp-farm-request-card-compact header small{font-size:12px}
+.nd-atm1-stage-content .ndp-farm-request-quantity-compact{gap:8px;padding-top:6px}
+.nd-atm1-stage-content .ndp-farm-request-quantity-compact input{width:86px;min-height:42px;font-size:16px}
+.nd-atm1-stage-content .ndp-farm-assign-footer{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 5px);z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;background:#fff;border:1px solid #dce4dc;border-radius:10px;box-shadow:0 3px 12px rgba(30,55,35,.08)}
+.nd-atm1-stage-content .ndp-farm-cart-submit{min-height:44px;padding:9px 13px;background:#285B3C;border:1px solid #285B3C;border-radius:9px;color:#fff;font-weight:900}
+.nd-atm1-stage-content .ndp-product-card{margin:0 0 7px;border-radius:10px}
+.nd-atm1-stage-content .ndp-product-cardhead{padding:9px 11px}
+.nd-atm1-stage-content .ndp-packline-wrap{margin:0}
+.nd-atm1-stage-content .ndp-packline{min-height:54px;padding:8px 10px}
+.nd-atm1-stage-content .ndp-packdesc b{font-size:13px}
+.nd-atm1-stage-content .ndp-customer-demand{display:grid;gap:2px}
+.nd-atm1-stage-content .ndp-customer-demand small{font-size:9px}
+.nd-atm1-stage-content .ndp-customer-demand strong{font-size:12px}
+.nd-atm1-stage-content .ndp-fc-heading{padding:9px 11px}
+.nd-atm1-stage-content .ndp-fc-heading h2{font-size:17px}
+.nd-atm1-stage-content .ndp-fc-filter{margin:0;padding:8px 10px}
+.nd-atm1-stage-content .ndp-fc-choice{min-height:52px;padding:8px 10px}
+.nd-atm1-stage-content .ndp-fc-detail{gap:7px}
+.nd-atm1-stage-content .ndp-fc-single{gap:7px;padding:9px 10px}
+.nd-atm1-stage-content .ndp-fc-field input{min-height:42px;font-size:16px}
+.nd-atm1-stage-content .ndp-fc-actions button{min-height:44px;color:#fff;background:#285B3C;border-color:#285B3C}
+.nd-atm1-stage-content .nd-viber-send-module{gap:8px;padding:0;background:transparent}
+.nd-atm1-stage-content .nd-viber-send-head{padding:8px 10px}
+.nd-atm1-stage-content .nd-viber-send-head h1{font-size:16px}
+.nd-atm1-stage-content .nd-viber-send-head p{font-size:12px}
+.nd-atm1-stage-content .nd-viber-send-metrics{gap:5px}
+.nd-atm1-stage-content .nd-viber-send-metrics article{gap:2px;padding:7px 8px;border-radius:8px}
+.nd-atm1-stage-content .nd-viber-send-metrics strong{font-size:20px}
+.nd-atm1-stage-content .nd-viber-send-filters{display:flex;gap:6px}
+.nd-atm1-stage-content .nd-viber-send-filters button{min-height:40px;padding:7px 10px}
+.nd-atm1-stage-content .nd-viber-send-list{gap:7px}
+.nd-atm1-stage-content .nd-viber-send-farm{gap:6px;padding:9px;border-radius:9px}
+.nd-atm1-stage-content .nd-viber-send-row{padding:7px 9px}
+.nd-atm1-stage-content .nd-viber-send-row button{min-height:42px}
+@media(max-width:767px){
+ .nd-atm1-home-head,.nd-atm1-stage-head{align-items:flex-start;gap:8px;padding:10px}
+ .nd-atm1-home-head>button,.nd-atm1-stage-head>button{min-height:40px;padding:7px 9px}
+ .nd-atm1-step{min-height:66px;padding:9px}
+ .nd-atm1-stage-content .ndp-farm-assign-footer{align-items:stretch;flex-direction:column}
+ .nd-atm1-stage-content .ndp-farm-cart-submit{width:100%}
+ .nd-atm1-stage-content .nd-viber-send-head{align-items:flex-start;flex-direction:row}
+ .nd-atm1-stage-content .nd-viber-send-head-actions{flex-direction:column}
+ .nd-atm1-stage-content .nd-viber-send-head-actions button{min-height:40px}
+ .nd-atm1-stage-content .nd-viber-send-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .nd-atm1-stage-content .nd-viber-send-row{align-items:center;flex-direction:row}
+ .nd-atm1-stage-content .nd-viber-send-row button{width:auto;min-height:40px}
+}
+@media(min-width:768px){.nd-atm1-step-list{grid-template-columns:repeat(3,minmax(0,1fr))}.nd-atm1-step{align-items:start;min-height:130px}.nd-atm1-step-arrow{align-self:center}}
