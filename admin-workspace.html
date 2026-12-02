@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/admin.css?v=5.4.82">
+<link rel="stylesheet" href="/admin.css?v=5.4.83">
 <!-- Drugi CSS je isključen; svi stilovi se učitavaju iz /admin.css. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/admin/admin.js?v=1.1.0"></script>
@@ -135,7 +135,7 @@ async function openActiveTourBlankModule(moduleNumber,updateUrl=true){
  if(tourPanel){try{tourPanel.destroy()}catch(error){console.warn('[ADMIN Workspace] zatvaranje prethodnog modula:',error)}finally{tourPanel=null}}
  const root=$('tourOperationsRoot');root.hidden=false;root.innerHTML='<div class="nd-loading">Отварам празан модул '+moduleNumber+'…</div>';
  try{
-  const mod=await import('/admin/active-tour-module-'+moduleNumber+'.js?v=1.2.3');
+  const mod=await import('/admin/active-tour-module-'+moduleNumber+'.js?v=1.2.4');
   if(activeTourId!==selectedTourId||activeTourSection!==section)return;
   const mount=mod['mountActiveTourModule'+moduleNumber];
   if(typeof mount!=='function')throw Error('Самостални модул није доступан.');
