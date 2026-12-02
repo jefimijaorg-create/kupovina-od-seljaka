@@ -192,7 +192,7 @@ async function openProcurementPanel(initialProductId=null,initialStage='overview
  }
  root.innerHTML='<div class="nd-loading">Отварам управљање набавком…</div>';
  try{
-  const mod=await import('/admin/procurement-products-module.js?v=1.6.06');
+  const mod=await import('/admin/procurement-products-module.js?v=1.6.08');
   if(activeTourId!==selectedTourId||!['procurement','confirmation','pickup','finish','history'].includes(activeTourSection))return;
   tourPanel=await mod.mountProcurementProductsModule({root,core,tourId:selectedTourId,initialProductId,initialStage,onBack:()=>returnTourSection==='processing-hub'?openFarmProcessingHub():mountTourOperationsView(selectedTourId,returnTourSection),onOpenViberEvidence:()=>openViberSendingModule(),onOpenConfirmation:()=>openProcurementPanel(null,'confirm')});
   const globalHeader=document.querySelector('.nd-workspace .nd-topbar>.nd-ops-head');
