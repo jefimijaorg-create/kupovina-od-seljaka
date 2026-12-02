@@ -5134,3 +5134,12 @@ body.nd-workspace{background:var(--nd-bg);color:var(--nd-ink);font-family:"DM Sa
 .nd-viber-send-confirm:disabled{opacity:.65;cursor:wait}
 .nd-viber-send-farm-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:8px 0;border:0;background:transparent;text-align:left;cursor:pointer}
 @media(max-width:600px){.nd-viber-send-farm>header{grid-template-columns:minmax(0,1fr)}.nd-viber-send-confirm{width:100%;min-height:48px}}
+
+
+/* МОДУЛ 1 — VIBER УЛАЗ СА ДИНАМИЧКИМ БРОЈЕМ И БРЕНД БОЈОМ */
+.nd-atm1 .nd-atm1-step-viber{border:1px solid #7360F2;background:#F5F2FF;color:#382B78}
+.nd-atm1 .nd-atm1-step-viber .nd-atm1-step-number{background:#7360F2;color:#fff}
+.nd-atm1 .nd-atm1-step-viber .nd-atm1-step-copy b{color:#5B45D6}
+.nd-atm1 .nd-atm1-step-viber .nd-atm1-step-arrow{color:#7360F2}
+.nd-atm1 .nd-atm1-viber-count{display:grid;place-items:center;min-width:30px;height:30px;padding:0 8px;border-radius:999px;background:#7360F2;color:#fff;font-size:13px;font-weight:900;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.nd-atm1 .nd-atm1-step-viber{min-height:66px}}
