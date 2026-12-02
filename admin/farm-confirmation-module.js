@@ -1,14 +1,16 @@
-/* NARUVI OS — Самостални приказ и интеракција „ЧЕКА ПОТВРДУ“ · Version 1.0.1 */
-export function renderFarmConfirmationModule({moduleNav,waitingRows,farmFilter,farms,fName,pName,vName,req,conf,rejected,pending,esc,fmt}){
+/* NARUVI OS — Каскадни екран потврде газдинства · Version 1.1.0 */
+export function renderFarmConfirmationModule({moduleNav,waitingRows,selectedId,farmFilter,farms,fName,pName,vName,req,conf,rejected,pending,esc,fmt}){
  const farmOptions=farms.filter(f=>f.is_active!==false).map(f=>'<option value="'+esc(f.id)+'" '+(String(farmFilter)===String(f.id)?'selected':'')+'>'+esc(f.name)+'</option>').join('');
- const grouped=new Map();
- waitingRows.forEach(x=>{const groupKey=String(x.gazdinstvo_id)+'::'+String(x.product_id);if(!grouped.has(groupKey))grouped.set(groupKey,{farm:x.gazdinstvo_id,product:x.product_id,rows:[]});grouped.get(groupKey).rows.push(x)});
- const totalPending=waitingRows.reduce((n,x)=>n+pending(x),0);
- const rowsHtml=[...grouped.values()].map(group=>'<section class="ndp-fc-group"><header class="ndp-fc-group-head"><b>'+esc(fName(group.farm))+'</b><span>'+esc(pName(group.product))+'</span></header><div class="ndp-fc-rows">'+group.rows.map(x=>{
-  const left=pending(x),initialConfirmed=(conf(x)===0&&rejected(x)===0)?left:0;
-  return '<article class="ndp-fc-row" data-confirm-form="'+x.id+'" data-confirm-pending="'+left+'"><div class="ndp-fc-item"><b>'+esc(vName(x.variant_id))+'</b><small>Послато '+fmt(req(x))+' · Потврђено '+fmt(conf(x))+' · Одбијено '+fmt(rejected(x))+' пак.</small></div><div class="ndp-fc-waiting"><strong>'+fmt(left)+'</strong><small>ЧЕКА · ПАК.</small></div><div class="ndp-fc-field"><label>Потврди<input type="number" min="0" max="'+left+'" step="1" inputmode="numeric" value="'+initialConfirmed+'" data-confirm-input="'+x.id+'"></label></div><div class="ndp-fc-field"><label>Одбиј<input type="number" min="0" max="'+left+'" step="1" inputmode="numeric" value="'+(left-initialConfirmed)+'" data-reject-input="'+x.id+'"></label></div><div class="ndp-fc-actions"><button type="button" class="ndp-btn ndp-fc-save" data-confirm-save="'+x.id+'" '+(left<=0?'disabled':'')+'>САЧУВАЈ ОДГОВОР</button></div></article>';
- }).join('')+'</div></section>').join('');
- return '<section class="ndp-confirm-only-view ndp-fc-module">'+moduleNav+'<header class="ndp-fc-heading"><div><small>ОДГОВОР ГАЗДИНСТВА</small><h2>ЧЕКА ПОТВРДУ</h2></div><strong>'+waitingRows.length+' <small>редова</small><span> · '+fmt(totalPending)+' пак. на чекању</span></strong></header><label class="ndp-fc-filter">Филтер газдинства<select class="ndp-farm-filter" data-farm-filter><option value="all" '+(farmFilter==='all'?'selected':'')+'>Сва газдинства</option>'+farmOptions+'</select></label><div class="ndp-fc-list">'+(rowsHtml||'<div class="ndp-empty">Нема послатих захтева који чекају одговор.</div>')+'</div></section>';
+ const selected=selectedId==null?null:waitingRows.find(x=>String(x.id)===String(selectedId));
+ const totalPending=waitingRows.reduce((n,x)=>n+pending(x),0),groups=new Map();
+ waitingRows.forEach(row=>{const key=String(row.gazdinstvo_id)+'::'+String(row.product_id);if(!groups.has(key))groups.set(key,{farm:row.gazdinstvo_id,product:row.product_id,rows:[]});groups.get(key).rows.push(row)});
+ const cards=[...groups.values()].map(group=>'<section class="ndp-fc-group"><header class="ndp-fc-group-head"><b>'+esc(fName(group.farm))+'</b><span>'+esc(pName(group.product))+'</span></header><div class="ndp-fc-cascade-list">'+group.rows.map(row=>'<button type="button" class="ndp-fc-choice" data-confirm-open="'+esc(row.id)+'"><span class="ndp-fc-choice-copy"><b>'+esc(vName(row.variant_id))+'</b><small>Послато '+fmt(req(row))+' · Потврђено '+fmt(conf(row))+' · Одбијено '+fmt(rejected(row))+'</small></span><span class="ndp-fc-choice-count"><strong>'+fmt(pending(row))+'</strong><small>ЧЕКА · ПАК.</small></span><span class="ndp-fc-choice-arrow">›</span></button>').join('')+'</div></section>').join('');
+ let detail='';
+ if(selected){
+  const left=pending(selected),init=(conf(selected)===0&&rejected(selected)===0)?left:0;
+  detail='<div class="ndp-fc-detail"><button type="button" class="ndp-fc-detail-back" data-confirm-list-back>← Назад на амбалажу</button><article class="ndp-fc-row ndp-fc-single" data-confirm-form="'+esc(selected.id)+'" data-confirm-pending="'+left+'"><div class="ndp-fc-item"><b>'+esc(fName(selected.gazdinstvo_id))+' · '+esc(pName(selected.product_id))+'</b><small>'+esc(vName(selected.variant_id))+' · Послато '+fmt(req(selected))+' пак.</small></div><div class="ndp-fc-waiting"><strong>'+fmt(left)+'</strong><small>ЧЕКА · ПАК.</small></div><div class="ndp-fc-field"><label>Потврди<input type="number" min="0" max="'+left+'" step="1" inputmode="numeric" value="'+init+'" data-confirm-input="'+esc(selected.id)+'"></label></div><div class="ndp-fc-field"><label>Одбиј<input type="number" min="0" max="'+left+'" step="1" inputmode="numeric" value="'+(left-init)+'" data-reject-input="'+esc(selected.id)+'"></label></div><div class="ndp-fc-actions"><button type="button" class="ndp-btn ndp-fc-save" data-confirm-save="'+esc(selected.id)+'" '+(left<=0?'disabled':'')+'>САЧУВАЈ ОДГОВОР</button></div></article></div>';
+ }
+ return '<section class="ndp-confirm-only-view ndp-fc-module">'+moduleNav+'<header class="ndp-fc-heading"><div><small>ОДГОВОР ГАЗДИНСТВА</small><h2>ЧЕКА ПОТВРДУ</h2></div><strong>'+waitingRows.length+' <small>амбалажа</small><span> · '+fmt(totalPending)+' пак. на чекању</span></strong></header><label class="ndp-fc-filter">Филтер газдинства<select class="ndp-farm-filter" data-farm-filter><option value="all" '+(farmFilter==='all'?'selected':'')+'>Сва газдинства</option>'+farmOptions+'</select></label><div class="ndp-fc-list">'+(selected?detail:(cards||'<div class="ndp-empty">Нема послатих захтева који чекају одговор.</div>'))+'</div></section>';
 }
 function syncConfirmationForm(form,changedField=null){
  const confirmed=form.querySelector('[data-confirm-input]'),rejected=form.querySelector('[data-reject-input]'),save=form.querySelector('[data-confirm-save]');
@@ -19,7 +21,8 @@ function syncConfirmationForm(form,changedField=null){
  confirmed.value=String(a);rejected.value=String(b);confirmed.max=String(pending);rejected.max=String(pending);
  if(save)save.disabled=pending<=0||a+b!==pending;
 }
-export function bindFarmConfirmationModule({root,signal,onFilterChange,onAction}){
+export function bindFarmConfirmationModule({root,signal,onFilterChange,onOpen,onListBack,onAction}){
+ root.addEventListener('click',e=>{const open=e.target.closest('[data-confirm-open]');if(open){e.preventDefault();onOpen?.(open.dataset.confirmOpen);return}const back=e.target.closest('[data-confirm-list-back]');if(back){e.preventDefault();onListBack?.();return}},{signal});
  root.querySelectorAll('[data-confirm-form]').forEach(syncConfirmationForm);
  root.addEventListener('change',e=>{const select=e.target.closest('[data-farm-filter]');if(!select)return;e.stopImmediatePropagation();onFilterChange?.(select.value)},{signal});
  root.addEventListener('input',e=>{const field=e.target.closest('[data-confirm-input],[data-reject-input]');if(!field)return;e.stopImmediatePropagation();syncConfirmationForm(field.closest('[data-confirm-form]'),field)},{signal});
