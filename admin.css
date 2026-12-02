@@ -4526,4 +4526,30 @@ body.nd-workspace{background:var(--nd-bg);color:var(--nd-ink);font-family:"DM Sa
 @media(prefers-reduced-motion:reduce){
  .nd-workspace *, .nd-workspace *::before,.nd-workspace *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+/* НАБАВКА — ПРИКАЗ НЕПРОМЕНЉИВЕ ИСТОРИЈЕ ИЗМЕНА · ТАБЛЕТ 768–1024px */
+.nd-proc-live .ndp-history-view{display:grid;gap:10px;min-width:0}
+.nd-proc-live .ndp-history-view>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px}
+.nd-proc-live .ndp-history-view>header>div{min-width:0}
+.nd-proc-live .ndp-history-view>header small{display:block;color:#647166;font-size:10px;font-weight:900;letter-spacing:.05em}
+.nd-proc-live .ndp-history-view>header h2{margin:3px 0;color:#344238;font-size:clamp(18px,2vw,24px);font-weight:900}
+.nd-proc-live .ndp-history-view>header p{margin:3px 0;color:#647166;font-size:12px}
+.nd-proc-live .ndp-history-list{display:grid;gap:8px;min-width:0}
+.nd-proc-live .ndp-history-row{display:grid;gap:7px;min-width:0;padding:11px;background:#fff;border:1px solid #dce4dc;border-radius:10px}
+.nd-proc-live .ndp-history-row>header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.nd-proc-live .ndp-history-row>header>div{display:grid;gap:3px;min-width:0}
+.nd-proc-live .ndp-history-row>header b{font-size:13px;color:#344238;overflow-wrap:anywhere}
+.nd-proc-live .ndp-history-row>header small,.nd-proc-live .ndp-history-row time,.nd-proc-live .ndp-history-row>p{color:#647166;font-size:11px}
+.nd-proc-live .ndp-history-row time{flex:0 0 auto;text-align:right}
+.nd-proc-live .ndp-history-row>p{margin:0}
+.nd-proc-live .ndp-history-row details{border-top:1px solid #edf1ed;padding-top:7px}
+.nd-proc-live .ndp-history-row summary{min-height:36px;display:flex;align-items:center;color:#285b3c;font-size:12px;font-weight:850;cursor:pointer}
+.nd-proc-live .ndp-history-row pre{max-height:320px;overflow:auto;margin:6px 0 0;padding:9px;background:#f3f5f2;border:1px solid #e0e7e0;border-radius:8px;color:#344238;font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(min-width:768px) and (max-width:1024px){
+ .nd-proc-live .ndp-history-view>header{align-items:flex-start;padding:8px 0}
+ .nd-proc-live .ndp-history-row{padding:12px}
+ .nd-proc-live .ndp-history-row>header{gap:14px}
+ .nd-proc-live .ndp-history-row pre{max-height:260px}
+}
+/* КРАЈ — ИСТОРИЈА ИЗМЕНА НАБАВКЕ */
+
 /* КРАЈ — УЈЕДНАЧЕН UI СИСТЕМ И РЕСПОНЗИВНА ЗАВРШНА ОБРАДА */
