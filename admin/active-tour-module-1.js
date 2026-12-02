@@ -3,7 +3,7 @@
    Користи постојеће евиденције; не дуплира пословне уписе.
 */
 import { mountFarmTrebuovanjeScreen } from './farm-trebuovanje-screen.js?v=1.2.2';
-import { mountViberSendingModule } from './viber-sending-module.js?v=1.0.2';
+import { mountViberSendingModule } from './viber-sending-module.js?v=1.0.3';
 import { mountFarmConfirmationScreen } from './farm-confirmation-screen.js';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
