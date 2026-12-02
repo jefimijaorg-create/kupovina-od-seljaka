@@ -22,7 +22,7 @@ function syncConfirmationForm(form,changedField=null){
  if(save)save.disabled=pending<=0||a+b!==pending;
 }
 export function bindFarmConfirmationModule({root,signal,onFilterChange,onOpen,onListBack,onAction}){
- root.addEventListener('click',e=>{const open=e.target.closest('[data-confirm-open]');if(open){e.preventDefault();onOpen?.(open.dataset.confirmOpen);return}const back=e.target.closest('[data-confirm-list-back]');if(back){e.preventDefault();onListBack?.();return}},{signal});
+ root.addEventListener('click',e=>{const resend=e.target.closest('[data-confirm-resend-farm]');if(resend){e.preventDefault();onResend?.(resend.dataset.confirmResendFarm,resend.dataset.confirmResendProduct);return}const open=e.target.closest('[data-confirm-open]');if(open){e.preventDefault();onOpen?.(open.dataset.confirmOpen);return}const back=e.target.closest('[data-confirm-list-back]');if(back){e.preventDefault();onListBack?.();return}},{signal});
  root.querySelectorAll('[data-confirm-form]').forEach(syncConfirmationForm);
  root.addEventListener('change',e=>{const select=e.target.closest('[data-farm-filter]');if(!select)return;e.stopImmediatePropagation();onFilterChange?.(select.value)},{signal});
  root.addEventListener('input',e=>{const field=e.target.closest('[data-confirm-input],[data-reject-input]');if(!field)return;e.stopImmediatePropagation();syncConfirmationForm(field.closest('[data-confirm-form]'),field)},{signal});
