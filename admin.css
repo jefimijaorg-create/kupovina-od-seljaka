@@ -4715,3 +4715,36 @@ body.nd-workspace{background:var(--nd-bg);color:var(--nd-ink);font-family:"DM Sa
 .nd-workspace:has(.nd-farm-processing-hub) .nd-tour-bottom-nav,
 .nd-workspace:has(.ndp-history-view) .nd-tour-bottom-nav{display:none}
 /* КРАЈ — ЈЕДИНСТВЕНА НАВИГАЦИЈА У ОПЕРАТИВНИМ МОДУЛИМА */
+
+/* NARUVI OS — ТРЕБОВАЊЕ ПО ГАЗДИНСТВУ: ЈЕДНОСТАВАН ИЗБОР И ЧИТЉИВЕ КОЛИЧИНЕ */
+.nd-proc-live .ndp-farm-first{display:grid;gap:12px;max-width:1120px;margin:0 auto;padding:12px;background:#F3F5F2;color:#344238}
+.nd-proc-live .ndp-farm-first>header{padding:12px 14px;background:#FFFFFF;border:1px solid #dce4dc;border-radius:12px}
+.nd-proc-live .ndp-farm-first>header small{font-size:10px;font-weight:900;letter-spacing:.06em;color:#647166}
+.nd-proc-live .ndp-farm-first h2{margin:4px 0;font-size:clamp(21px,2.4vw,28px);line-height:1.12;font-weight:950}
+.nd-proc-live .ndp-farm-first p{margin:4px 0 0;font-size:13px;color:#647166}
+.nd-proc-live .ndp-farm-first-list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.nd-proc-live .ndp-farm-first-choice{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:66px;padding:14px 16px;background:#FFFFFF;border:1px solid #dce4dc;border-radius:12px;color:#344238;text-align:left;cursor:pointer}
+.nd-proc-live .ndp-farm-first-choice:focus-visible,.nd-proc-live .ndp-farm-first-choice:hover{border-color:#285B3C;outline:2px solid #285B3C;outline-offset:1px}
+.nd-proc-live .ndp-farm-first-copy{display:grid;gap:4px;min-width:0}
+.nd-proc-live .ndp-farm-first-copy b{font-size:16px;font-weight:900;overflow-wrap:anywhere}
+.nd-proc-live .ndp-farm-first-copy small{font-size:12px;color:#647166}
+.nd-proc-live .ndp-farm-first-action{display:flex;align-items:center;gap:8px;flex:0 0 auto;font-size:13px;font-weight:850;color:#285B3C}
+.nd-proc-live .ndp-farm-assign-products{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nd-proc-live .ndp-farm-assign-product{align-items:stretch;flex-direction:column;gap:10px}
+.nd-proc-live .ndp-farm-assign-product>header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nd-proc-live .ndp-farm-assign-product>header>div{display:grid;gap:3px;min-width:0}
+.nd-proc-live .ndp-farm-assign-product>header strong{font-size:14px;font-weight:900;color:#285B3C;text-align:right}
+.nd-proc-live .ndp-farm-assign-product .ndp-farm-request-quantity{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0}
+.nd-proc-live .ndp-farm-assign-product .ndp-farm-request-quantity>span{display:grid;gap:3px;min-width:0}
+.nd-proc-live .ndp-farm-assign-product .ndp-farm-request-quantity b{font-size:12px}
+.nd-proc-live .ndp-farm-assign-product .ndp-farm-request-quantity input{flex:0 0 88px;width:88px;min-height:48px}
+@media(max-width:767px){.nd-proc-live .ndp-farm-assign-products{grid-template-columns:minmax(0,1fr)}.nd-proc-live .ndp-farm-assign-footer{align-items:stretch;flex-direction:column}.nd-proc-live .ndp-farm-cart-submit{width:100%}}
+/* КРАЈ — ТРЕБОВАЊЕ ПО ГАЗДИНСТВУ */
+
+
+/* МОДУЛ ТРЕБОВАЊЕ — ПРЕТРАГА ГАЗДИНСТВА УМЕСТО ЛИСТЕ */
+.nd-proc-live .ndp-farm-first-search-label{display:grid;gap:6px;padding:12px 14px;border:1px solid #dce4dc;border-radius:12px;background:#fff;color:#344238;font-size:13px;font-weight:850}
+.nd-proc-live [data-trebuovanje-farm-search]{width:100%;min-height:48px;padding:10px 13px;border:1px solid #b9cbbb;border-radius:10px;background:#F3F5F2;color:#344238;font-size:16px;font-weight:600}
+.nd-proc-live [data-trebuovanje-farm-search]:focus-visible{outline:2px solid #285B3C;outline-offset:1px;border-color:#285B3C}
+.nd-proc-live .ndp-farm-search-hint{padding:14px;border:1px dashed #c8d9ca;border-radius:10px;background:#fff;color:#647166;font-size:13px;line-height:1.4}
+/* КРАЈ — ПРЕТРАГА ГАЗДИНСТВА */
