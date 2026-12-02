@@ -1,4 +1,4 @@
-/* NARUVI OS — Оперативни центар активне туре · v1.2.4 */
+/* NARUVI OS — Оперативни центар активне туре · v1.2.5 */
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=value=>Number.isFinite(Number(value))?Number(value):0;
 const ok=(result,label)=>{if(result.error)throw new Error(label+': '+result.error.message);return result.data||[]};
@@ -39,16 +39,17 @@ export async function mountFarmProcessingHub({root,core,tourId,onExit,onOpenTreb
    unknown:offerRows.filter(x=>x.available_quantity===null),
    inventory:offerRows
   };
-  return {items:enriched,rows,issues,offers:offerRows};
+  const confirmed=rows.filter(x=>num(x.potvrdjeno_pakovanja)>0);\n  return {items:enriched,rows,issues,offers:offerRows,confirmed};
  }
  function button(action,label,disabled=false,productId=null,variantId=null,itemId=null){return '<button type="button" class="nd-fph-action" data-fph-action="'+action+'"'+(productId?' data-fph-product="'+esc(productId)+'"':'')+(variantId?' data-fph-variant="'+esc(variantId)+'"':'')+(itemId?' data-fph-item="'+esc(itemId)+'"':'')+(disabled?' disabled':'')+'>'+label+' →</button>'}
  function render(data){
   if(disposed)return;diagnostics=data;
   const i=data.issues,integrity=[...new Map(i.packaging.concat(i.over).map(x=>[String(x.id),x])).values()],groups=[
-   ['integrity','ПРОВЕРИ ПОРУЏБИНЕ',integrity.length,'Неке поруџбине имају податке које треба допунити или исправити','trebuovanje','Провери поруџбине',integrity],
-   ['farm','ПОРУЏБИНЕ БЕЗ ГАЗДИНСТВА',i.farms.length,'Изабери газдинство коме роба припада','trebuovanje','Изабери газдинство',i.farms],
-   ['draft','ЗАХТЕВИ НИСУ ПОСЛАТИ',i.draft.length,'Пошаљи захтев газдинствима','trebuovanje','Пошаљи захтеве',i.draft.map(r=>data.items.find(x=>String(x.product_id)===String(r.product_id)&&String(x.variant_id)===String(r.variant_id))).filter(Boolean)],
-   ['confirm','ГАЗДИНСТВА НИСУ ПОТВРДИЛА РОБУ',i.waiting.length,'Провери одговоре газдинстава','confirmation','Провери потврде',i.waiting.map(r=>data.items.find(x=>String(x.product_id)===String(r.product_id)&&String(x.variant_id)===String(r.variant_id))).filter(Boolean)],
+   ['request','ПОШАЉИ ТРЕБОВАЊЕ ГАЗДИНСТВУ',i.unallocated.length,'Припреми робу и количине за требовање','trebuovanje','Отвори требовање',i.unallocated],
+   ['viber','VIBER — СЛАЊЕ ТРЕБОВАЊА',i.draft.length+i.waiting.length,'Провери шта чека слање и шта је већ послато','viber','Отвори Viber слање',i.draft.concat(i.waiting).map(r=>data.items.find(x=>String(x.product_id)===String(r.product_id)&&String(x.variant_id)===String(r.variant_id))).filter(Boolean)],
+   ['confirmed','ГАЗДИНСТВО ПОТВРДИЛО РОБУ',data.confirmed.length,'Прегледај производе и паковања која су потврђена','confirmation','Отвори потврде',data.confirmed.map(r=>data.items.find(x=>String(x.product_id)===String(r.product_id)&&String(x.variant_id)===String(r.variant_id))).filter(Boolean)],
+   ['integrity','ДОДАТНЕ ПРОВЕРЕ',integrity.length,'Подаци поруџбина које треба исправити','trebuovanje','Провери поруџбине',integrity],
+   ['farm','ПОРУЏБИНЕ БЕЗ ГАЗДИНСТВА',i.farms.length,'Поруџбине још нису повезане са газдинством','trebuovanje','Провери доделу',i.farms],
    ['pickup','РОБА ЧЕКА ПРЕУЗИМАЊЕ',i.pickup.length,'Потврђену робу још треба преузети','pickup','Преузми робу',i.pickup.map(r=>data.items.find(x=>String(x.product_id)===String(r.product_id)&&String(x.variant_id)===String(r.variant_id))).filter(Boolean)],
    ['picked','ПРЕУЗЕТА РОБА',i.picked.length,'Преглед робе коју смо већ преузели','pickup','Преглед преузете робе',i.picked.map(r=>data.items.find(x=>String(x.product_id)===String(r.product_id)&&String(x.variant_id)===String(r.variant_id))).filter(Boolean)],
    ['stock','ЗАЛИХА НИЈЕ УПИСАНА',i.unknown.length,'Провери и упиши расположиву количину','trebuovanje','Провери залиху',i.unknown.map(o=>data.items.find(x=>String(x.product_id)===String(o.product_id)&&String(x.variant_id)===String(o.variant_id))).filter(Boolean)],
@@ -60,7 +61,7 @@ export async function mountFarmProcessingHub({root,core,tourId,onExit,onOpenTreb
   const draw=()=>{
    let content='';
    if(level.group===null){
-    content='<section class="nd-fph-mobile-home"><div class="nd-fph-mobile-toolbar"><strong>Проблеми активне туре</strong><button type="button" data-fph-refresh>↻ Освежи</button></div><div class="nd-fph-mobile-groups">'+groups.map((g,n)=>'<button type="button" class="nd-fph-mobile-group" data-fph-group="'+n+'"><span class="nd-fph-mobile-group-copy"><strong>'+g[1]+'</strong><small>'+g[3]+'</small></span><b class="'+(g[2]?'is-warning':'is-clear')+'">'+g[2]+'</b><span class="nd-fph-mobile-chevron">›</span></button>').join('')+'</div><details class="nd-fph-mobile-more"><summary>Прикажи још · Брз приступ</summary><div class="nd-fph-shortcuts">'+button('orders','Поруџбине')+button('viber','Viber слање')+button('delivery','Испорука')+button('report','Извештај')+button('history','Историја')+'</div></details></section>';
+    content='<section class="nd-fph-mobile-home"><div class="nd-fph-mobile-toolbar"><strong>Требовање и потврда робе</strong><button type="button" data-fph-refresh>↻ Освежи</button></div><div class="nd-fph-mobile-groups">'+groups.slice(0,3).map((g,n)=>'<button type="button" class="nd-fph-mobile-group" data-fph-group="'+n+'"><span class="nd-fph-mobile-group-copy"><strong>'+g[1]+'</strong><small>'+g[3]+'</small></span><b class="'+(g[2]?'is-warning':'is-clear')+'">'+g[2]+'</b><span class="nd-fph-mobile-chevron">›</span></button>').join('')+'</div><details class="nd-fph-mobile-more"><summary>Додатне провере и пречице</summary><div class="nd-fph-mobile-groups">'+groups.slice(3).map((g,n)=>'<button type="button" class="nd-fph-mobile-group" data-fph-group="'+(n+3)+'"><span class="nd-fph-mobile-group-copy"><strong>'+g[1]+'</strong><small>'+g[3]+'</small></span><b class="'+(g[2]?'is-warning':'is-clear')+'">'+g[2]+'</b><span class="nd-fph-mobile-chevron">›</span></button>').join('')+'</div><div class="nd-fph-shortcuts">'+button('orders','Поруџбине')+button('delivery','Испорука')+button('report','Извештај')+button('history','Историја')+'</div></details></section>';
    }else{
     const g=groups[level.group],affected=g[6]||[],orders=new Map();
     affected.forEach(x=>{const id=String(x.porudzbina_id||'без-броја');if(!orders.has(id))orders.set(id,[]);orders.get(id).push(x)});
