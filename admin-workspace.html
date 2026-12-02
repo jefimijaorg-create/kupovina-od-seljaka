@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   NARUČI DOMAĆE — ADMIN WORKSPACE
-  Version: 1.17.78
+  Version: 1.17.79
   Updated: 2026-11-29
   Description: Adds compact tour vehicle inventory with independent customer order, farm confirmation, and physical pickup tracking.
   Scope: Existing authenticated ADMIN workspace; procurement writes are protected by RLS and a database trigger.
@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/admin.css?v=5.4.77">
+<link rel="stylesheet" href="/admin.css?v=5.4.78">
 <!-- Drugi CSS je isključen; svi stilovi se učitavaju iz /admin.css. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/admin/admin.js?v=1.1.0"></script>
@@ -29,7 +29,7 @@
 <header class="nd-topbar">
   <button class="nd-icon-btn" id="menuBtn" type="button" aria-label="Отвори навигацију" aria-expanded="false">☰</button>
   <div class="nd-home-hero-copy" id="homeHeroCopy"><strong>Оперативни преглед</strong><span>Изабери шта сада треба да урадиш у активној тури.</span></div>
-  <div class="nd-brand"><span class="nd-brand-mark">⌂</span><span class="nd-brand-copy"><strong>NARUVI OS</strong><small>НАРУЧИ ДОМАЋЕ · АДМИН</small></span><span class="nd-build-version" id="ndVersionIndicator" data-app-version="1.17.78" aria-live="polite" title="Провера верзије"><strong id="ndCssVersion">CSS v5.4.74</strong><small>ADMIN v1.17.78</small><em id="ndVersionState">ПРОВЕРА ВЕРЗИЈЕ…</em></span></div>
+  <div class="nd-brand"><span class="nd-brand-mark">⌂</span><span class="nd-brand-copy"><strong>NARUVI OS</strong><small>НАРУЧИ ДОМАЋЕ · АДМИН</small></span><span class="nd-build-version" id="ndVersionIndicator" data-app-version="1.17.79" aria-live="polite" title="Провера верзије"><strong id="ndCssVersion">CSS v5.4.78</strong><small>ADMIN v1.17.78</small><em id="ndVersionState">ПРОВЕРА ВЕРЗИЈЕ…</em></span></div>
   <button class="nd-icon-btn" id="installAppBtn" type="button" aria-label="Инсталирај ADMIN апликацију">＋ Инсталирај</button>
   <span class="nd-status" id="activeTourStatus" aria-live="polite"></span>
   <button class="nd-icon-btn nd-procurement-entry" id="procurementBtn" type="button" hidden>Набавка</button>
@@ -38,7 +38,7 @@
   <span class="nd-user-label" id="userLabel">Provera naloga…</span>
   <button class="nd-icon-btn" id="userBtn" type="button" aria-label="Korisnički nalog">♙</button>
   <button class="nd-icon-btn" id="refreshBtn" type="button" aria-label="Osveži podatke">↻</button>
-  <span class="nd-build-version" id="buildVersion" aria-label="Верзија апликације">ВЕРЗИЈА 1.17.78</span>
+  <span class="nd-build-version" id="buildVersion" aria-label="Верзија апликације">ВЕРЗИЈА 1.17.79</span>
 </header>
 <div class="nd-layout">
   <aside class="nd-sidebar" aria-label="Главна навигација">
@@ -245,7 +245,49 @@ function showTourList(mode,updateUrl=true){document.body.classList.remove('nd-ho
 function openEntryShortcut(mode,stage){entryMode=mode;entryStage=stage||'request';const active=tours.filter(item=>item.status==='processing');if(!active.length){showDialog('Нема активне туре','Тренутно не постоји тура у статусу обраде. Овај радни простор не отвара друге туре.');return}if(active.length===1){openTour(active[0]);return}showTourList(mode);}
 function showProducerDebts(updateUrl=true){document.body.classList.remove('nd-home-active');if(updateUrl)setAdminRoute('#dugovanja');debtReturnToTour=Boolean(activeTourId);$('entryHome').hidden=true;$('tourListHead').hidden=true;$('dashboardTours').hidden=true;$('tourOperationsRoot').hidden=true;$('tourBottomNav').hidden=true;$('procurementBtn').hidden=true;$('producerDebtPage').hidden=false;loadProducerDebts();}
 function returnFromProducerDebts(){$('producerDebtPage').hidden=true;if(debtReturnToTour&&activeTourId){setAdminRoute('#tura/'+activeTourId+'/'+activeTourSection);$('entryHome').hidden=true;$('tourListHead').hidden=true;$('dashboardTours').hidden=true;$('tourOperationsRoot').hidden=false;$('tourBottomNav').hidden=false;$('procurementBtn').hidden=!['admin','super_admin'].includes(currentRole);renderTourBottomNav();debtReturnToTour=false;return;}debtReturnToTour=false;showEntryHome();}
-function renderTours(status,target,countId){const list=$(target),items=tours.filter(t=>t.status===status);$(countId).textContent=String(items.length);list.replaceChildren();if(!items.length){const e=document.createElement('div');e.className='nd-empty';e.textContent=status==='open'?'Тренутно нема отворених тура.':'Тренутно нема тура у обради.';list.appendChild(e);return}items.forEach(t=>{const row=document.createElement('button');row.type='button';row.className='nd-tour-item';row.addEventListener('click',()=>openTour(t));const icon=document.createElement('span');icon.className='nd-tour-icon';icon.textContent=status==='open'?'🛒':'🧭';const copy=document.createElement('span');copy.className='nd-tour-copy';const name=document.createElement('strong');name.textContent=t.naziv||('Тура '+t.id);const meta=document.createElement('small');meta.textContent='Датум: '+dateLabel(t.datum)+' · Број: #'+t.id+' · '+statusLabel(t.status);copy.append(name,meta);row.append(icon,copy);list.appendChild(row)})}
+function renderTours(status,target,countId){
+ const list=$(target),items=tours.filter(t=>t.status===status);
+ $(countId).textContent=String(items.length);list.replaceChildren();
+ if(!items.length){const e=document.createElement('div');e.className='nd-empty';e.textContent=status==='open'?'Тренутно нема отворених тура.':'Тренутно нема тура у обради.';list.appendChild(e);return}
+ items.forEach(t=>{
+  const card=document.createElement('article');card.className='nd-tour-entry-card';
+  const row=document.createElement('button');row.type='button';row.className='nd-tour-item';row.addEventListener('click',()=>openTour(t));
+  const icon=document.createElement('span');icon.className='nd-tour-icon';icon.textContent=status==='open'?'🛒':'🧭';
+  const copy=document.createElement('span');copy.className='nd-tour-copy';
+  const name=document.createElement('strong');name.textContent=t.naziv||('Тура '+t.id);
+  const meta=document.createElement('small');meta.textContent='Датум: '+dateLabel(t.datum)+' · Број: #'+t.id+' · '+statusLabel(t.status);
+  copy.append(name,meta);row.append(icon,copy);card.appendChild(row);
+  if(status==='open'&&['admin','super_admin'].includes(currentRole)){
+   const action=document.createElement('button');action.type='button';action.className='nd-tour-start-processing';action.dataset.tourStartProcessing=String(t.id);action.textContent='Стави у обраду';
+   action.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();startTourProcessing(t,action)});
+   card.appendChild(action);
+  }
+  list.appendChild(card);
+ });
+}
+async function startTourProcessing(tour,button){
+ if(!tour?.id||tour.status!=='open'||!['admin','super_admin'].includes(currentRole))return;
+ if(button?.disabled)return;
+ button.disabled=true;button.textContent='Постављам у обраду…';
+ try{
+  const {data,error}=await client.from('ture').update({status:'processing'}).eq('id',tour.id).eq('status','open').select('id,naziv,datum,status').maybeSingle();
+  if(error)throw error;
+  if(!data){
+   await loadTours();
+   const current=tours.find(item=>String(item.id)===String(tour.id));
+   if(current?.status==='processing'){button.textContent='Већ је у обради';button.disabled=true;return}
+   throw Error('Тура више није отворена. Освежи списак и провери њен статус.');
+  }
+  await loadTours();
+  const active=tours.find(item=>String(item.id)===String(data.id))||data;
+  if(active.status==='processing'){entryMode='tours';await openTour(active);return}
+  throw Error('База није потврдила статус „У обради“.');
+ }catch(error){
+  button.disabled=false;button.textContent='Стави у обраду';
+  showDialog('Тура није стављена у обраду',error.message||String(error));
+  console.error('[ADMIN Workspace] startTourProcessing:',error);
+ }
+}
 async function loadProducerDebts(){
  const list=$('producerDebtList'),total=$('producerDebtTotal'),status=$('producerDebtStatus'),button=$('refreshProducerDebts'),search=$('producerDebtSearch');
  if(search&&!search.dataset.bound){search.dataset.bound='1';search.addEventListener('input',()=>{const q=search.value.trim().toLocaleLowerCase('sr-RS');let visible=0;list.querySelectorAll('.nd-debt-farm').forEach(card=>{const show=!q||(card.dataset.search||'').includes(q);card.hidden=!show;if(show)visible++});const count=list.querySelectorAll('.nd-debt-farm').length;status.textContent=q?'Приказано '+visible+' од '+count+' газдинстава за претрагу „'+search.value.trim()+'“.':'Приказана су сва газдинства и њихова дуговања.'})}
