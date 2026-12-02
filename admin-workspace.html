@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   NARUČI DOMAĆE — ADMIN WORKSPACE
-  Version: 1.17.79
+  Version: 1.17.80
   Updated: 2026-11-29
   Description: Adds compact tour vehicle inventory with independent customer order, farm confirmation, and physical pickup tracking.
   Scope: Existing authenticated ADMIN workspace; procurement writes are protected by RLS and a database trigger.
@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/admin.css?v=5.4.78">
+<link rel="stylesheet" href="/admin.css?v=5.4.79">
 <!-- Drugi CSS je isključen; svi stilovi se učitavaju iz /admin.css. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/admin/admin.js?v=1.1.0"></script>
@@ -29,7 +29,7 @@
 <header class="nd-topbar">
   <button class="nd-icon-btn" id="menuBtn" type="button" aria-label="Отвори навигацију" aria-expanded="false">☰</button>
   <div class="nd-home-hero-copy" id="homeHeroCopy"><strong>Оперативни преглед</strong><span>Изабери шта сада треба да урадиш у активној тури.</span></div>
-  <div class="nd-brand"><span class="nd-brand-mark">⌂</span><span class="nd-brand-copy"><strong>NARUVI OS</strong><small>НАРУЧИ ДОМАЋЕ · АДМИН</small></span><span class="nd-build-version" id="ndVersionIndicator" data-app-version="1.17.79" aria-live="polite" title="Провера верзије"><strong id="ndCssVersion">CSS v5.4.78</strong><small>ADMIN v1.17.78</small><em id="ndVersionState">ПРОВЕРА ВЕРЗИЈЕ…</em></span></div>
+  <div class="nd-brand"><span class="nd-brand-mark">⌂</span><span class="nd-brand-copy"><strong>NARUVI OS</strong><small>НАРУЧИ ДОМАЋЕ · АДМИН</small></span><span class="nd-build-version" id="ndVersionIndicator" data-app-version="1.17.80" aria-live="polite" title="Провера верзије"><strong id="ndCssVersion">CSS v5.4.79</strong><small>ADMIN v1.17.78</small><em id="ndVersionState">ПРОВЕРА ВЕРЗИЈЕ…</em></span></div>
   <button class="nd-icon-btn" id="installAppBtn" type="button" aria-label="Инсталирај ADMIN апликацију">＋ Инсталирај</button>
   <span class="nd-status" id="activeTourStatus" aria-live="polite"></span>
   <button class="nd-icon-btn nd-procurement-entry" id="procurementBtn" type="button" hidden>Набавка</button>
@@ -38,7 +38,7 @@
   <span class="nd-user-label" id="userLabel">Provera naloga…</span>
   <button class="nd-icon-btn" id="userBtn" type="button" aria-label="Korisnički nalog">♙</button>
   <button class="nd-icon-btn" id="refreshBtn" type="button" aria-label="Osveži podatke">↻</button>
-  <span class="nd-build-version" id="buildVersion" aria-label="Верзија апликације">ВЕРЗИЈА 1.17.79</span>
+  <span class="nd-build-version" id="buildVersion" aria-label="Верзија апликације">ВЕРЗИЈА 1.17.80</span>
 </header>
 <div class="nd-layout">
   <aside class="nd-sidebar" aria-label="Главна навигација">
@@ -245,8 +245,36 @@ function showTourList(mode,updateUrl=true){document.body.classList.remove('nd-ho
 function openEntryShortcut(mode,stage){entryMode=mode;entryStage=stage||'request';const active=tours.filter(item=>item.status==='processing');if(!active.length){showDialog('Нема активне туре','Тренутно не постоји тура у статусу обраде. Овај радни простор не отвара друге туре.');return}if(active.length===1){openTour(active[0]);return}showTourList(mode);}
 function showProducerDebts(updateUrl=true){document.body.classList.remove('nd-home-active');if(updateUrl)setAdminRoute('#dugovanja');debtReturnToTour=Boolean(activeTourId);$('entryHome').hidden=true;$('tourListHead').hidden=true;$('dashboardTours').hidden=true;$('tourOperationsRoot').hidden=true;$('tourBottomNav').hidden=true;$('procurementBtn').hidden=true;$('producerDebtPage').hidden=false;loadProducerDebts();}
 function returnFromProducerDebts(){$('producerDebtPage').hidden=true;if(debtReturnToTour&&activeTourId){setAdminRoute('#tura/'+activeTourId+'/'+activeTourSection);$('entryHome').hidden=true;$('tourListHead').hidden=true;$('dashboardTours').hidden=true;$('tourOperationsRoot').hidden=false;$('tourBottomNav').hidden=false;$('procurementBtn').hidden=!['admin','super_admin'].includes(currentRole);renderTourBottomNav();debtReturnToTour=false;return;}debtReturnToTour=false;showEntryHome();}
+function belgradeDateParts(date=new Date()){
+ const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Belgrade',year:'numeric',month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(date),out={};
+ parts.forEach(p=>{if(p.type!=='literal')out[p.type]=p.value});
+ return {...out,weekday:{Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[out.weekday]};
+}
+function belgradeWallTimeToDate(year,month,day,hour,minute){
+ const target=Date.UTC(year,month-1,day,hour,minute,0);let stamp=target;
+ for(let i=0;i<4;i++){const p=belgradeDateParts(new Date(stamp)),represented=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second);stamp+=target-represented}
+ return new Date(stamp);
+}
+function nextOrderIntakeClose(){
+ const p=belgradeDateParts();let days=(3-p.weekday+7)%7;
+ if(days===0&&(+p.hour>21||(+p.hour===21&&+p.minute>=0)))days=7;
+ const localDay=new Date(Date.UTC(+p.year,+p.month-1,+p.day+days));
+ return belgradeWallTimeToDate(localDay.getUTCFullYear(),localDay.getUTCMonth()+1,localDay.getUTCDate(),21,0);
+}
+function primaryOpenTour(){
+ const p=belgradeDateParts(),today=p.year+'-'+p.month+'-'+p.day;
+ return tours.filter(t=>t.status==='open').sort((a,b)=>{
+  const ad=String(a.datum||'9999-12-31'),bd=String(b.datum||'9999-12-31'),af=ad>=today,bf=bd>=today;
+  return af!==bf?(af?-1:1):ad.localeCompare(bd)||Number(a.id)-Number(b.id);
+ })[0]||null;
+}
+function updateTourClosingCountdown(){
+ const remaining=Math.max(0,nextOrderIntakeClose().getTime()-Date.now()),days=Math.floor(remaining/86400000),hours=Math.floor(remaining%86400000/3600000),minutes=Math.floor(remaining%3600000/60000),seconds=Math.floor(remaining%60000/1000);
+ const value=(days?days+'д ':'')+String(hours).padStart(2,'0')+'ч '+String(minutes).padStart(2,'0')+'м '+String(seconds).padStart(2,'0')+'с';
+ document.querySelectorAll('[data-tour-closing-countdown]').forEach(el=>el.textContent=remaining>0?value:'Пријем је затворен — освежи туре');
+}
 function renderTours(status,target,countId){
- const list=$(target),items=tours.filter(t=>t.status===status);
+ const list=$(target),items=tours.filter(t=>t.status===status),primary=status==='open'?primaryOpenTour():null;
  $(countId).textContent=String(items.length);list.replaceChildren();
  if(!items.length){const e=document.createElement('div');e.className='nd-empty';e.textContent=status==='open'?'Тренутно нема отворених тура.':'Тренутно нема тура у обради.';list.appendChild(e);return}
  items.forEach(t=>{
@@ -257,6 +285,7 @@ function renderTours(status,target,countId){
   const name=document.createElement('strong');name.textContent=t.naziv||('Тура '+t.id);
   const meta=document.createElement('small');meta.textContent='Датум: '+dateLabel(t.datum)+' · Број: #'+t.id+' · '+statusLabel(t.status);
   copy.append(name,meta);row.append(icon,copy);card.appendChild(row);
+  if(status==='open'&&primary&&String(primary.id)===String(t.id)){const timer=document.createElement('div');timer.className='nd-tour-closing-countdown';timer.innerHTML='<span class="nd-tour-current-open">ОТВОРЕНА ТУРА · ПРИЈЕМ ПОРУЏБИНА</span><span class="nd-tour-countdown-label">Затварање у среду у 21:00</span><strong data-tour-closing-countdown aria-live="off">Рачунам време…</strong>';card.dataset.primaryOpenTour=String(t.id);card.appendChild(timer)}
   if(status==='open'&&['admin','super_admin'].includes(currentRole)){
    const action=document.createElement('button');action.type='button';action.className='nd-tour-start-processing';action.dataset.tourStartProcessing=String(t.id);action.textContent='Стави у обраду';
    action.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();startTourProcessing(t,action)});
@@ -264,6 +293,7 @@ function renderTours(status,target,countId){
   }
   list.appendChild(card);
  });
+ if(status==='open')updateTourClosingCountdown();
 }
 async function startTourProcessing(tour,button){
  if(!tour?.id||tour.status!=='open'||!['admin','super_admin'].includes(currentRole))return;
@@ -357,6 +387,7 @@ $('searchBtn').addEventListener('click',()=>{const wrap=document.createElement('
 $('notificationsBtn').addEventListener('click',()=>showDialog('Obaveštenja','U ovoj fazi nije povezan izvor obaveštenja. Ne prikazujemo lažne ili probne notifikacije.'));
 $('userBtn').addEventListener('click',()=>showDialog('Korisnički nalog','Korisnik: '+(currentUser?.email||'nije potvrđen')+' · Uloga: '+(currentRole||'nepoznata')+'. Odjava se obavlja kroz postojeći ADMIN tok.'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDrawer();closeDialog()}});
+window.setInterval(updateTourClosingCountdown,1000);
 boot();
 })();
 </script>
