@@ -20,9 +20,24 @@ export async function mountActiveTourModule1({root,core,tourId,onBack}){
   {id:'request',title:'За слање',desc:'Наручени производи и требовање газдинству. Слање се обавља у истом кораку.'},
   {id:'viber',title:'Чека потврду да је Viber послат',desc:'Само газдинства којима треба потврдити да је порука послата.'}
  ];
- function renderHome(){
+ async function renderHome(){
   if(disposed)return;active='home';const token=++requestToken;closeChild();
-  root.innerHTML='<section class="nd-atm1"><header class="nd-atm1-home-head"><div><small>МОДУЛ 1 · АКТИВНА ТУРА</small><h1>Слање газдинству</h1><p>Изабери шта сада радиш.</p></div><button type="button" data-atm1-exit>← Оператива</button></header><div class="nd-atm1-step-list">'+homeCards.map((card,i)=>'<button type="button" class="nd-atm1-step" data-atm1-step="'+card.id+'"><span class="nd-atm1-step-number">'+(i+1)+'</span><span class="nd-atm1-step-copy"><b>'+esc(card.title)+'</b><small>'+esc(card.desc)+'</small></span><span class="nd-atm1-step-arrow" aria-hidden="true">›</span></button>').join('')+'</div></section>';
+  let waitingCount=0,loadError='';
+  try{
+   const result=await db.from('tura_nabavka_dodele').select('gazdinstvo_id,broj_pakovanja,naruceno_pakovanja,naruceno,viber_status,viber_poslato_at').eq('tura_id',selected);
+   if(result.error)throw result.error;
+   waitingCount=(result.data||[]).filter(row=>{
+    const amount=Math.max(0,Number(row.naruceno_pakovanja)||0)||Math.max(0,Number(row.broj_pakovanja)||0);
+    const sent=Boolean(row.viber_poslato_at)||(row.naruceno===true&&row.viber_status==='sent');
+    return amount>0&&row.gazdinstvo_id!=null&&!sent;
+   }).length;
+  }catch(error){loadError=error?.message||String(error)}
+  if(disposed||token!==requestToken)return;
+  const cards=[
+   {id:'request',title:'За слање',desc:'Наручени производи и требовање газдинству. Слање се обавља у истом кораку.'}
+  ];
+  if(waitingCount>0)cards.push({id:'viber',title:'Чека Viber',desc:'Потврди стварно послате Viber поруке.',count:waitingCount});
+  root.innerHTML='<section class="nd-atm1"><header class="nd-atm1-home-head"><div><small>МОДУЛ 1 · АКТИВНА ТУРА</small><h1>Слање газдинству</h1><p>Изабери шта сада радиш.</p></div><button type="button" data-atm1-exit>← Оператива</button></header><div class="nd-atm1-step-list">'+cards.map((card,i)=>'<button type="button" class="nd-atm1-step '+(card.id==='viber'?'nd-atm1-step-viber':'')+'" data-atm1-step="'+card.id+'"><span class="nd-atm1-step-number">'+(card.id==='viber'?'●':i+1)+'</span><span class="nd-atm1-step-copy"><b>'+esc(card.title)+'</b><small>'+esc(card.desc)+'</small></span>'+(card.count?'<span class="nd-atm1-viber-count">'+card.count+'</span>':'')+'<span class="nd-atm1-step-arrow" aria-hidden="true">›</span></button>').join('')+'</div>'+(loadError?'<p class="nd-atm1-error">Не могу да проверим Viber чекање: '+esc(loadError)+'</p>':'')+'</section>';
   root.querySelector('[data-atm1-exit]')?.addEventListener('click',()=>onBack?.());
   root.querySelectorAll('[data-atm1-step]').forEach(button=>button.addEventListener('click',()=>openStep(button.dataset.atm1Step,token)));
  }
