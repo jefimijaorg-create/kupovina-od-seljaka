@@ -25,7 +25,7 @@ export async function mountFarmProcessingHub({root,core,tourId,onExit,onOpenTreb
   const enriched=items.map(item=>{const v=variantById.get(String(item.variant_id)),a=byItem.get(String(item.id))||[],packages=item.package_count??item.broj_pakovanja,packageSize=item.package_size??v?.package_value,packageUnit=item.package_unit??v?.package_unit??v?.unit,validPackage=Number.isInteger(num(packages))&&num(packages)>0&&num(packageSize)>0&&Boolean(String(packageUnit||'').trim());return {...item,v,alloc:a,allocated:a.reduce((s,x)=>s+num(x.broj_pakovanja),0),packages:num(packages),validPackage}});
   const groupKey=x=>String(x.product_id)+'::'+String(x.variant_id??'none');
   const demandByGroup=new Map();enriched.forEach(x=>{const k=groupKey(x);demandByGroup.set(k,(demandByGroup.get(k)||0)+x.packages)});
-  const allocatedByGroup=new Map();rows.forEach(x=>{const k=groupKey(x);allocatedByGroup.set(k,(allocatedByGroup.get(k)||0)+num(x.naruceno_pakovanja)||num(x.broj_pakovanja))});
+  const allocatedByGroup=new Map();rows.forEach(x=>{const k=groupKey(x);allocatedByGroup.set(k,(allocatedByGroup.get(k)||0)+(num(x.naruceno_pakovanja)||num(x.broj_pakovanja)))});
   const farmAssignedGroups=new Set(rows.filter(x=>x.gazdinstvo_id!==null&&x.gazdinstvo_id!==undefined).map(groupKey));
   const issues={
    packaging:enriched.filter(x=>!x.variant_id||!x.validPackage||x.v?.is_active===false),
