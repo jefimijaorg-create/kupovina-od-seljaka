@@ -4,8 +4,6 @@
 */
 import { mountProcurementProductsModule } from './procurement-products-module.js';
 
-const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
 export async function mountFarmTrebuovanjeScreen({root,core,tourId,onBack,onOpenViberEvidence,onOpenConfirmation}){
  if(!root||!core?.client||!tourId)throw Error('Недостаје ADMIN база или ID активне туре.');
  const db=core.client;
