@@ -5200,3 +5200,20 @@ body.nd-workspace{background:var(--nd-bg);color:var(--nd-ink);font-family:"DM Sa
 .nd-atm1-stage-content .ndp-farm-assign-pack header>strong{flex:0 0 auto;color:#285B3C;font-size:14px;text-align:right}
 .nd-atm1-stage-content .ndp-farm-assign-pack header>strong small{display:block;font-size:9px}
 .nd-atm1-stage-content .ndp-farm-measure-missing{color:#A66A20!important}
+
+
+/* МОДУЛ НАБАВКА — ФИНАНСИЈСКИ ПРЕГЛЕД АКТИВНЕ ТУРЕ */
+.ndp-tour-financial-summary{display:grid;gap:8px;margin:0 0 11px;padding:10px;border:1px solid #DCE4DC;border-radius:12px;background:#fff}
+.ndp-tour-financial-summary>header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.ndp-tour-financial-summary>header b{color:#285B3C;font-size:11px;font-weight:900;letter-spacing:.035em}
+.ndp-tour-financial-summary>header small{color:#68766C;font-size:9px;text-align:right}
+.ndp-tour-financial-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.ndp-tour-financial-grid article{display:grid;align-content:start;gap:5px;min-width:0;padding:9px 8px;border:1px solid #E1E8E1;border-radius:9px;background:#F7FAF7}
+.ndp-tour-financial-grid article small{color:#68766C;font-size:10px;font-weight:700;line-height:1.25}
+.ndp-tour-financial-grid article strong{color:#285B3C;font-size:clamp(13px,3.6vw,19px);font-weight:900;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ndp-tour-financial-grid article strong em{font-size:9px;font-style:normal;font-weight:800}
+.ndp-tour-financial-grid article.is-difference{border-color:#C8DCCB;background:#EDF5EE}
+.ndp-tour-financial-grid article.is-loss{border-color:#E8C8A3;background:#FFF7ED}
+.ndp-tour-financial-grid article.is-loss strong{color:#A45B22}
+.ndp-tour-financial-summary>p{margin:0;color:#68766C;font-size:9px;line-height:1.4}
+@media(max-width:360px){.ndp-tour-financial-summary{padding:8px}.ndp-tour-financial-grid{gap:4px}.ndp-tour-financial-grid article{padding:7px 5px}.ndp-tour-financial-grid article small{font-size:9px}}
