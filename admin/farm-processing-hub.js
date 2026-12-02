@@ -1,4 +1,4 @@
-/* NARUVI OS — Оперативни центар активне туре · v1.2.5 */
+/* NARUVI OS — Оперативни центар активне туре · v1.3.0 */
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=value=>Number.isFinite(Number(value))?Number(value):0;
 const ok=(result,label)=>{if(result.error)throw new Error(label+': '+result.error.message);return result.data||[]};
