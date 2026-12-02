@@ -1,6 +1,6 @@
 /*
  * NARUČI DOMAĆE — TOUR OPERATIONS PANEL
- * Version: 1.5.110
+ * Version: 1.5.111
  * Updated: 2026-11-30
  * Delivery: stops, customer drill-down, handover cards and checked-only charging split into focused modules.
  * Description: Delivery views and stock/charge logic split into focused modules; existing Supabase workflow retained.
