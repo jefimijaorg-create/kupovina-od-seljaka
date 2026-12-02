@@ -1,4 +1,4 @@
-/* NARUVI OS · Потврда Viber слања у оквиру модула 1 · 1.0.2
+/* NARUVI OS · Потврда Viber слања у оквиру модула 1 · 1.0.3
    Један екран: газдинства која чекају потврду да је Viber порука послата.
    Потврда се чува на постојећим редовима требовања.
 */
@@ -39,8 +39,9 @@ export async function mountViberSendingModule({root,core,tourId,onBack}){
    const toggle=document.createElement('button');toggle.type='button';toggle.className='nd-viber-send-farm-toggle';toggle.setAttribute('aria-expanded','false');
    const copy=document.createElement('div'),name=document.createElement('strong');name.textContent=farmName(id);const meta=document.createElement('span');meta.textContent=items.length+' ставки · '+fmt(items.reduce((n,a)=>n+qty(a),0))+' пак.';
    const arrow=document.createElement('span');arrow.className='nd-viber-send-farm-arrow';arrow.textContent='›';copy.append(name,meta);toggle.append(copy,arrow);
+   const resend=document.createElement('button');resend.type='button';resend.className='nd-viber-send-resend';resend.dataset.vsmResendFarm=id;resend.textContent='↻ Поново пошаљи Viber';
    const confirm=document.createElement('button');confirm.type='button';confirm.className='nd-viber-send-confirm';confirm.dataset.vsmConfirmFarm=id;confirm.disabled=String(id)===String(busyFarm);confirm.textContent=String(id)===String(busyFarm)?'ЧУВАМ…':'Евидентирај Viber слање';
-   header.append(toggle,confirm);card.appendChild(header);
+   const actions=document.createElement('div');actions.className='nd-viber-send-farm-actions';actions.append(resend,confirm);header.append(toggle,actions);card.appendChild(header);
    const details=document.createElement('div');details.className='nd-viber-send-lines';details.hidden=true;
    const phone=farms.find(f=>String(f.id)===id)?.phone;if(phone){const contact=document.createElement('small');contact.className='nd-viber-send-contact';contact.textContent='Viber контакт: '+phone;details.appendChild(contact)}
    for(const row of items){const line=document.createElement('div');line.className='nd-viber-send-row';const info=document.createElement('div'),title=document.createElement('strong'),detail=document.createElement('span');title.textContent=productName(row.product_id)+' · '+variantName(row.variant_id);detail.textContent='Количина: '+fmt(qty(row))+' пак.';info.append(title,detail);line.appendChild(info);details.appendChild(line)}
@@ -53,6 +54,17 @@ export async function mountViberSendingModule({root,core,tourId,onBack}){
   const button=event.target.closest('button');if(!button||!root.contains(button))return;
   if(button.hasAttribute('data-vsm-back')){onBack?.();return}
   if(button.hasAttribute('data-vsm-refresh')){button.disabled=true;try{await load();render()}catch(error){showError(error)}finally{button.disabled=false}return}
+  if(button.dataset.vsmResendFarm){
+   const farmId=String(button.dataset.vsmResendFarm),f=farms.find(x=>String(x.id)===farmId),phone=String(f?.phone||'').replace(/[^0-9+]/g,'');
+   const items=rows.filter(a=>String(a.gazdinstvo_id)===farmId&&qty(a)>0&&!sent(a));
+   if(!items.length){showError(Error('Нема непослатих ставки требовања за ово газдинство.'));return}
+   if(!phone){showError(Error('Газдинство нема Viber телефон.'));return}
+   const message='ТРЕБОВАЊЕ · ТУРА '+tourId+'\\n'+farmName(farmId)+'\\n\\n'+items.map(a=>productName(a.product_id)+' · '+variantName(a.variant_id)+': '+fmt(qty(a))+' пак.').join('\\n')+'\\n\\nМолим потврду количина.';
+   const opened=window.open('viber://chat?number='+encodeURIComponent(phone),'_blank');
+   try{await navigator.clipboard.writeText(message);alert('ИСТО ТРЕБОВАЊЕ је копирано за '+farmName(farmId)+'. У Viber-у налепи и пошаљи поруку. Статус остаје на чекању док не евидентираш стварно слање.')}
+   catch(error){prompt('Копирај исто требовање и пошаљи преко Viber-а:',message)}
+   return;
+  }
   if(button.dataset.vsmConfirmFarm){
    const farmId=button.dataset.vsmConfirmFarm,items=rows.filter(a=>String(a.gazdinstvo_id)===String(farmId)&&qty(a)>0&&!sent(a));
    if(!items.length){await load();render();return}
