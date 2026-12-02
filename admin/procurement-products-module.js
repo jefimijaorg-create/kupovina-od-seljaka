@@ -55,7 +55,8 @@ export async function mountProcurementProductsModule({root,core,tourId,onBack,on
   products=fail(await db.from('products').select('id,name,gazdinstvo_id,producer_name,purchase_price').order('name'),'Производи');
   variants=fail(await db.from('product_variants').select('id,product_id,name,size_label,package_value,package_unit,unit').order('product_id'),'Амбалажа');
   farms=fail(await db.from('gazdinstva').select('id,name,phone,is_active').order('name'),'Газдинства');
-  offers=fail(await db.from('product_offers').select('product_id,variant_id,gazdinstvo_id,purchase_price,is_active').eq('is_active',true),'Понуде газдинстава');\n   historyRows=fail(await db.from('tura_nabavka_istorija').select('id,tura_id,allocation_id,product_id,variant_id,gazdinstvo_id,operation,actor_id,actor_role,old_data,new_data,created_at').eq('tura_id',tourId).order('created_at',{ascending:false}).limit(250),'Историја набавке');
+  offers=fail(await db.from('product_offers').select('product_id,variant_id,gazdinstvo_id,purchase_price,is_active').eq('is_active',true),'Понуде газдинстава');
+   historyRows=fail(await db.from('tura_nabavka_istorija').select('id,tura_id,allocation_id,product_id,variant_id,gazdinstvo_id,operation,actor_id,actor_role,old_data,new_data,created_at').eq('tura_id',tourId).order('created_at',{ascending:false}).limit(250),'Историја набавке');
  }
  /* МОДУЛ НАБАВКА — стилови су централизовани у admin.css. */
 
