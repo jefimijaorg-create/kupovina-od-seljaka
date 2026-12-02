@@ -1,4 +1,4 @@
-/* ADMIN Nabavka · Version: 1.5.95 · Unified delivery formula and immutable procurement history viewer */
+/* ADMIN Nabavka · Version: 1.5.96 · Unified delivery formula and immutable procurement history viewer */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const q=x=>Math.max(0,Number(x)||0),fmt=x=>q(x).toLocaleString('sr-RS',{maximumFractionDigits:2});
 export async function mountProcurementProductsModule({root,core,tourId,onBack,onOpenViberEvidence,initialStage='overview',initialProductId=null}){
