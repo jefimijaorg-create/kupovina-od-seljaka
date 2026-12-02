@@ -4770,3 +4770,11 @@ body.nd-workspace{background:var(--nd-bg);color:var(--nd-ink);font-family:"DM Sa
 .nd-fph-shortcuts{display:flex;flex-wrap:wrap;gap:8px}
 .nd-fph-footnote{margin:0;color:#657568;font-size:11px;line-height:1.4}
 @media(max-width:650px){.nd-fph-diagnostic-grid{grid-template-columns:minmax(0,1fr);gap:8px}.nd-fph-diagnostic{padding:11px}.nd-fph-diagnostic p{min-height:0}.nd-fph-summary{align-items:flex-start}.nd-fph-summary button{width:100%}.nd-fph-action{width:100%;min-height:44px}}
+
+/* NARUVI OS — ДИРЕКТНЕ СТАВКЕ ДИЈАГНОСТИКЕ */
+.nd-fph-affected{display:grid;gap:6px;padding-top:4px;border-top:1px solid #edf1ed}
+.nd-fph-affected-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.nd-fph-affected-row span{font-size:11px;color:#657568;overflow-wrap:anywhere}
+.nd-fph-affected-row .nd-fph-action{min-height:34px;padding:6px 9px;font-size:11px;white-space:nowrap}
+.nd-fph-affected>small{font-size:10px;color:#657568}
+@media(max-width:650px){.nd-fph-affected-row{align-items:flex-start}.nd-fph-affected-row .nd-fph-action{width:auto;flex:0 0 auto}}
