@@ -153,6 +153,15 @@ async function openProcurementPanel(initialProductId=null,initialStage='overview
   }catch(error){root.innerHTML='<section class="nd-proc-error"><strong>Потврда газдинстава није отворена</strong><p></p></section>';root.querySelector('.nd-proc-error p').textContent=error.message||String(error)}
   return;
  }
+ if(initialStage==='request'){
+  root.innerHTML='<div class="nd-loading">Отварам самостални модул нарученог и требовања…</div>';
+  try{
+   const mod=await import('/admin/farm-trebuovanje-screen.js?v=1.0.0');
+   if(activeTourId!==selectedTourId||activeTourSection!=='procurement')return;
+   tourPanel=await mod.mountFarmTrebuovanjeScreen({root,core,tourId:selectedTourId,onBack:()=>mountTourOperationsView(selectedTourId,returnTourSection),onOpenViberEvidence:()=>openViberSendingModule(),onOpenConfirmation:()=>openProcurementPanel(null,'confirm')});
+  }catch(error){root.innerHTML='<section class="nd-proc-error"><strong>Самостални модул требовања није отворен</strong><p></p></section>';root.querySelector('.nd-proc-error p').textContent=error.message||String(error)}
+  return;
+ }
  root.innerHTML='<div class="nd-loading">Отварам управљање набавком…</div>';
  try{
   const mod=await import('/admin/procurement-products-module.js?v=1.6.05');
