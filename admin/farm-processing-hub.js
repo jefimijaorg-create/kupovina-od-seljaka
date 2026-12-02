@@ -2,7 +2,7 @@
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=value=>Number.isFinite(Number(value))?Number(value):0;
 const ok=(result,label)=>{if(result.error)throw new Error(label+': '+result.error.message);return result.data||[]};
-export async function mountFarmProcessingHub({root,core,tourId,onExit,onOpenTrebuovanje,onOpenConfirmation,onOpenViber,onOpenOrders,onOpenPickup,onOpenDelivery,onOpenReport,onOpenHistory}){
+export async function mountFarmProcessingHub({root,core,tourId,onExit,onOpenModule1,onOpenTrebuovanje,onOpenConfirmation,onOpenViber,onOpenOrders,onOpenPickup,onOpenDelivery,onOpenReport,onOpenHistory}){
  if(!root||!core?.client||!tourId)throw Error('Недостаје ADMIN контекст или ID туре.');
  const db=core.client,selected=String(tourId);
  let disposed=false,diagnostics=null;
@@ -61,7 +61,7 @@ export async function mountFarmProcessingHub({root,core,tourId,onExit,onOpenTreb
   ];
   let level={group:null,order:null};
   const head='';
-  const bind=()=>{root.querySelector('[data-fph-exit]')?.addEventListener('click',()=>onExit?.());root.querySelector('[data-fph-refresh]')?.addEventListener('click',()=>refresh());root.querySelectorAll('[data-fph-action]').forEach(b=>b.addEventListener('click',()=>{const actions={trebovanje:onOpenTrebuovanje,confirmation:onOpenConfirmation,pickup:onOpenPickup,orders:onOpenOrders,viber:onOpenViber,delivery:onOpenDelivery,report:onOpenReport,history:onOpenHistory};actions[b.dataset.fphAction]?.(b.dataset.fphProduct||null,b.dataset.fphVariant||null,b.dataset.fphItem||null)}));root.querySelectorAll('[data-fph-module]').forEach(b=>b.addEventListener('click',()=>{const n=Number(b.dataset.fphModule);if(n===0){onOpenModule1?.();return}if(n===1){onOpenPickup?.();return}level.group=2;level.order=null;draw()}));};
+  const bind=()=>{root.querySelector('[data-fph-exit]')?.addEventListener('click',()=>onExit?.());root.querySelector('[data-fph-refresh]')?.addEventListener('click',()=>refresh());root.querySelectorAll('[data-fph-action]').forEach(b=>b.addEventListener('click',()=>{const actions={trebovanje:onOpenTrebuovanje,confirmation:onOpenConfirmation,pickup:onOpenPickup,diagnostics:onOpenTrebuovanje,orders:onOpenOrders,viber:onOpenViber,delivery:onOpenDelivery,report:onOpenReport,history:onOpenHistory};actions[b.dataset.fphAction]?.(b.dataset.fphProduct||null,b.dataset.fphVariant||null,b.dataset.fphItem||null)}));root.querySelectorAll('[data-fph-module]').forEach(b=>b.addEventListener('click',()=>{const n=Number(b.dataset.fphModule);if(n===0){onOpenModule1?.();return}if(n===1){onOpenPickup?.();return}level.group=2;level.order=null;draw()}));};
   const draw=()=>{
    let content='';
    if(level.group===null){
