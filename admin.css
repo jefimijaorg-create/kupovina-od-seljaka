@@ -5182,3 +5182,21 @@ body.nd-workspace{background:var(--nd-bg);color:var(--nd-ink);font-family:"DM Sa
 .nd-workspace .ndp-fc-customer-row b{font-size:13px;overflow-wrap:anywhere}
 .nd-workspace .ndp-fc-customer-row strong{white-space:nowrap;color:#285b3c;font-size:15px}
 .nd-workspace .ndp-fc-customer-row strong small{font-size:10px}
+
+
+/* МОДУЛ 1 — ГРУПИСАНА ДОДЕЛА ПО ПРОИЗВОДУ И АМБАЛАЖИ */
+.nd-atm1-stage-content .ndp-farm-product-group{display:grid;gap:6px;min-width:0;margin:0;padding:9px;border:1px solid #DCE4DC;border-radius:11px;background:#fff}
+.nd-atm1-stage-content .ndp-farm-product-group-head{display:flex;align-items:flex-start;gap:8px;padding:2px 3px 7px;border-bottom:1px solid #E7ECE7}
+.nd-atm1-stage-content .ndp-farm-product-group-head>div{display:grid;gap:3px;min-width:0}
+.nd-atm1-stage-content .ndp-farm-product-group-head b{color:#285B3C;font-size:15px;font-weight:850}
+.nd-atm1-stage-content .ndp-farm-product-group-head small{color:#68766C;font-size:11px}
+.nd-atm1-stage-content .ndp-farm-product-group-head strong{color:#285B3C;font-size:12px;font-weight:850}
+.nd-atm1-stage-content .ndp-farm-product-pack-list{display:grid;gap:5px;min-width:0}
+.nd-atm1-stage-content .ndp-farm-assign-pack{display:grid;gap:5px;min-width:0;padding:8px;border:1px solid #E4EAE4;border-radius:9px;background:#F8FAF8}
+.nd-atm1-stage-content .ndp-farm-assign-pack header{display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0}
+.nd-atm1-stage-content .ndp-farm-assign-pack header>div{display:grid;gap:2px;min-width:0}
+.nd-atm1-stage-content .ndp-farm-assign-pack header b{font-size:13px;font-weight:800}
+.nd-atm1-stage-content .ndp-farm-assign-pack header small{color:#68766C;font-size:10px;line-height:1.35}
+.nd-atm1-stage-content .ndp-farm-assign-pack header>strong{flex:0 0 auto;color:#285B3C;font-size:14px;text-align:right}
+.nd-atm1-stage-content .ndp-farm-assign-pack header>strong small{display:block;font-size:9px}
+.nd-atm1-stage-content .ndp-farm-measure-missing{color:#A66A20!important}
