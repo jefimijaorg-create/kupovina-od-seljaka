@@ -4740,3 +4740,11 @@ body.nd-workspace{background:var(--nd-bg);color:var(--nd-ink);font-family:"DM Sa
 .nd-proc-live .ndp-farm-assign-product .ndp-farm-request-quantity input{flex:0 0 88px;width:88px;min-height:48px}
 @media(max-width:767px){.nd-proc-live .ndp-farm-assign-products{grid-template-columns:minmax(0,1fr)}.nd-proc-live .ndp-farm-assign-footer{align-items:stretch;flex-direction:column}.nd-proc-live .ndp-farm-cart-submit{width:100%}}
 /* КРАЈ — ТРЕБОВАЊЕ ПО ГАЗДИНСТВУ */
+
+
+/* МОДУЛ ТРЕБОВАЊЕ — ПРЕТРАГА ГАЗДИНСТВА УМЕСТО ЛИСТЕ */
+.nd-proc-live .ndp-farm-first-search-label{display:grid;gap:6px;padding:12px 14px;border:1px solid #dce4dc;border-radius:12px;background:#fff;color:#344238;font-size:13px;font-weight:850}
+.nd-proc-live [data-trebuovanje-farm-search]{width:100%;min-height:48px;padding:10px 13px;border:1px solid #b9cbbb;border-radius:10px;background:#F3F5F2;color:#344238;font-size:16px;font-weight:600}
+.nd-proc-live [data-trebuovanje-farm-search]:focus-visible{outline:2px solid #285B3C;outline-offset:1px;border-color:#285B3C}
+.nd-proc-live .ndp-farm-search-hint{padding:14px;border:1px dashed #c8d9ca;border-radius:10px;background:#fff;color:#647166;font-size:13px;line-height:1.4}
+/* КРАЈ — ПРЕТРАГА ГАЗДИНСТВА */
