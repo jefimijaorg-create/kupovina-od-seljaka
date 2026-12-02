@@ -4677,3 +4677,33 @@ body.nd-workspace{background:var(--nd-bg);color:var(--nd-ink);font-family:"DM Sa
 .nd-workspace:has(#tourWorkspaceBar:not([hidden])) .nd-topbar #activeTourStatus{display:none}
 .nd-workspace:has(#tourWorkspaceBar:not([hidden])) .nd-topbar #procurementBtn{display:none}
 /* КРАЈ — ЈЕДНО ЗАГЛАВЉЕ ТУРЕ */
+
+/* NARUVI OS — Самостални модул „Наручено и требовање“ */
+.ndp-module-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:0 0 12px;background:#fff;border:1px solid #dce5dc;border-radius:14px;color:#344238}
+.ndp-module-heading>div{min-width:0}
+.ndp-module-heading small{display:block;color:#58715e;font-size:11px;font-weight:800;letter-spacing:.04em}
+.ndp-module-heading h1{margin:3px 0;font-size:clamp(18px,2.4vw,25px);line-height:1.15;font-weight:900}
+.ndp-module-heading p{margin:4px 0 0;font-size:13px;color:#5e6e61}
+.ndp-module-heading button{flex:0 0 auto;min-height:42px;padding:9px 13px;border:1px solid #285b3c;border-radius:10px;background:#285b3c;color:#fff;font:inherit;font-weight:800}
+@media(max-width:600px){.ndp-module-heading{align-items:flex-start;flex-wrap:wrap;padding:11px}.ndp-module-heading button{width:100%}}
+
+/* NARUVI OS — Централна међустраница туре у обради */
+.nd-farm-processing-hub{max-width:100%;color:#344238}
+.nd-fph-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;margin:0 0 14px;background:#fff;border:1px solid #dce5dc;border-radius:15px}
+.nd-fph-head>div{min-width:0}
+.nd-fph-head small{display:block;color:#58715e;font-size:11px;font-weight:800;letter-spacing:.04em}
+.nd-fph-head h1{margin:5px 0;font-size:clamp(20px,2.8vw,29px);line-height:1.15;font-weight:900}
+.nd-fph-head p{margin:5px 0 0;color:#5e6e61;font-size:13px}
+.nd-fph-head button{min-height:44px;padding:10px 14px;border:1px solid #285b3c;border-radius:11px;background:#285b3c;color:#fff;font:inherit;font-weight:800}
+.nd-fph-intro{display:flex;flex-direction:column;gap:4px;margin:0 0 12px;padding:0 2px}
+.nd-fph-intro strong{font-size:17px;font-weight:900}
+.nd-fph-intro span{font-size:13px;color:#657568}
+.nd-fph-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nd-fph-card{display:grid;grid-template-columns:38px minmax(0,1fr) 20px;align-items:center;gap:12px;min-width:0;min-height:94px;padding:14px;text-align:left;border:1px solid #dce5dc;border-radius:14px;background:#fff;color:#344238;cursor:pointer}
+.nd-fph-card:focus-visible{outline:3px solid #e8a04a;outline-offset:2px}
+.nd-fph-number{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#edf3ed;color:#285b3c;font-size:12px;font-weight:900}
+.nd-fph-card-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
+.nd-fph-card-copy strong{font-size:15px;line-height:1.2;font-weight:900}
+.nd-fph-card-copy small{font-size:12px;line-height:1.4;color:#657568}
+.nd-fph-arrow{font-size:21px;font-weight:800;color:#285b3c}
+@media(max-width:650px){.nd-fph-head{align-items:flex-start;flex-wrap:wrap;padding:12px}.nd-fph-head button{width:100%}.nd-fph-grid{grid-template-columns:minmax(0,1fr);gap:8px}.nd-fph-card{min-height:80px;padding:11px}}
