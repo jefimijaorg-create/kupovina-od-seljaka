@@ -113,7 +113,9 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
     const variantIds = uniq(state.items.map(x=>x.variant_id));
     const farmIds = uniq(state.items.map(x=>x.gazdinstvo_id));
     const ordersResult = orderIds.length ? await client.from('porudzbine').select('id,kupac_id,status,procurement_status,telefon,punkt_id,adresa_dostave,dostava_obradjena,dostava_obradjena_at,ukupna_cena,naplaceno,napomena,dostavljac,created_at').in('id',orderIds) : {data:[],error:null};
-    state.orders = fail(ordersResult, 'Поруџбине');\n    /* Хронолошки редослед је tie-breaker при аутоматској расподели мањка. */\n    const createdAtByOrder=new Map(state.orders.map(order=>[String(order.id),Date.parse(order.created_at)||0]));\n    state.items.sort((a,b)=>(createdAtByOrder.get(String(a.porudzbina_id))||0)-(createdAtByOrder.get(String(b.porudzbina_id))||0)||String(a.porudzbina_id).localeCompare(String(b.porudzbina_id),'en',{numeric:true})||String(a.id).localeCompare(String(b.id),'en',{numeric:true}));
+    state.orders = fail(ordersResult, 'Поруџбине');\n    /* Хронолошки редослед је tie-breaker при аутоматској расподели мањка. */
+    const createdAtByOrder=new Map(state.orders.map(order=>[String(order.id),Date.parse(order.created_at)||0]));
+    state.items.sort((a,b)=>(createdAtByOrder.get(String(a.porudzbina_id))||0)-(createdAtByOrder.get(String(b.porudzbina_id))||0)||String(a.porudzbina_id).localeCompare(String(b.porudzbina_id),'en',{numeric:true})||String(a.id).localeCompare(String(b.id),'en',{numeric:true}));
     // Поруџбене ставке су извор истине за продајни износ; заглавље може остати
     // застарело после измене ставке (нпр. додавања/промене козјег млека).
     const orderTotalsById=new Map();
@@ -390,12 +392,19 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
         const pool=pickupPool.get(pair);pool.total+=packages;pool.allocations.push(allocation);
       }
       const partialPickupPairs=new Set(),requestedPool=new Map();
-      const requestedPackagesFor=item=>{\n        const ordered=Math.max(0,Number(item.package_count)||0),variant=variantMap.get(String(item.variant_id)),size=Number(item.package_size||variant?.package_value),raw=item.kolicina_za_isporuku,delivered=size>0?Math.max(0,Number(item.isporucena_kolicina||0)/size):0,requested=raw!==null&&raw!==undefined&&raw!==''&&Number.isFinite(size)&&size>0?Math.max(0,Number(raw)/size):ordered;\n        return Math.min(ordered,Math.max(delivered,requested));\n      };\n      for(const item of state.items){const pair=productPair(item);requestedPool.set(pair,(requestedPool.get(pair)||0)+requestedPackagesFor(item));}
+      const requestedPackagesFor=item=>{
+        const ordered=Math.max(0,Number(item.package_count)||0),variant=variantMap.get(String(item.variant_id)),size=Number(item.package_size||variant?.package_value),raw=item.kolicina_za_isporuku,delivered=size>0?Math.max(0,Number(item.isporucena_kolicina||0)/size):0,requested=raw!==null&&raw!==undefined&&raw!==''&&Number.isFinite(size)&&size>0?Math.max(0,Number(raw)/size):ordered;
+        return Math.min(ordered,Math.max(delivered,requested));
+      };
+      for(const item of state.items){const pair=productPair(item);requestedPool.set(pair,(requestedPool.get(pair)||0)+requestedPackagesFor(item));}
       for(const [pair,pool] of pickupPool){
         const demand=demandPool.get(pair)||0,items=state.items.filter(item=>productPair(item)===pair);
         if(pool.total+0.000001<demand){
           partialPickupPairs.add(pair);
-          /* Мањак се додељује строго по created_at поруџбине; поштујемо припремљену количину сваког купца. */\n          let remainingPickup=pool.total;\n          for(const item of items){const requested=requestedPackagesFor(item),quantity=Math.min(requested,Math.max(0,remainingPickup));if(quantity>0){pickupByItem.set(String(item.id),[{quantity,allocation:null,pickedAtFarm:pool.total,exceedsPickup:false,autoPool:true,preparedOrderQuantity:true,chronologicalShortage:true}]);remainingPickup-=quantity;}}\n          continue;
+          /* Мањак се додељује строго по created_at поруџбине; поштујемо припремљену количину сваког купца. */
+          let remainingPickup=pool.total;
+          for(const item of items){const requested=requestedPackagesFor(item),quantity=Math.min(requested,Math.max(0,remainingPickup));if(quantity>0){pickupByItem.set(String(item.id),[{quantity,allocation:null,pickedAtFarm:pool.total,exceedsPickup:false,autoPool:true,preparedOrderQuantity:true,chronologicalShortage:true}]);remainingPickup-=quantity;}}
+          continue;
         }
         for(const item of items){
           const quantity=Math.max(0,Number(item.package_count)||0);
