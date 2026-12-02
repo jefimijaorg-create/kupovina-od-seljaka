@@ -1,7 +1,7 @@
 /* NARUVI OS — МОДУЛ 1 · СЛАЊЕ ГАЗДИНСТВУ И ПОТВРДА · v1.2.0
    Самосталан мобилни ток. Користи постојеће модуле и евиденције без дуплирања уписа.
 */
-import { mountFarmTrebuovanjeScreen } from './farm-trebuovanje-screen.js';
+import { mountFarmTrebuovanjeScreen } from './farm-trebuovanje-screen.js?v=1.2.1';
 import { mountViberSendingModule } from './viber-sending-module.js';
 import { mountFarmConfirmationScreen } from './farm-confirmation-screen.js';
 
