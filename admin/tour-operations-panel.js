@@ -1,6 +1,6 @@
 /*
  * NARUČI DOMAĆE — TOUR OPERATIONS PANEL
- * Version: 1.5.111
+ * Version: 1.5.112
  * Updated: 2026-11-30
  * Delivery: stops, customer drill-down, handover cards and checked-only charging split into focused modules.
  * Description: Delivery views and stock/charge logic split into focused modules; existing Supabase workflow retained.
@@ -15,7 +15,7 @@ const fmtQty = (count, size, unit) => {
 };
 const fail = (result, label) => { if (result.error) throw new Error(label + ': ' + result.error.message); return result.data || []; };
 
-export async function mountTourOperations({ root, core, tourId, onBack, onOpenProcurement, initialTab='orders' }) {
+export async function mountTourOperations({ root, core, tourId, onBack, onOpenProcurement, onSectionChange, initialTab='orders' }) {
   if (!root || !core || core.authenticated !== true || !core.client || !tourId) throw new Error('Недостаје потврђено ADMIN језгро или ID туре.');
   const client = core.client;
   const [deliveryStopsModule, deliveryCustomersModule, deliveryCustomerCardModule, deliveryStockModule] = await Promise.all([
@@ -27,7 +27,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
   const role = core.getState().role;
   const canReadProducts = ['admin','super_admin'].includes(role);
   const canManageOrders = ['admin','super_admin','operator'].includes(role);
-  let activeTab = ['orders','products','delivery','traceability'].includes(initialTab) ? initialTab : 'orders', returnFromReport='orders', disposed = false, loadToken = 0, groupedOrdersView = null, statusBusy = false, deliveryBusy = false, selectedDeliveryPointId = null, selectedDeliveryCustomerGroupKey = null;
+  let activeTab = ['orders','products','delivery','traceability','report'].includes(initialTab) ? initialTab : 'orders', returnFromReport='orders', disposed = false, loadToken = 0, groupedOrdersView = null, statusBusy = false, deliveryBusy = false, selectedDeliveryPointId = null, selectedDeliveryCustomerGroupKey = null;
   let deliveryView = 'routes', pickupFeedback='', deliveryFilterProductId=null, deliveryFilterVariantId=null;
   let calculatorExpression='0', calculatorJustEvaluated=false;
   const state = { tour:null, items:[], orders:[], customers:[], products:[], variants:[], productOffers:[], farms:[], itemAllocations:[], procurementAllocations:[], tourStops:[], points:[], deferredDeliveries:[], availableTours:[] };
@@ -826,7 +826,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
     /* Оперативни HERO се премешта у глобално заглавље да би мени и подаци туре били у истом реду. */
     const compactOpsHead=shell.querySelector('.nd-ops-head');
     compactOpsHead?.querySelector('[data-back]')?.addEventListener('click',onBack);
-    compactOpsHead?.querySelector('[data-open-report]')?.addEventListener('click',()=>{if(activeTab==='report')return;returnFromReport=activeTab;activeTab='report';render();});
+    compactOpsHead?.querySelector('[data-open-report]')?.addEventListener('click',()=>{if(activeTab==='report')return;returnFromReport=activeTab;activeTab='report';onSectionChange?.('report');render();});
     shell.querySelector('[data-report-print]')?.addEventListener('click',()=>window.print());
     shell.querySelectorAll('[data-delivery-check-all]').forEach(button=>button.addEventListener('click',async()=>{
       if(deliveryBusy||button.disabled||state.tour.status!=='processing')return;
@@ -892,7 +892,7 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
     shell.querySelectorAll('[data-delivery-view]').forEach(button=>button.addEventListener('click',()=>{deliveryView=['pickup','vehicle'].includes(button.dataset.deliveryView)?button.dataset.deliveryView:'routes';render();}));
     shell.querySelector('[data-delivery-tour-filter]')?.addEventListener('change',event=>{const y=window.scrollY,value=event.currentTarget.value;if(!value){deliveryFilterProductId=null;deliveryFilterVariantId=null;}else{const parts=value.split('::');deliveryFilterProductId=parts[0];deliveryFilterVariantId=parts.slice(1).join('::');}selectedDeliveryPointId=null;selectedDeliveryCustomerGroupKey=null;render();window.scrollTo(0,y);});
     shell.querySelector('[data-delivery-filter-clear]')?.addEventListener('click',()=>{if(deliveryFilterProductId===null||deliveryFilterVariantId===null)return;const y=window.scrollY;deliveryFilterProductId=null;deliveryFilterVariantId=null;selectedDeliveryPointId=null;selectedDeliveryCustomerGroupKey=null;render();window.scrollTo({top:y,behavior:'instant'});});
-    shell.querySelector('[data-report-back]')?.addEventListener('click',()=>{activeTab=['orders','products','delivery','traceability'].includes(returnFromReport)?returnFromReport:'orders';render();});
+    shell.querySelector('[data-report-back]')?.addEventListener('click',()=>{activeTab=['orders','products','delivery','traceability'].includes(returnFromReport)?returnFromReport:'orders';onSectionChange?.(activeTab);render();});
     const calcOverlay=shell.querySelector('[data-calculator-overlay]'),calcDisplay=shell.querySelector('[data-calculator-display]'),calcCaption=shell.querySelector('[data-calculator-expression]');
     const updateCalc=()=>{if(calcDisplay)calcDisplay.textContent=calculatorExpression.replace(/\./g,',')||'0';};
     const closeCalc=()=>{if(calcOverlay)calcOverlay.hidden=true;};
