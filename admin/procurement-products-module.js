@@ -160,13 +160,24 @@ export async function mountProcurementProductsModule({root,core,tourId,onBack,on
   }
 
   if(stage===2){
-   if(farmFilter==='all'){/* Fall through to the active-farm chooser below. */}
-   if(farmFilter!=='all'){
-   const farm=farms.find(f=>String(f.id)===String(farmFilter)),groupsForFarm=farmCartGroups();
-   const productCards=groupsForFarm.map(g=>{const s=sums(g),focused=key(g.p,g.v)===focusedAllocationKey,available=s.free;return '<article class="ndp-farm-assign-product ndp-farm-request-card ndp-farm-request-card-compact '+(focused?'ndp-allocation-focused':'')+'"><header><div><b>'+esc(pName(g.p))+'</b><small>'+esc(vName(g.v))+'</small></div><strong>'+fmt(focused?available:s.short)+' <small>пак. '+(focused?'слободно':'неиспоручено')+'</small></strong></header><label class="ndp-farm-request-quantity ndp-farm-request-quantity-compact"><span><b>Ново требовање</b><small>'+(focused?'Максимум за ову ставку: '+fmt(available)+' пак.':'Слободно за доделу: '+fmt(available)+' пак.')+'</small></span><input type="number" min="0" max="'+farmCartMax(g)+'" step="1" inputmode="numeric" data-farm-cart-input="'+esc(key(g.p,g.v))+'" value="'+farmCartQty(g)+'" aria-label="Количина '+esc(pName(g.p)+' '+vName(g.v))+'"></label></article>'}).join('');
-   root.querySelector('.nd-proc-live').innerHTML='<section class="ndp-farm-assign"><header><div><small>ДОДЕЛА ГАЗДИНСТВУ</small><h2>'+esc(farm?.name||fName(farmFilter))+'</h2><p>Ово је додела за изабрано газдинство. Слободна количина није већ додељена; потврђивање и Viber слање су одвојени кораци.</p></div><button type="button" class="ndp-btn secondary" data-farm="all">← Друга газдинства</button></header><div class="ndp-farm-assign-products">'+(productCards||'<div class="ndp-empty">Ово газдинство нема активне понуде за производе у овој тури.</div>')+'</div><footer class="ndp-farm-assign-footer"><b>Изабрано: '+fmt(farmCartTotal())+' пак.</b><button type="button" class="ndp-farm-cart-submit" data-submit-farm-cart '+(farmCartTotal()<=0?'disabled':'')+'>ПРИПРЕМИ ТРЕБОВАЊЕ</button></footer></section>';
-   return;
+   if(farmFilter==='all'){
+    const allocationGroups=demandGroups().filter(g=>sums(g).free>0);
+    const farmOptions=activeFarms.map(f=>{
+      const availableGroups=allocationGroups.filter(g=>farmCanSupply(g,f.id));
+      if(!availableGroups.length)return '';
+      const availablePackages=availableGroups.reduce((n,g)=>n+farmCartMax(g),0);
+      return '<button type="button" class="ndp-farm-first-choice" data-farm-choose="'+esc(f.id)+'"><span class="ndp-farm-first-copy"><b>'+esc(f.name)+'</b><small>'+availableGroups.length+' '+(availableGroups.length===1?'производ':'производа')+' за требовање</small></span><span class="ndp-farm-first-action">Изабери <b>→</b></span></button>';
+    }).join('');
+    root.querySelector('.nd-proc-live').innerHTML='<section class="ndp-farm-first"><header><div><small>НАРУЧЕНО И ТРЕБОВАЊЕ</small><h2>Изабери газдинство</h2><p>Отвори газдинство. Приказаће се само његови производи.</p></div></header><div class="ndp-farm-first-list">'+(farmOptions||'<div class="ndp-empty">Нема газдинстава са слободним производима за требовање у овој тури.</div>')+'</div></section>';
+    return;
    }
+   const farm=farms.find(f=>String(f.id)===String(farmFilter)),groupsForFarm=farmCartGroups();
+   const productCards=groupsForFarm.map(g=>{
+    const available=farmCartMax(g),qty=farmCartQty(g);
+    return '<article class="ndp-farm-assign-product ndp-farm-request-card ndp-farm-request-card-compact"><header><div><b>'+esc(pName(g.p))+'</b><small>'+esc(vName(g.v))+'</small></div><strong>'+fmt(available)+' <small>пак. слободно</small></strong></header><label class="ndp-farm-request-quantity ndp-farm-request-quantity-compact"><span><b>Додели количину</b><small>Највише '+fmt(available)+' паковања</small></span><input type="number" min="0" max="'+available+'" step="1" inputmode="numeric" data-farm-cart-input="'+esc(key(g.p,g.v))+'" value="'+qty+'" aria-label="Количина '+esc(pName(g.p)+' '+vName(g.v))+'"></label></article>';
+   }).join('');
+   root.querySelector('.nd-proc-live').innerHTML='<section class="ndp-farm-assign"><header><div><small>ИЗАБРАНО ГАЗДИНСТВО</small><h2>'+esc(farm?.name||fName(farmFilter))+'</h2><p>Унеси количину само за производе овог газдинства.</p></div><button type="button" class="ndp-btn secondary" data-farm="all">← Газдинства</button></header><div class="ndp-farm-assign-products">'+(productCards||'<div class="ndp-empty">Ово газдинство тренутно нема производа са слободном количином за доделу.</div>')+'</div><footer class="ndp-farm-assign-footer"><b>Укупно за требовање: '+fmt(farmCartTotal())+' пак.</b><button type="button" class="ndp-farm-cart-submit" data-submit-farm-cart '+(farmCartTotal()<=0?'disabled':'')+'>САЧУВАЈ ТРЕБОВАЊЕ</button></footer></section>';
+   return;
   }
   let h=header+'<div class="ndp-toolbar">'+(stage===1?'':'<div class="ndp-all-products-tab"><button class="ndp-all-products-button '+(stage===0?'active':'')+'" data-all-products>▦ СВИ ПРОИЗВОДИ <span>Преглед целе туре</span></button><button type="button" class="ndp-batch-mode-toggle '+(batchMode?'active':'')+'" data-batch-mode-toggle>'+(batchMode?'✓ Групна расподела · укључена':'Групна расподела')+'</button></div>')+'<div class="ndp-obligations">'+[['free','За доделу',c.free,c.freeMeasure,2,'orange'],['pickup','За преузимање',c.pickup,c.pickupMeasure,4,'green'],['short','Недостаје за купца',c.short,c.shortMeasure,1,'red']].map(x=>'<button class="ndp-tile '+x[5]+' '+(stage===x[4]?'active':'')+'" data-stage="'+x[4]+'"><b>'+fmt(x[2])+' пак.</b><small>'+x[1]+'<span class="ndp-kpi-measure">'+(x[3]?' · '+esc(x[3]):'')+'</span></small></button>').join('')+'</div>';
   h+=(stage===1||stage===2?'':'<div class="ndp-farmsbar"><label class="ndp-farm-filter-label" for="ndp-farm-filter">Филтер газдинства</label><select id="ndp-farm-filter" class="ndp-farm-filter" data-farm-filter><option value="all" '+(farmFilter==='all'?'selected':'')+'>Сва газдинства · сви производи</option>'+activeFarms.map(f=>'<option value="'+esc(f.id)+'" '+(String(farmFilter)===String(f.id)?'selected':'')+'>'+esc(f.name)+'</option>').join('')+'</select></div>');
