@@ -1,4 +1,4 @@
-/* NARUVI OS — Самостални оперативни модул „ЧЕКА ПОТВРДУ“ · Version 1.0.2 */
+/* NARUVI OS — Самостални оперативни модул „ЧЕКА ПОТВРДУ“ · Version 1.1.0 */
 import { renderFarmConfirmationModule, bindFarmConfirmationModule } from './farm-confirmation-module.js';
 
 const q=value=>Math.max(0,Number(value)||0);
@@ -13,7 +13,7 @@ const sent=row=>Boolean(row.viber_poslato_at)||(row.naruceno===true&&row.viber_s
 export async function mountFarmConfirmationScreen({root,core,tourId,onBack}){
  if(!root||!core?.client||!tourId)throw Error('Недостаје ADMIN база или ID активне туре.');
  const db=core.client,events=new AbortController();
- let disposed=false,bound=false,filter='all',rows=[],farms=[],products=[],variants=[],tour=null;
+ let disposed=false,bound=false,filter='all',selectedId=null,rows=[],farms=[],products=[],variants=[],tour=null;
  const assertProcessing=async()=>{
   const result=await db.from('ture').select('id,status').eq('id',tourId).maybeSingle();
   if(result.error)throw result.error;
@@ -38,8 +38,8 @@ export async function mountFarmConfirmationScreen({root,core,tourId,onBack}){
   if(disposed)return;
   const waiting=rows.filter(row=>sent(row)&&pending(row)>0&&(filter==='all'||String(row.gazdinstvo_id)===String(filter)));
   const nav='<nav class="ndp-proc-module-nav" aria-label="Оперативни модули"><button type="button" data-confirm-back>← Набавка</button><button type="button" data-confirm-refresh>Освежи</button></nav>';
-  root.innerHTML=renderFarmConfirmationModule({moduleNav:nav,waitingRows:waiting,farmFilter:filter,farms,fName,pName,vName,req:requested,conf:confirmed,rejected,pending,esc,fmt});
-  if(!bound){bound=true;bindFarmConfirmationModule({root,signal:events.signal,onFilterChange:value=>{filter=value;render()},onAction:async(id,action,values)=>{
+  root.innerHTML=renderFarmConfirmationModule({moduleNav:nav,waitingRows:waiting,farmFilter:filter,selectedId,farms,fName,pName,vName,req:requested,conf:confirmed,rejected,pending,esc,fmt});
+  if(!bound){bound=true;bindFarmConfirmationModule({root,signal:events.signal,onFilterChange:value=>{filter=value;selectedId=null;render()},onOpen:id=>{selectedId=id;render()},onListBack:()=>{selectedId=null;render()},onAction:async(id,action,values)=>{
    if(action!=='save')throw Error('Непозната акција потврде.');
    await assertProcessing();
    const latest=await db.from('tura_nabavka_dodele').select('id,tura_id,naruceno_pakovanja,broj_pakovanja,potvrdjeno_pakovanja,odbijeno_pakovanja,naruceno,viber_status,viber_poslato_at').eq('id',id).eq('tura_id',tourId).maybeSingle();
@@ -51,7 +51,7 @@ export async function mountFarmConfirmationScreen({root,core,tourId,onBack}){
    const patch={broj_pakovanja:newConfirmed,naruceno_pakovanja:requested(row),potvrdjeno_pakovanja:newConfirmed,odbijeno_pakovanja:newRejected,naruceno:true,potvrdjeno_at:new Date().toISOString(),updated_at:new Date().toISOString()};
    const saved=await db.from('tura_nabavka_dodele').update(patch).eq('id',id).eq('tura_id',tourId).select('id,potvrdjeno_pakovanja,odbijeno_pakovanja,broj_pakovanja').maybeSingle();
    if(saved.error)throw saved.error;if(!saved.data||Number(saved.data.potvrdjeno_pakovanja)!==newConfirmed||Number(saved.data.odbijeno_pakovanja)!==newRejected||Number(saved.data.broj_pakovanja)!==newConfirmed)throw Error('База није потврдила одговор газдинства.');
-   await load();render();
+   await load();selectedId=null;render();
   }});}
   root.querySelector('[data-confirm-back]')?.addEventListener('click',()=>onBack?.(),{signal:events.signal});
   root.querySelector('[data-confirm-refresh]')?.addEventListener('click',async()=>{try{await load();render()}catch(error){root.innerHTML='<section class="ndp-empty">'+esc(error.message||error)+'</section>'}},{signal:events.signal});
