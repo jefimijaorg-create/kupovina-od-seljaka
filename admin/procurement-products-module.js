@@ -1,4 +1,4 @@
-/* ADMIN Nabavka · Version: 1.6.05 · Confirmation screen delegated to standalone module */
+/* ADMIN Nabavka · Version: 1.6.06 · Confirmation screen delegated to standalone module */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const q=x=>Math.max(0,Number(x)||0),fmt=x=>q(x).toLocaleString('sr-RS',{maximumFractionDigits:2});
 export async function mountProcurementProductsModule({root,core,tourId,onBack,onOpenViberEvidence,onOpenConfirmation,initialStage='overview',initialProductId=null}){
