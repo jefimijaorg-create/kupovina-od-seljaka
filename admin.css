@@ -4632,3 +4632,10 @@ body.nd-workspace{background:var(--nd-bg);color:var(--nd-ink);font-family:"DM Sa
 @media(min-width:768px) and (max-width:1024px){.nd-workspace .nd-tour-workspace-bar{padding:5px 6px}.nd-workspace .nd-tour-workspace-top{gap:5px}.nd-workspace .nd-tour-workspace-top>button{min-height:34px;padding:5px 7px;font-size:10px}.nd-workspace .nd-tour-workspace-title{gap:5px}.nd-workspace .nd-tour-workspace-title strong{font-size:11px}.nd-workspace .nd-tour-workspace-title span{font-size:8px;padding:3px 5px}.nd-workspace #tourManagementMenu summary{min-height:34px;padding:5px 7px;font-size:9px}.nd-workspace .nd-tour-bottom-nav button{font-size:9px;padding:5px 3px}}
 @media(max-width:767px){.nd-workspace .nd-tour-workspace-bar{padding:6px}.nd-workspace .nd-tour-workspace-top{flex-wrap:wrap;gap:5px}.nd-workspace .nd-tour-workspace-top>button{min-height:38px;padding:6px 9px}.nd-workspace .nd-tour-workspace-title{order:3;flex:1 1 100%;padding:3px 2px}.nd-workspace .nd-tour-workspace-title strong{font-size:13px}.nd-workspace #tourManagementMenu{margin-left:auto}.nd-workspace .nd-tour-bottom-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:5px max(6px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}.nd-workspace .nd-tour-bottom-nav button{min-height:40px;font-size:10px}.nd-workspace .nd-main:has(.nd-tour-operations-root:not([hidden])){padding-bottom:118px}}
 /* КРАЈ — РАДНИ ОКВИР ТУРЕ */
+
+/* САКРИВАЊЕ СТАРОГ ДУПЛИРАНОГ ЗАГЛАВЉА У НОВОМ КОНТЕКСТУ ТУРЕ */
+.nd-workspace .nd-tour-workspace-bar[hidden],.nd-workspace .nd-tour-bottom-nav[hidden]{display:none}
+.nd-workspace:has(#tourWorkspaceBar:not([hidden])) .nd-topbar>.nd-ops-head{display:none}
+.nd-workspace:has(#tourWorkspaceBar:not([hidden])) .nd-topbar #activeTourStatus{display:none}
+.nd-workspace:has(#tourWorkspaceBar:not([hidden])) .nd-topbar #procurementBtn{display:none}
+/* КРАЈ — ЈЕДНО ЗАГЛАВЉЕ ТУРЕ */
