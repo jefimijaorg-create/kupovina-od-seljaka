@@ -4953,3 +4953,8 @@ body.nd-workspace{background:var(--nd-bg);color:var(--nd-ink);font-family:"DM Sa
  .nd-workspace .nd-atm1-steps small{font-size:9px}
  .nd-workspace .nd-fph-module-card{grid-template-columns:28px minmax(0,1fr) auto 12px;gap:7px;padding:9px}
 }
+
+
+/* ПРАЗНИ САМОСТАЛНИ МОДУЛИ АКТИВНЕ ТУРЕ — РАДНА ОСНОВА */
+.nd-workspace .nd-atm1-empty{min-height:calc(100dvh - 190px)}
+.nd-workspace .nd-atm1-empty-body{min-height:36px;border:0;background:transparent}
