@@ -1,4 +1,4 @@
-/* NARUVI OS — Оперативни центар активне туре · v1.3.0 */
+/* NARUVI OS — Оперативни центар активне туре · v1.3.2 */
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=value=>Number.isFinite(Number(value))?Number(value):0;
 const ok=(result,label)=>{if(result.error)throw new Error(label+': '+result.error.message);return result.data||[]};
@@ -48,7 +48,7 @@ export async function mountFarmProcessingHub({root,core,tourId,onExit,onOpenModu
   const i=data.issues,integrity=[...new Map(i.packaging.concat(i.over).map(x=>[String(x.id),x])).values()],groups=[
    ['module1','1. ТРЕБОВАЊЕ, VIBER И ПОТВРДА ГАЗДИНСТВА',0,'Самосталан модул — тренутно празан','module1','Отвори модул 1',[]],
    ['module2','2. ПОТВРДЕ И ПРЕУЗИМАЊЕ РОБЕ',0,'Самосталан модул — тренутно празан','pickup','Отвори преузимање',i.pickup.concat(i.picked).map(r=>data.items.find(x=>String(x.product_id)===String(r.product_id)&&String(x.variant_id)===String(r.variant_id))).filter(Boolean)],
-   ['module3','3. ВИШКОВИ И ПОСЕБНИ ИЗУЗЕЦИ',0,'Самосталан модул — тренутно празан','diagnostics','Отвори провере',integrity.concat(i.farms,i.unknown)],
+   ['module3','3. СПИСАК ДОСТАВЕ',data.items.length, 'Пункт → сатница → купци → списак доставе','delivery-list','Отвори списак доставе',[]],
    ['request','ТРЕБОВАЊА ЗА ПРИПРЕМУ',i.unallocated.length,'Паковања која треба припремити за газдинство','trebovanje','Отвори требовање',i.unallocated],
    ['viber','VIBER — СЛАЊЕ ТРЕБОВАЊА',i.draft.length+i.waiting.length,'Провери шта чека слање и шта је већ послато','viber','Отвори Viber слање',i.draft.concat(i.waiting).map(r=>data.items.find(x=>String(x.product_id)===String(r.product_id)&&String(x.variant_id)===String(r.variant_id))).filter(Boolean)],
    ['confirmed','ПОТВРЂЕНА РОБА ГАЗДИНСТВА',data.confirmed.length,'Преглед производа и паковања која су потврђена','confirmation','Отвори потврде',data.confirmed.map(r=>data.items.find(x=>String(x.product_id)===String(r.product_id)&&String(x.variant_id)===String(r.variant_id))).filter(Boolean)],
