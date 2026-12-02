@@ -8,7 +8,7 @@
 
 /* ОСНОВА И СВЕТЛА ПАЛЕТА */
 :root{
-  --nd-css-version:"5.4.59";
+  --nd-css-version:"5.4.60";
   --nd-bg:#F3F5F2;
   --nd-card:#FFFFFF;
   --nd-green:#285B3C;
@@ -4340,3 +4340,72 @@ body.nd-workspace select:focus-visible{
 .nd-proc-live .ndp-allocation-focused{border-color:#285b3c;box-shadow:0 0 0 2px rgba(40,91,60,.12)}
 @media(max-width:760px){.nd-proc-live .ndp-allocation-item-grid{grid-template-columns:minmax(0,1fr)}.nd-proc-live .ndp-allocation-view{padding:11px}.nd-proc-live .ndp-allocation-item-card{padding:11px}}
 /* КРАЈ — КАРТИЦЕ СЛОБОДНЕ ПОТРЕБЕ И ПРЕТРАГА ГАЗДИНСТВА */
+
+
+/* ФОРМА ПОТВРДЕ ГАЗДИНСТВА — ДЕЛИМИЧАН ОДГОВОР И ОСТАТАК НА ЧЕКАЊУ */
+.nd-workspace .ndp-confirm-card{
+  display:flex;
+  min-width:0;
+  flex-direction:column;
+  gap:12px;
+  margin:10px 0;
+  padding:13px;
+  border:1px solid var(--nd-line);
+  border-radius:12px;
+  background:var(--nd-card);
+  box-shadow:var(--nd-shadow);
+}
+.nd-workspace .ndp-confirm-card-head{
+  display:flex;
+  min-width:0;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:10px;
+}
+.nd-workspace .ndp-confirm-card-head>div{display:flex;min-width:0;flex-direction:column;gap:3px}
+.nd-workspace .ndp-confirm-card-head b{color:var(--nd-ink);font-size:14px;font-weight:800}
+.nd-workspace .ndp-confirm-card-head small{color:var(--nd-muted);font-size:12px;overflow-wrap:anywhere}
+.nd-workspace .ndp-confirm-state{
+  flex:0 0 auto;
+  padding:5px 8px;
+  border:1px solid #F0D5AD;
+  border-radius:7px;
+  background:#FFF7EA;
+  color:#85551D;
+  font-size:10px;
+  font-weight:800;
+}
+.nd-workspace .ndp-confirm-quantity-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:7px;
+}
+.nd-workspace .ndp-confirm-quantity-grid>div{
+  display:flex;
+  min-width:0;
+  flex-direction:column;
+  gap:4px;
+  padding:9px;
+  border:1px solid var(--nd-line);
+  border-radius:8px;
+  background:#F8FAF7;
+}
+.nd-workspace .ndp-confirm-quantity-grid small{color:var(--nd-muted);font-size:9px;font-weight:800;letter-spacing:.025em}
+.nd-workspace .ndp-confirm-quantity-grid strong{color:var(--nd-ink);font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.nd-workspace .ndp-confirm-quantity-grid .is-pending{border-color:#E8C18E;background:#FFF8ED}
+.nd-workspace .ndp-confirm-quantity-grid .is-pending strong{color:#85551D}
+.nd-workspace .ndp-confirm-form{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+  min-width:0;
+}
+.nd-workspace .ndp-confirm-form>label{display:flex;min-width:0;flex-direction:column;gap:5px;color:var(--nd-ink);font-size:12px;font-weight:700}
+.nd-workspace .ndp-confirm-form .ndp-input{width:100%;min-width:0;min-height:42px;padding:8px 10px;border:1px solid var(--nd-line);border-radius:8px;background:#fff;color:var(--nd-ink);font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.nd-workspace .ndp-confirm-pending-hint{grid-column:1/-1;color:var(--nd-muted);font-size:11px;line-height:1.4}
+.nd-workspace .ndp-confirm-actions{display:flex;grid-column:1/-1;flex-wrap:wrap;gap:7px}
+.nd-workspace .ndp-confirm-actions .ndp-btn{min-height:42px;flex:1 1 150px;white-space:normal}
+@media(max-width:600px){
+  .nd-workspace .ndp-confirm-quantity-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nd-workspace .ndp-confirm-actions .ndp-btn{flex-basis:100%}
+}
