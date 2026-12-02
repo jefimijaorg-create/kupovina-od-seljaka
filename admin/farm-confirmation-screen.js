@@ -1,5 +1,5 @@
 /* NARUVI OS — Самостални оперативни модул „ЧЕКА ПОТВРДУ“ · Version 1.1.2 */
-import { renderFarmConfirmationModule, bindFarmConfirmationModule } from './farm-confirmation-module.js?v=1.1.2';
+import { renderFarmConfirmationModule, bindFarmConfirmationModule } from './farm-confirmation-module.js?v=1.1.3';
 
 const q=value=>Math.max(0,Number(value)||0);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -24,7 +24,7 @@ export async function mountFarmConfirmationScreen({root,core,tourId,onBack}){
   await assertProcessing();
   const [allocationResult,farmResult,productResult,variantResult]=await Promise.all([
    db.from('tura_nabavka_dodele').select('id,tura_id,product_id,variant_id,gazdinstvo_id,broj_pakovanja,naruceno,naruceno_pakovanja,potvrdjeno_pakovanja,odbijeno_pakovanja,preuzeto_pakovanja,viber_status,viber_poslato_at,potvrdjeno_at,updated_at').eq('tura_id',tourId),
-   db.from('gazdinstva').select('id,name,is_active').order('name'),
+   db.from('gazdinstva').select('id,name,phone,is_active').order('name'),
    db.from('products').select('id,name'),
    db.from('product_variants').select('id,product_id,name,size_label,package_value,package_unit,unit')
   ]);
@@ -39,7 +39,7 @@ export async function mountFarmConfirmationScreen({root,core,tourId,onBack}){
   const waiting=rows.filter(row=>sent(row)&&pending(row)>0&&(filter==='all'||String(row.gazdinstvo_id)===String(filter)));
   const nav='<nav class="ndp-proc-module-nav" aria-label="Оперативни модули"><button type="button" data-confirm-back>← Набавка</button><button type="button" data-confirm-refresh>Освежи</button></nav>';
   root.innerHTML=renderFarmConfirmationModule({moduleNav:nav,waitingRows:waiting,farmFilter:filter,selectedId,farms,fName,pName,vName,req:requested,conf:confirmed,rejected,pending,esc,fmt});
-  if(!bound){bound=true;bindFarmConfirmationModule({root,signal:events.signal,onFilterChange:value=>{filter=value;selectedId=null;render()},onOpen:id=>{selectedId=id;render()},onListBack:()=>{selectedId=null;render()},onResend:farmId=>{const target=waiting.filter(row=>String(row.gazdinstvo_id)===String(farmId));if(!target.length){alert('Нема количине која чека потврду за поновно слање.');return;}const byProduct=new Map();target.forEach(row=>{const key=String(row.product_id);if(!byProduct.has(key))byProduct.set(key,{name:pName(row.product_id),rows:[]});byProduct.get(key).rows.push(row)});const message=['NARUVI — ponovljeno trebovanje',fName(farmId),'Molimo potvrdite količinu koju možete da dostavite:','',...[...byProduct.values()].flatMap(product=>[product.name,...product.rows.map(row=>'  '+vName(row.variant_id)+' — '+fmt(pending(row))+' pak.'),''])].join('\n');window.location.href='viber://forward?text='+encodeURIComponent(message);},onAction:async(id,action,values)=>{
+  if(!bound){bound=true;bindFarmConfirmationModule({root,signal:events.signal,onFilterChange:value=>{filter=value;selectedId=null;render()},onOpen:id=>{selectedId=id;render()},onListBack:()=>{selectedId=null;render()},onResend:async farmId=>{const target=rows.filter(row=>sent(row)&&pending(row)>0&&String(row.gazdinstvo_id)===String(farmId));if(!target.length){alert('Нема количине која чека потврду за поновно слање. Освежи екран.');return;}const phone=String(farms.find(f=>String(f.id)===String(farmId))?.phone||'').replace(/[^0-9+]/g,'');const grouped=new Map();target.forEach(row=>{const k=String(row.product_id);if(!grouped.has(k))grouped.set(k,{name:pName(row.product_id),rows:[]});grouped.get(k).rows.push(row)});const message=['NARUVI — ponovljeno trebovanje',fName(farmId),'Molimo potvrdite količinu koju možete da dostavite:','',...[...grouped.values()].flatMap(product=>[product.name,...product.rows.map(row=>'  '+vName(row.variant_id)+' — '+fmt(pending(row))+' pak.'),''])].join('\n');try{await navigator.clipboard.writeText(message);if(phone)window.location.href='viber://chat?number='+encodeURIComponent(phone);else window.location.href='viber://forward?text='+encodeURIComponent(message);alert('Порука је копирана. У Viber-у је налепи и пошаљи.');}catch(error){const result=prompt('Копирај поруку и пошаљи је преко Viber-а:',message);if(phone)window.location.href='viber://chat?number='+encodeURIComponent(phone);else if(result!==null)window.location.href='viber://forward?text='+encodeURIComponent(message);}},onAction:async(id,action,values)=>{
    if(action!=='save')throw Error('Непозната акција потврде.');
    await assertProcessing();
    const latest=await db.from('tura_nabavka_dodele').select('id,tura_id,naruceno_pakovanja,broj_pakovanja,potvrdjeno_pakovanja,odbijeno_pakovanja,naruceno,viber_status,viber_poslato_at').eq('id',id).eq('tura_id',tourId).maybeSingle();
