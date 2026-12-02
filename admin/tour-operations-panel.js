@@ -383,7 +383,10 @@ export async function mountTourOperations({ root, core, tourId, onBack, onOpenPr
       deliverySaveGroups=new Map();
 
       /* ПРЕУЗИМАЊЕ СЕ ВОДИ ПО ПРОИЗВОДУ И ВАРИЈАНТИ — БЕЗ РУЧНЕ РАСПОДЕЛЕ КУПЦИМА */
-      /* Одложене ставке су додате у state.items после првог учитавања; поново сортирај целу групу пре расподеле. */\n      const chronologicalOrders=new Map(state.orders.map(order=>[String(order.id),Date.parse(order.created_at)||0]));\n      state.items.sort((a,b)=>(chronologicalOrders.get(String(a.porudzbina_id))||0)-(chronologicalOrders.get(String(b.porudzbina_id))||0)||String(a.porudzbina_id).localeCompare(String(b.porudzbina_id),'en',{numeric:true})||String(a.id).localeCompare(String(b.id),'en',{numeric:true}));\n      const pickupPool=new Map(),demandPool=new Map();
+      /* Одложене ставке су додате у state.items после првог учитавања; поново сортирај целу групу пре расподеле. */
+      const chronologicalOrders=new Map(state.orders.map(order=>[String(order.id),Date.parse(order.created_at)||0]));
+      state.items.sort((a,b)=>(chronologicalOrders.get(String(a.porudzbina_id))||0)-(chronologicalOrders.get(String(b.porudzbina_id))||0)||String(a.porudzbina_id).localeCompare(String(b.porudzbina_id),'en',{numeric:true})||String(a.id).localeCompare(String(b.id),'en',{numeric:true}));
+      const pickupPool=new Map(),demandPool=new Map();
       for(const item of state.items){const pair=productPair(item);demandPool.set(pair,(demandPool.get(pair)||0)+Math.max(0,Number(item.package_count)||0))}
       for(const allocation of state.procurementAllocations){
         const pair=productPair(allocation),packages=Math.max(0,Number(allocation.preuzeto_pakovanja)||0);
