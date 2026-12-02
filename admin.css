@@ -5115,3 +5115,14 @@ body.nd-workspace{background:var(--nd-bg);color:var(--nd-ink);font-family:"DM Sa
 .nd-workspace .nd-tour-countdown-label{font-size:12px;font-weight:700;color:#536657}
 .nd-workspace .nd-tour-closing-countdown strong{font-variant-numeric:tabular-nums;font-size:clamp(20px,4vw,27px);line-height:1.15;letter-spacing:.02em}
 @media(max-width:600px){.nd-workspace .nd-tour-closing-countdown{padding:9px 10px}.nd-workspace .nd-tour-closing-countdown strong{font-size:23px}}
+
+
+/* МОДУЛ 1 — КАСКАДНА ПОТВРДА VIBER СЛАЊА */
+.nd-viber-send-farm-toggle{width:100%;min-height:54px;margin:0;text-align:left;font:inherit;color:#344238;cursor:pointer}
+.nd-viber-send-farm-toggle>div{display:grid;gap:4px;min-width:0}
+.nd-viber-send-farm-toggle>div strong{font-size:15px;overflow-wrap:anywhere}
+.nd-viber-send-farm-toggle>div span{font-size:12px;color:#647166}
+.nd-viber-send-farm-arrow{font-size:22px;color:#285B3C;transition:transform .15s ease}
+.nd-viber-send-farm-toggle[aria-expanded=true] .nd-viber-send-farm-arrow{transform:rotate(90deg)}
+.nd-viber-send-farm .nd-viber-send-lines[hidden]{display:none}
+@media(max-width:680px){.nd-viber-send-module{padding:8px}.nd-viber-send-farm-toggle{min-height:52px}.nd-viber-send-farm-toggle>div strong{font-size:14px}}
