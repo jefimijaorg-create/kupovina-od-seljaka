@@ -180,7 +180,7 @@ async function openProcurementPanel(initialProductId=null,initialStage='overview
   tourPanel=await mod.mountProcurementProductsModule({root,core,tourId:selectedTourId,initialProductId,initialStage,onBack:()=>returnTourSection==='processing-hub'?openFarmProcessingHub():mountTourOperationsView(selectedTourId,returnTourSection),onOpenViberEvidence:()=>openViberSendingModule(),onOpenConfirmation:()=>openProcurementPanel(null,'confirm')});
   const globalHeader=document.querySelector('.nd-workspace .nd-topbar>.nd-ops-head');
   const previousBack=globalHeader?.querySelector('[data-back]');
-  if(previousBack){const procurementBack=previousBack.cloneNode(true);previousBack.replaceWith(procurementBack);procurementBack.addEventListener('click',()=>mountTourOperationsView(selectedTourId,returnTourSection));}
+  if(previousBack){const procurementBack=previousBack.cloneNode(true);previousBack.replaceWith(procurementBack);procurementBack.addEventListener('click',()=>returnTourSection==='processing-hub'?openFarmProcessingHub():mountTourOperationsView(selectedTourId,returnTourSection));}
  }catch(error){root.innerHTML='<div class="nd-proc-error"><strong>Дијагностика: модул набавке није покренут</strong><p></p></div>';root.querySelector('.nd-proc-error p').textContent=error.message||String(error)}
 }
 async function openViberSendingModule(updateUrl=true){
