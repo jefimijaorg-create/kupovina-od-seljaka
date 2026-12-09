@@ -2,8 +2,6 @@ import { loadPublicProducts } from "./podaci-proizvodi.js";
 import { addToCart, cartCount } from "./modul-korpa.js";
 const safe = value => String(value ?? "").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const money = value => Number(value||0).toLocaleString("sr-RS",{maximumFractionDigits:2})+" дин.";
-const PICKUP_STORAGE="naruci-domace-izabrani-punkt-v1";
-const pickupSelected=()=>{try{return !!localStorage.getItem(PICKUP_STORAGE);}catch{return false;}};
 let productSearchValue="",productCategoryValue="all";
 const productModuleHeader='<header class="product-module-header"><a href="#pocetna" data-close-products>← Почетна</a><strong>Понуда производа</strong></header>';
 export async function renderProducts() {
@@ -12,7 +10,7 @@ export async function renderProducts() {
   if(!products.length)return '<section class="content-card product-screen">'+productModuleHeader+'<h2>Понуда газдинстава</h2><p class="notice">Тренутно нема активних производа.</p></section>';
   const cats=[...new Set(products.map(p=>p.category).filter(Boolean))];
   if(productCategoryValue!=="all"&&!cats.includes(productCategoryValue))productCategoryValue="all";
-  return '<section class="content-card product-screen">'+productModuleHeader+'<div class="screen-heading"><div><span class="eyebrow">СА ПОРОДИЧНИХ ГАЗДИНСТАВА</span><h2>Шта се данас нуди?</h2></div><span class="cart-pill">У корпи: <b>'+cartCount()+'</b></span></div><div class="pickup-inline-note" id="productPickupNotice">'+(pickupSelected()?'Изабран пункт је сачуван.':'Понуду можеш да разгледаш без избора пункта; за додавање у корпу прво изабери место преузимања.')+'</div><label class="search-label" for="productSearch">Пронађи производ</label><input id="productSearch" class="app-input" type="search" value="'+safe(productSearchValue)+'" placeholder="Млеко, сир, јаја…"><div class="category-chips"><button class="chip '+(productCategoryValue==="all"?"is-active":"")+'" data-category="all" type="button">Све</button>'+cats.map(c=>'<button class="chip '+(productCategoryValue===c?"is-active":"")+'" data-category="'+safe(c)+'" type="button">'+safe(c)+'</button>').join("")+'</div><div class="product-grid" id="productGrid">'+products.map(p=>{
+  return '<section class="content-card product-screen">'+productModuleHeader+'<div class="screen-heading"><div><span class="eyebrow">СА ПОРОДИЧНИХ ГАЗДИНСТАВА</span><h2>Шта се данас нуди?</h2></div><span class="cart-pill">У корпи: <b>'+cartCount()+'</b></span></div><div class="pickup-inline-note" id="productPickupNotice">'+'Понуду можеш да разгледаш и стављаш производе у корпу без избора пункта. Пункт је обавезан пре потврде поруџбине.'+'</div><label class="search-label" for="productSearch">Пронађи производ</label><input id="productSearch" class="app-input" type="search" value="'+safe(productSearchValue)+'" placeholder="Млеко, сир, јаја…"><div class="category-chips"><button class="chip '+(productCategoryValue==="all"?"is-active":"")+'" data-category="all" type="button">Све</button>'+cats.map(c=>'<button class="chip '+(productCategoryValue===c?"is-active":"")+'" data-category="'+safe(c)+'" type="button">'+safe(c)+'</button>').join("")+'</div><div class="product-grid" id="productGrid">'+products.map(p=>{
    const isMilk=/млеко|mleko/i.test(p.name||"");
    const permitted=p.variants.filter(v=>{
     const label=String(v.name||v.package_info||"");
@@ -30,7 +28,6 @@ export async function renderProducts() {
 }
 export function bindProductActions(root){
  root.querySelectorAll("[data-add-product]").forEach(button=>button.addEventListener("click",()=>{
-  if(!pickupSelected()){alert("Пре додавања производа, изаберите пункт за преузимање.");location.hash="#ture";return;}
   addToCart({id:button.dataset.id,variant:button.dataset.variant,name:button.dataset.name,option:button.dataset.option,price:Number(button.dataset.price),producer:button.dataset.producer});
   button.textContent="✓";button.classList.add("added");setTimeout(()=>{button.textContent="+";button.classList.remove("added")},800);
   const count=document.getElementById("cartCount");if(count)count.textContent=cartCount();

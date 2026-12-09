@@ -20,7 +20,7 @@ export async function renderCart(){
  const items=read();let tours=[];
  try{tours=await loadPublicTours();}catch(error){}
  activeTourDate=tours[0]?.datum||"";
- const points=tours[0]?.punktovi||[];
+ const points=tours[0]?.punktovi?.length?tours[0].punktovi:routePoints;
  const selectedPoint=readPickup();
  const selectedStatic=routePoints.find(p=>String(p.id)===selectedPoint);
  const mergedPoints=selectedStatic&&!points.some(p=>String(p.id)===selectedPoint)?[selectedStatic,...points]:points;
