@@ -6,7 +6,7 @@
  --color-primary:#1b4332;--color-primary-hover:#122e22;--color-primary-soft:#e8f1ec;--color-primary-border:#b7d1c3;
  --color-accent:#d97706;--color-accent-soft:#fffbeb;--color-accent-border:#fcd34d;--color-accent-text:#78350f;
  --color-bg-page:#eae5d9;--color-bg-surface:#fff;--color-bg-subtle:#f5f2eb;--color-border:#d5cebf;--color-border-light:#e5dfd3;
- --color-text:#18221b;--color-text-muted:#4a554e;--color-text-on-dark:#fff;
+ --color-text:#18221b;--color-text-muted:#4a554e;--color-text-on-dark:#fff;--color-viber:#7360f2;--color-viber-hover:#5b48d9;
  --font-sans:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;--font-serif:Georgia,'Times New Roman',serif;
  --text-xs:.75rem;--text-sm:.875rem;--text-base:1rem;--text-lg:1.125rem;--text-xl:1.25rem;--text-2xl:1.5rem;
  --leading-tight:1.2;--leading-snug:1.35;--leading-base:1.5;
@@ -52,7 +52,7 @@ a{color:var(--color-primary)}
 
 
 /* Final public component normalization: component-level specificity wins over legacy rules. */
-:root{--green:var(--color-primary);--green2:#2f6b4b;--mint:var(--color-primary-soft);--ink:var(--color-text);--muted:var(--color-text-muted);--line:var(--color-border);--paper:var(--color-bg-page);--color-text-on-accent:#422006}
+:root{--green:var(--color-primary);--green2:#2f6b4b;--mint:var(--color-primary-soft);--ink:var(--color-text);--muted:var(--color-text-muted);--line:var(--color-border);--paper:var(--color-bg-page);--color-text-on-accent:#422006;--viber:var(--color-viber);--viber-hover:var(--color-viber-hover)}
 body{background-color:var(--color-bg-page)}
 .public-head,.top,.home-header{background-color:var(--color-bg-surface);border-bottom-color:var(--color-border)}
 .brand,.logo{color:var(--color-primary)}
